@@ -12,8 +12,8 @@
 #'   \item{group}{Code group}
 #'   \item{chapter}{Primary chapter from FACS 2002 manual}
 #' }
-#' @source Ekman, P., Friesen, W. V., & Hager, J. (2002). Facial action coding
-#'   system: A technique for the measurement of facial movement. Research Nexus.
+#' @source Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial action
+#'   coding system: The manual. Research Nexus.
 "facs_codes"
 
 #' List of all available emotion prototypes

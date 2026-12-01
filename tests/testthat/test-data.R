@@ -57,3 +57,30 @@ testthat::test_that("functions refer to package data through the namespace", {
   })
   testthat::expect_equal(unlist(bare), character())
 })
+
+# test help pages --------------------------------------------------------------
+help_text <- function(topic) {
+  # The source tree's man/ under devtools::test(), the installed help otherwise
+  pkg_dir <- testthat::test_path("..", "..")
+  db <- if (dir.exists(file.path(pkg_dir, "man"))) {
+    tools::Rd_db(dir = pkg_dir)
+  } else {
+    tools::Rd_db("facs")
+  }
+  out <- utils::capture.output(
+    tools::Rd2txt(
+      db[[paste0(topic, ".Rd")]],
+      options = list(underline_titles = FALSE)
+    )
+  )
+  paste(out, collapse = " ")
+}
+
+testthat::test_that("facs_codes cites the 2002 Manual by its own title", {
+  text <- gsub("\\s+", " ", help_text("facs_codes"))
+  testthat::expect_match(
+    text, "Facial action coding system: The manual",
+    fixed = TRUE
+  )
+  testthat::expect_no_match(text, "measurement of facial movement", fixed = TRUE)
+})

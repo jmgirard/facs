@@ -18,8 +18,8 @@ A data frame with 73 rows and 5 columns:
 }
 }
 \source{
-Ekman, P., Friesen, W. V., & Hager, J. (2002). Facial action coding
-system: A technique for the measurement of facial movement. Research Nexus.
+Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial action
+coding system: The manual. Research Nexus.
 }
 \usage{
 facs_codes
