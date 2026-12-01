@@ -18,7 +18,10 @@
 
 #' List of all available emotion prototypes
 #'
-#' Description
+#' Emotion configurations from five published sources, one row per
+#' configuration. The `source` column names the source (`"cordaro2018"`,
+#' `"du2014"`, `"fig2002"`, `"keltner2019"`, or `"matsumoto2008"`), so
+#' `prototypes[prototypes$source == "du2014", ]` gives one source's rows.
 #'
 #' @format ## `prototypes`
 #' A data frame with 606 rows and 7 columns:
@@ -40,10 +43,93 @@
 "prototypes"
 
 
-#' Full coding scheme will all FACS codes
+#' Ready-made coding schemes
 #'
-#' For user convenience, `scheme_full` is provided that contains occurrence,
-#' intensity, and asymmetry coding for all codes possible in FACS 2002.
+#' Coding schemes, as created by [scheme()], for common ways of coding FACS.
+#' Each one says which codes were coded for occurrence, for intensity, and for
+#' asymmetry. Codes come from [facs_codes].
 #'
-#' @format An object created by `scheme()`
+#' * `scheme_full`: all 73 codes, coded for occurrence, intensity, and
+#'   asymmetry.
+#' * `scheme_all_oi`: all 73 codes, coded for occurrence and intensity.
+#' * `scheme_all_o`: all 73 codes, coded for occurrence only.
+#' * `scheme_aus_oia`: the 33 action units (AUs), coded for occurrence,
+#'   intensity, and asymmetry.
+#' * `scheme_aus_oi`: the 33 AUs, coded for occurrence and intensity.
+#' * `scheme_aus_o`: the 33 AUs, coded for occurrence only.
+#'
+#' @format Objects of class `facs_scheme`: lists with numeric vectors
+#'   `occurrence`, `intensity`, and `asymmetry`.
+#' @seealso [scheme()] to build a scheme for other codes.
 "scheme_full"
+
+#' @rdname scheme_full
+#' @format NULL
+"scheme_all_oi"
+
+#' @rdname scheme_full
+#' @format NULL
+"scheme_all_o"
+
+#' @rdname scheme_full
+#' @format NULL
+"scheme_aus_oia"
+
+#' @rdname scheme_full
+#' @format NULL
+"scheme_aus_oi"
+
+#' @rdname scheme_full
+#' @format NULL
+"scheme_aus_o"
+
+#' Letters that can come before or after a FACS code
+#'
+#' The letters [coding()] accepts around a numeric code. A prefix letter
+#' marks laterality, asymmetry, or movement, as in `L12` (left only), and a
+#' suffix letter gives intensity, as in `12C`.
+#'
+#' @format ## `facs_prefixes`
+#' A character vector of 18 prefix letters:
+#' \describe{
+#'   \item{U}{unilateral (generic)}
+#'   \item{L, R}{unilateral, left or right only}
+#'   \item{T, B}{unilateral, top or bottom only}
+#'   \item{S}{symmetrical}
+#'   \item{A}{asymmetrical (generic)}
+#'   \item{V, W, X, Y, Z}{asymmetrical, left greater by 1 to 5 intensity
+#'     levels}
+#'   \item{G, H, I, J, K}{asymmetrical, right greater by 1 to 5 intensity
+#'     levels}
+#'   \item{M}{movement}
+#' }
+#'
+#' @format ## `facs_suffixes`
+#' A character vector of 5 intensity letters, from lowest to highest:
+#' \describe{
+#'   \item{A}{trace}
+#'   \item{B}{slight}
+#'   \item{C}{marked or pronounced}
+#'   \item{D}{severe or extreme}
+#'   \item{E}{maximum}
+#' }
+#' @seealso [intensity()] and [asymmetry()], which read these letters.
+"facs_prefixes"
+
+#' @rdname facs_prefixes
+"facs_suffixes"
+
+#' Pairs of mutually exclusive FACS codes
+#'
+#' Pairs of codes that cannot both appear in one coding. [coding()] refuses a
+#' coding that contains both codes in a row, or sets it to `NA` when
+#' `error = FALSE`. Codes are matched as written, so a code given with a letter
+#' (such as `7E`) matches only that exact code.
+#'
+#' @format ## `facs_exclusives`
+#' A data frame with 48 rows and 2 columns:
+#' \describe{
+#'   \item{code1}{One code of the pair.}
+#'   \item{code2}{The other code of the pair.}
+#' }
+"facs_exclusives"

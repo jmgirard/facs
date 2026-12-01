@@ -3,15 +3,47 @@
 \docType{data}
 \name{scheme_full}
 \alias{scheme_full}
-\title{Full coding scheme will all FACS codes}
+\alias{scheme_all_oi}
+\alias{scheme_all_o}
+\alias{scheme_aus_oia}
+\alias{scheme_aus_oi}
+\alias{scheme_aus_o}
+\title{Ready-made coding schemes}
 \format{
-An object created by \code{scheme()}
+Objects of class \code{facs_scheme}: lists with numeric vectors
+\code{occurrence}, \code{intensity}, and \code{asymmetry}.
 }
 \usage{
 scheme_full
+
+scheme_all_oi
+
+scheme_all_o
+
+scheme_aus_oia
+
+scheme_aus_oi
+
+scheme_aus_o
 }
 \description{
-For user convenience, \code{scheme_full} is provided that contains occurrence,
-intensity, and asymmetry coding for all codes possible in FACS 2002.
+Coding schemes, as created by \code{\link[=scheme]{scheme()}}, for common ways of coding FACS.
+Each one says which codes were coded for occurrence, for intensity, and for
+asymmetry. Codes come from \link{facs_codes}.
+}
+\details{
+\itemize{
+\item \code{scheme_full}: all 73 codes, coded for occurrence, intensity, and
+asymmetry.
+\item \code{scheme_all_oi}: all 73 codes, coded for occurrence and intensity.
+\item \code{scheme_all_o}: all 73 codes, coded for occurrence only.
+\item \code{scheme_aus_oia}: the 33 action units (AUs), coded for occurrence,
+intensity, and asymmetry.
+\item \code{scheme_aus_oi}: the 33 AUs, coded for occurrence and intensity.
+\item \code{scheme_aus_o}: the 33 AUs, coded for occurrence only.
+}
+}
+\seealso{
+\code{\link[=scheme]{scheme()}} to build a scheme for other codes.
 }
 \keyword{datasets}

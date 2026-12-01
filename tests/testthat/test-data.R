@@ -10,3 +10,34 @@ testthat::test_that("fig2002 disgust uses 25, not 15, with 9+16", {
   testthat::expect_true("9+16+25+26" %in% codes)
   testthat::expect_false(any(grepl("(^|\\+)15\\+16(\\+|$)", codes)))
 })
+
+# test exported data sets ------------------------------------------------------
+testthat::test_that("the package exports the documented data sets only", {
+  exported <- utils::data(package = "facs")$results[, "Item"]
+  testthat::expect_setequal(
+    exported,
+    c(
+      "facs_codes", "facs_exclusives", "facs_prefixes", "facs_suffixes",
+      "prototypes", "scheme_full", "scheme_all_oi", "scheme_all_o",
+      "scheme_aus_oia", "scheme_aus_oi", "scheme_aus_o"
+    )
+  )
+})
+
+testthat::test_that("the scheme variants hold the codes their names say", {
+  all_codes <- facs_codes$number
+  au_codes <- facs_codes$number[facs_codes$type == "AU"]
+  none <- numeric()
+  expect_scheme <- function(x, occ, int, asy) {
+    testthat::expect_s3_class(x, "facs_scheme")
+    testthat::expect_equal(as.numeric(x$occurrence), as.numeric(occ))
+    testthat::expect_equal(as.numeric(x$intensity), as.numeric(int))
+    testthat::expect_equal(as.numeric(x$asymmetry), as.numeric(asy))
+  }
+  expect_scheme(scheme_full, all_codes, all_codes, all_codes)
+  expect_scheme(scheme_all_oi, all_codes, all_codes, none)
+  expect_scheme(scheme_all_o, all_codes, none, none)
+  expect_scheme(scheme_aus_oia, au_codes, au_codes, au_codes)
+  expect_scheme(scheme_aus_oi, au_codes, au_codes, none)
+  expect_scheme(scheme_aus_o, au_codes, none, none)
+})

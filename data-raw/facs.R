@@ -23,12 +23,6 @@ facs_prefixes <- c(
 )
 usethis::use_data(facs_prefixes, overwrite = TRUE)
 
-facs_insides <- c(
-  facs_codes$number, # numerical codes
-  "\\+" # combination delimiter
-)
-usethis::use_data(facs_insides, overwrite = TRUE)
-
 facs_suffixes <- c(
   "A", # intensity 1: trace
   "B", # intensity 2: slight
@@ -37,11 +31,6 @@ facs_suffixes <- c(
   "E"  # intensity 5: maximum
 )
 usethis::use_data(facs_suffixes, overwrite = TRUE)
-
-facs_characters <- paste0(
-  c(sort(unique(c(facs_prefixes, facs_suffixes))), "0-9\\+"), collapse = ""
-)
-usethis::use_data(facs_characters, overwrite = TRUE)
 
 facs_exclusives <- read.csv("data-raw/facs_exclusives.csv")
 usethis::use_data(facs_exclusives, overwrite = TRUE)

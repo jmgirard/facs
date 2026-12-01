@@ -1,4 +1,4 @@
-## code to prepare `matsumoto2008` dataset goes here
+## code to prepare `matsumoto2008`, one source that `prototypes` combines
 matsumoto2008 <-
   read.csv("data-raw/matsumoto2008_raw.csv") |>
   dplyr::mutate(
@@ -21,4 +21,3 @@ matsumoto2008 <-
     config_num = dplyr::row_number(),
     config_type = "prototype"
   )
-usethis::use_data(matsumoto2008, overwrite = TRUE)

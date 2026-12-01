@@ -1,4 +1,4 @@
-## code to prepare `cordaro2018` dataset goes here
+## code to prepare `cordaro2018`, one source that `prototypes` combines
 cordaro2018 <-
   read.csv("data-raw/cordaro2018_raw.csv") |>
   dplyr::mutate(
@@ -20,4 +20,3 @@ cordaro2018 <-
     .before = config_type,
     config_num = dplyr::row_number()
   )
-usethis::use_data(cordaro2018, overwrite = TRUE)
