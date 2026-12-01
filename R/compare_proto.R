@@ -42,6 +42,9 @@ compare_to_prototypes <- function(
   # Handle prototype codes not in the scheme
   scheme_codes <- scheme$occurrence
   outside <- setdiff(sort(unique(unlist(plist))), scheme_codes)
+  # Under "warn", these prototypes cannot be scored and get NA
+  unscorable <- uncoded == "warn" &
+    vapply(plist, function(p) any(p %in% outside), logical(1))
   if (uncoded == "warn" && length(outside) > 0) {
     cli::cli_warn(paste0(
       "These codes appear in prototypes but not your scheme: [",
@@ -81,6 +84,9 @@ compare_to_prototypes <- function(
       numeric(1)
     )
   })
+  if (any(unscorable)) {
+    out <- lapply(out, function(xi) replace(xi, unscorable, NA_real_))
+  }
 
   # Reduce output if requested
   if (output == "exact") {
