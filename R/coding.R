@@ -77,11 +77,47 @@ validate_coding <- function(x, error = TRUE) {
   new_coding(x)
 }
 
+#' Create a FACS coding object
+#'
+#' Cleans and checks FACS coding strings, such as `"1+2+L12C"`, and returns
+#' them as a `facs_coding` object for use with [occurrence()], [intensity()],
+#' [asymmetry()], [agree_description()], and [compare_to_prototypes()].
+#'
+#' Each string is cleaned by removing whitespace and capitalizing letters, so
+#' `" 4 + 1b"` is read as `"4+1B"`. A string is invalid if [check_coding()]
+#' rejects it, if it repeats a code number, or if it contains a pair of codes
+#' listed in [facs_exclusives]. The codes in each valid string are sorted by
+#' number.
+#'
+#' @param x A character vector of FACS coding strings, one per event. Codes
+#'   are joined by `+`, and each code is a number with an optional prefix
+#'   letter from [facs_prefixes] and an optional suffix letter from
+#'   [facs_suffixes]. `NA` marks an event that was not coded.
+#' @param error If `TRUE` (the default), an invalid string is an error. If
+#'   `FALSE`, invalid strings are reported in a message and set to `NA`.
+#' @return A character vector of class `facs_coding`, the same length as `x`.
+#' @examples
+#' coding(c("1+2+L12C", "12", NA, " 4 + 1b"))
+#' coding(c("12", "12+12"), error = FALSE)
 #' @export
 coding <- function(x, error = TRUE) {
   validate_coding(x, error = error)
 }
 
+#' Check the form of FACS coding strings
+#'
+#' Checks whether each string has the form of a FACS coding: one or more
+#' codes joined by `+`, where each code is a one- or two-digit number with an
+#' optional prefix letter from [facs_prefixes] and an optional suffix letter
+#' from [facs_suffixes]. The check does not remove whitespace or change case,
+#' does not check that a number is an official FACS code, and does not check
+#' for repeated or mutually exclusive codes; [coding()] does all of these.
+#'
+#' @param x A character vector.
+#' @return A logical vector the same length as `x`, `TRUE` where the string
+#'   has the form of a FACS coding or is `NA`.
+#' @examples
+#' check_coding(c("1+2+L12C", "1 + 2", "12a", "AU12", NA))
 #' @export
 check_coding <- function(x) {
   pattern <- paste0(

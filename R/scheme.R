@@ -40,7 +40,26 @@ validate_scheme <- function(x) {
   x
 }
 
-
+#' Create a FACS coding scheme
+#'
+#' A coding scheme says which FACS codes were coded and in which ways: for
+#' occurrence (present or absent), for intensity (letters A to E), and for
+#' asymmetry (prefix letters such as L and R). Functions such as
+#' [occurrence()] and [agree_description()] use it to know which codes to
+#' report. Ready-made schemes are listed in [scheme_full].
+#'
+#' @param x A list with three numeric vectors, `occurrence`, `intensity`, and
+#'   `asymmetry`, each giving the code numbers coded in that way. A vector may
+#'   be empty, as in `numeric()`. Codes not in [facs_codes] give a warning.
+#' @return A list of class `facs_scheme`.
+#' @examples
+#' my_scheme <- scheme(list(
+#'   occurrence = c(1, 2, 4, 6, 12),
+#'   intensity = c(6, 12),
+#'   asymmetry = 12
+#' ))
+#' my_scheme
+#' summary(my_scheme)
 #' @export
 scheme <- function(x = list()) {
   validate_scheme(new_scheme(x))

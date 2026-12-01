@@ -1,3 +1,39 @@
+#' Measure agreement between coders on FACS occurrence
+#'
+#' Compares the codings of two or more coders on the same events, using
+#' specific agreement on occurrence (see [calc_specific_agreement()]). Each
+#' coding is turned into a 0/1 matrix by [occurrence()], and a code counts as
+#' agreed when coders both mark it present.
+#'
+#' @param ... Two or more objects created by [coding()], one per coder. Each
+#'   holds the same events in the same order.
+#' @param scheme An object created by [scheme()]. Only the codes in
+#'   `scheme$occurrence` are compared.
+#' @param event_names Optional names for the events. Defaults to `E1`, `E2`,
+#'   and so on.
+#' @param coder_names Optional names for the coders. Defaults to `C1`, `C2`,
+#'   and so on.
+#' @return An object of class `facs_agree`: a list holding
+#'   \describe{
+#'     \item{overall}{The mean of `per_event`.}
+#'     \item{per_event}{Agreement on each event, across codes.}
+#'     \item{per_code}{Agreement on each code, across events; `NA` where no
+#'       coder marked the code.}
+#'     \item{per_pair}{Overall agreement for each pair of coders.}
+#'     \item{drop_one}{Overall agreement with each coder left out; `NA` when
+#'       there are fewer than three coders.}
+#'     \item{scheme}{The scheme used.}
+#'   }
+#'   Printing it shows `overall`, and [summary()] shows every part.
+#' @examples
+#' s <- scheme(list(occurrence = c(1, 2, 4, 5, 6, 12), intensity = numeric(),
+#'   asymmetry = numeric()))
+#' coder1 <- coding(c("1+2", "4", "12"))
+#' coder2 <- coding(c("1+2", "4+5", "12"))
+#' coder3 <- coding(c("1", "4", "6+12"))
+#' ad <- agree_description(coder1, coder2, coder3, scheme = s)
+#' ad
+#' summary(ad)
 #' @export
 agree_description <- function(
   ...,

@@ -49,6 +49,39 @@ find_matches <- function(x, pattern) {
   result
 }
 
+#' Turn FACS codings into matrices
+#'
+#' Turn a `facs_coding` object into a matrix with one row per coding and one
+#' column per code in the scheme.
+#'
+#' * `occurrence()` has one column for each code in `scheme$occurrence`,
+#'   named with an `O` and the code number (as in `O01`). A cell is 1 if the
+#'   coding contains the code and 0 if not.
+#' * `intensity()` has one column for each code in `scheme$intensity`, named
+#'   with an `I`. A cell holds the code's intensity letter: as a number from
+#'   1 (A) to 5 (E) when `type = "numerical"`, or as the letter when
+#'   `type = "character"`. It is 0 (or `"0"`) if the coding does not contain
+#'   the code and `NA` if the code was given without an intensity letter.
+#' * `asymmetry()` has one column for each code in `scheme$asymmetry`, named
+#'   with an `A`. A cell holds the code's prefix letter, `"S"` (symmetrical)
+#'   if the code was given without one, or `NA` if the coding does not contain
+#'   the code.
+#'
+#' A row is all `NA` where the coding is `NA`.
+#'
+#' @param x An object created by [coding()].
+#' @param scheme An object created by [scheme()], with at least one code in
+#'   the element the function reads.
+#' @param type For `intensity()`, either `"numerical"` (the default) or
+#'   `"character"`.
+#' @return A matrix with one row per element of `x`.
+#' @examples
+#' x <- coding(c("1+2+L12C", "12", NA))
+#' s <- scheme(list(occurrence = c(1, 2, 12), intensity = 12, asymmetry = 12))
+#' occurrence(x, s)
+#' intensity(x, s)
+#' intensity(x, s, type = "character")
+#' asymmetry(x, s)
 #' @export
 occurrence <- function(x, scheme) {
   # Validate input
@@ -74,6 +107,7 @@ occurrence <- function(x, scheme) {
   out
 }
 
+#' @rdname occurrence
 #' @export
 intensity <- function(x, scheme, type = "numerical") {
   # Validate input
@@ -113,6 +147,7 @@ intensity <- function(x, scheme, type = "numerical") {
   out
 }
 
+#' @rdname occurrence
 #' @export
 asymmetry <- function(x, scheme) {
   # Validate input
@@ -150,8 +185,16 @@ asymmetry <- function(x, scheme) {
   out
 }
 
+#' Pull the code numbers from a FACS coding string
+#'
+#' @param x A single FACS coding string, such as `"1+2+L12C"`.
+#' @return An integer vector of the code numbers in `x`, in the order given,
+#'   without prefix or suffix letters.
+#' @examples
+#' pull_numcodes("1+2+L12C")
 #' @export
 pull_numcodes <- function(x) {
+  stopifnot(rlang::is_character(x, n = 1))
   y <- strsplit(x, split = "+", fixed = TRUE)[[1]]
   numcodes <- extract_numcodes(y)
   as.integer(numcodes)
