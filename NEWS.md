@@ -1,11 +1,15 @@
 # facs (development version)
 
-* `expand_optional()` now keeps the type of its input when
-  `stringify = FALSE`. Before, numeric input such as
-  `expand_optional(required = c(1, 3), optional = 2, stringify = FALSE)`
-  returned character vectors (`c("1", "3")`) in the list. Each vector now has
-  the type of the input (`c(1, 3)`). The default `stringify = TRUE` output
-  and the bundled datasets, including `prototypes`, do not change (#3).
+* `expand_optional()` with `stringify = FALSE` now returns numeric vectors
+  for numeric input. Before,
+  `expand_optional(required = c(1, 3), optional = 2, stringify = FALSE)[[1]]`
+  gave `c("1", "3")`, and it now gives `c(1, 3)`. If `required` and
+  `optional` differ in type, the usual `c()` coercion applies. The default
+  `stringify = TRUE` output does not change for action units given as whole
+  numbers or character strings, and neither do the bundled datasets built
+  with this function, such as `prototypes`. A list passed as `required` or
+  `optional` is now an error. Before, a list in `optional` produced strings
+  such as "1+c(2, 3)" (#3).
 
 * The `prototypes` dataset holds emotion configurations from Table 10-1 of
   the FACS Investigator's Guide (Ekman, Friesen, & Hager, 2002). That table
