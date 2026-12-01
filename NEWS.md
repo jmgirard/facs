@@ -1,5 +1,8 @@
 # facs (development version)
 
+* The help page for `prototypes` said the data set has 606 rows. It has 586,
+  and the page now says so. The data does not change.
+
 * The help page for `facs_codes` cited its source, the 2002 FACS Manual, with
   the subtitle of the 1978 edition ("A technique for the measurement of facial
   movement"). It now cites the 2002 Manual by its own title, "Facial action

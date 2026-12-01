@@ -59,14 +59,17 @@ testthat::test_that("functions refer to package data through the namespace", {
 })
 
 # test help pages --------------------------------------------------------------
-help_text <- function(topic) {
+help_db <- function() {
   # The source tree's man/ under devtools::test(), the installed help otherwise
   pkg_dir <- testthat::test_path("..", "..")
-  db <- if (dir.exists(file.path(pkg_dir, "man"))) {
+  if (dir.exists(file.path(pkg_dir, "man"))) {
     tools::Rd_db(dir = pkg_dir)
   } else {
     tools::Rd_db("facs")
   }
+}
+
+help_text <- function(topic, db = help_db()) {
   out <- utils::capture.output(
     tools::Rd2txt(
       db[[paste0(topic, ".Rd")]],
@@ -87,4 +90,22 @@ testthat::test_that("facs_codes cites the 2002 Manual by its own title", {
     fixed = TRUE
   )
   testthat::expect_no_match(text, "measurement of facial movement", fixed = TRUE)
+})
+
+testthat::test_that("data help pages give each data set's true shape", {
+  # Checks the "N rows and M columns" line on each page named for a data set
+  db <- help_db()
+  data_sets <- utils::data(package = "facs")$results[, "Item"]
+  data_sets <- data_sets[paste0(data_sets, ".Rd") %in% names(db)]
+  pattern <- "A data frame with ([0-9]+) rows and ([0-9]+) columns"
+  checked <- 0
+  for (name in data_sets) {
+    text <- gsub("\\s+", " ", help_text(name, db))
+    if (!grepl(pattern, text)) next
+    stated <- as.numeric(regmatches(text, regexec(pattern, text))[[1]][-1])
+    x <- get(name, envir = asNamespace("facs"))
+    testthat::expect_equal(stated, dim(x), label = name)
+    checked <- checked + 1
+  }
+  testthat::expect_gt(checked, 0)
 })
