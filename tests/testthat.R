@@ -7,6 +7,6 @@
 # * https://testthat.r-lib.org/articles/special-files.html
 
 library(testthat)
-library(protofacs)
+library(facs)
 
-test_check("protofacs")
+test_check("facs")
