@@ -72,7 +72,7 @@ cover any bin's midpoint appears in no bin. A bin that holds no code gets
 dropped from any bin that also holds another code. Each ID is binned on its
 own.
 
-A bin can mean one of three things when it holds no action unit:
+A bin with no action scored can mean one of three things:
 \itemize{
 \item Neutral: the face was coded and showed no action. FACS scores this as
 code 0 (Ekman, Friesen, & Hager, 2002, p. 350).
@@ -84,7 +84,8 @@ other (Ekman, Friesen, & Hager, 2002, p. 322).
 \item Uncoded: nobody coded that stretch, such as a gap between the segments a
 coder worked on. FACS has no code for this. With \code{fill = NA}, every bin
 that no event covers gets an \code{NA} coding, so stretches that were coded
-neutral need events coded \code{"0"}.
+neutral need events coded \code{"0"}. As with \code{"0"}, a bin also gets \code{NA}
+when an event falls inside it without covering its midpoint.
 }
 
 Times are read in one of two ways:

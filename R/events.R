@@ -16,7 +16,7 @@
 #' dropped from any bin that also holds another code. Each ID is binned on its
 #' own.
 #'
-#' A bin can mean one of three things when it holds no action unit:
+#' A bin with no action scored can mean one of three things:
 #'
 #' * Neutral: the face was coded and showed no action. FACS scores this as
 #'   code 0 (Ekman, Friesen, & Hager, 2002, p. 350).
@@ -28,7 +28,8 @@
 #' * Uncoded: nobody coded that stretch, such as a gap between the segments a
 #'   coder worked on. FACS has no code for this. With `fill = NA`, every bin
 #'   that no event covers gets an `NA` coding, so stretches that were coded
-#'   neutral need events coded `"0"`.
+#'   neutral need events coded `"0"`. As with `"0"`, a bin also gets `NA`
+#'   when an event falls inside it without covering its midpoint.
 #'
 #' Times are read in one of two ways:
 #'

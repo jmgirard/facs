@@ -82,7 +82,7 @@ testthat::test_that("events_to_bins() passes visibility codes through", {
   }
 })
 
-testthat::test_that("events_to_bins() skips NA bins when checking exclusives", {
+testthat::test_that("events_to_bins() allows NA bins between exclusive codes", {
   pair <- facs_exclusives[1, ]
   ev <- data.frame(
     code = as.character(c(pair$code1, pair$code2)),
