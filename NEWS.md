@@ -1,5 +1,15 @@
 # facs (development version)
 
+* `compare_to_prototypes()` now gives an `NA` score to any prototype that has
+  AUs outside the scheme when `uncoded = "warn"` (the default), as its help
+  page and warning say. Before, those prototypes were scored against all
+  their AUs, including ones the scheme cannot record. With `scheme_aus_o`, 46
+  of the 586 bundled prototypes now get `NA` and the other 540 are unchanged;
+  with `scheme_full`, nothing changes. Under `output = "closest"`, these
+  prototypes no longer appear. To score them on the AUs the scheme does
+  cover, use `uncoded = "omit"`, which drops prototypes that have none of
+  those AUs.
+
 * `check_coding()`, `coding()`, `scheme()`, `tidy()`, `occurrence()`,
   `intensity()`, `asymmetry()`, `agree_description()`, and
   `compare_to_prototypes()` now work when called as `facs::fn()` without
