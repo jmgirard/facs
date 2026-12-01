@@ -93,7 +93,7 @@ testthat::test_that("facs_codes cites the 2002 Manual by its own title", {
 })
 
 testthat::test_that("data help pages give each data set's true shape", {
-  # Data sets that share a help page, such as the schemes, state no shape
+  # Checks the "N rows and M columns" line on each page named for a data set
   db <- help_db()
   data_sets <- utils::data(package = "facs")$results[, "Item"]
   data_sets <- data_sets[paste0(data_sets, ".Rd") %in% names(db)]
