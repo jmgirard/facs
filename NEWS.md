@@ -1,5 +1,39 @@
 # facs (development version)
 
+* The nine exported functions that had no help page now have one, with
+  examples: `coding()`, `check_coding()`, `scheme()`, `occurrence()`,
+  `intensity()`, `asymmetry()`, `agree_description()`, `expand_optional()`,
+  and `pull_numcodes()`. New help pages also cover `facs_prefixes` and
+  `facs_suffixes` (one shared page that lists what each prefix and intensity
+  letter means), `facs_exclusives`, and the ready-made schemes, which are
+  listed on the `?scheme_full` page. Before, `R CMD check` warned that 26
+  exported objects were undocumented (#5).
+
+* The per-source datasets `cordaro2018`, `du2014`, `fig2002`, `keltner2019`,
+  and `matsumoto2008` are removed, and calls such as `data(du2014)` no longer
+  work. Every row of each one is in `prototypes`, where the `source` column
+  names the source: `prototypes[prototypes$source == "du2014", ]` gives the
+  rows that `du2014` had. The columns of `prototypes` are `source`,
+  `emotion`, `emotion_type`, `config_num`, `config_type`, `code`, and
+  `special`. `cordaro2018`, `fig2002`, `keltner2019`, and `matsumoto2008` had
+  no `emotion_type` column, and `du2014` had no `special` column, so those
+  columns are `NA` for their rows. The same four datasets stored an empty
+  `special` as `""`, and in `prototypes` it is `NA`. Code that tested
+  `special == ""` should test `is.na(special)` instead.
+
+* `facs_inner`, `facs_insides`, and `facs_characters` are removed. Nothing in
+  the package used them.
+
+* `scheme_all_oia` is removed. It was identical to `scheme_full`, so use that
+  instead. `scheme_occ` is renamed `scheme_all_o` to match the other scheme
+  names, such as `scheme_all_oi` and `scheme_aus_o`. Its contents do not
+  change: all 73 FACS codes, coded for occurrence only.
+
+* `pull_numcodes()` now gives an error ("`x` must be a single string.") when
+  `x` holds more than one string. Before, `pull_numcodes(c("1+2", "4"))`
+  returned `c(1L, 2L)` and silently ignored every string after the first. To
+  get the numbers for each string, use `lapply(x, pull_numcodes)`.
+
 * `expand_optional()` with `stringify = FALSE` now returns numeric vectors
   for numeric input. Before,
   `expand_optional(required = c(1, 3), optional = 2, stringify = FALSE)[[1]]`
