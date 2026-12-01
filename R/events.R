@@ -11,9 +11,29 @@
 #' each with the row's times. A bin holds an event's code when the event
 #' covers the bin's midpoint. So an event that covers part of a bin counts for
 #' that bin only if it covers the bin's middle, and an event too short to
-#' cover any bin's midpoint appears in no bin. A bin that holds no code is
-#' coded `"0"` (neutral), and code 0 given as an event is dropped from any bin
-#' that also holds another code. Each ID is binned on its own.
+#' cover any bin's midpoint appears in no bin. A bin that holds no code gets
+#' `fill`, which is `NA` (uncoded) by default, and code 0 given as an event is
+#' dropped from any bin that also holds another code. Each ID is binned on its
+#' own.
+#'
+#' A bin with no action scored can mean one of three things:
+#'
+#' * Neutral: the face was coded and showed no action. FACS scores this as
+#'   code 0 (Ekman, Friesen, & Hager, 2002, p. 350).
+#' * Not visible or unscorable: the face was coded but could not be scored.
+#'   FACS scores this as code 70 (brows and forehead not visible), 71 (eyes
+#'   not visible), 72 (lower face not visible), 73 (entire face not visible),
+#'   or 74 (unscorable movement), and these codes go in `x` as events like any
+#'   other (Ekman, Friesen, & Hager, 2002, p. 322).
+#' * Uncoded: nobody coded that stretch, such as a gap between the segments a
+#'   coder worked on. FACS has no code for this. By default, every bin that
+#'   no event covers gets an `NA` coding, so stretches that were coded neutral
+#'   need events coded `"0"`. A bin also gets `NA` when an event falls inside
+#'   it without covering its midpoint.
+#'
+#' When `x` leaves neutral stretches out instead of coding them `"0"`, as when
+#' each row is one action unit's onset and offset in a fully coded video, use
+#' `fill = "0"` so that bins without an event are coded neutral.
 #'
 #' Times are read in one of two ways:
 #'
@@ -86,6 +106,8 @@
 #'   the same unit as `start` and `stop`. For video at 30 frames per second with
 #'   times in seconds, use `width = 1/30`. It is required when
 #'   `time = "continuous"` and must not be given when `time = "frames"`.
+#' @param fill The coding given to a bin that holds no code: `NA` (the
+#'   default) to mark it uncoded, or `"0"` to code it neutral.
 #' @param time Either `"continuous"` (the default), for times that are numbers
 #'   in any unit, or `"frames"`, for times that are whole frame numbers.
 #' @return `events_to_bins()` returns a data frame with one row per bin,
@@ -107,6 +129,8 @@
 #'   With `time = "frames"`, `start` and `stop` are the first and last frames
 #'   of the run, and both are counted. When `x` has no rows, or none of its
 #'   bins holds a code, the result has these columns and no rows.
+#' @references Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
+#'   action coding system: The manual. Research Nexus.
 #' @examples
 #' ev <- data.frame(
 #'   id = c("a", "a", "b"),
@@ -124,17 +148,31 @@
 #' )
 #' events_to_bins(ev, width = 0.25)
 #'
+#' # By default, only events coded "0" give neutral bins, and the gap at 2
+#' # is uncoded; with fill = "0", the gap is coded neutral too
+#' ev <- data.frame(
+#'   code = c("12", "0", "73"), start = c(0, 1, 3), stop = c(1, 2, 4)
+#' )
+#' events_to_bins(ev, width = 1)
+#' events_to_bins(ev, width = 1, fill = "0")
+#'
 #' # In frames, the onset and offset frames are both coded
 #' fr <- data.frame(code = c("1+2", "12"), start = c(10, 12), stop = c(12, 13))
 #' bins <- events_to_bins(fr, time = "frames")
 #' bins
 #' bins_to_events(bins, time = "frames")
 #' @export
-events_to_bins <- function(x, width = NULL, time = c("continuous", "frames")) {
+events_to_bins <- function(x, width = NULL, time = c("continuous", "frames"),
+                           fill = NA) {
   time <- match.arg(time)
   check_data_frame(x)
   check_columns(x, c("code", "start", "stop"))
   check_id(x)
+  if (!identical(fill, "0") &&
+      !(is.atomic(fill) && length(fill) == 1 && is.na(fill))) {
+    cli::cli_abort("{.arg fill} must be {.code \"0\"} or {.code NA}.")
+  }
+  fill <- if (is.na(fill)) NA_character_ else fill
   if (time == "continuous") {
     if (!is.numeric(width) || length(width) != 1 || !is.finite(width) ||
         width <= 0) {
@@ -187,8 +225,10 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames")) {
   }
   k <- unlist(out_k)
   codes <- unlist(out_codes, recursive = FALSE)
-  # Code 0 (neutral) marks a bin only when no other code is present
+  # A bin that holds no code gets `fill`, and code 0 (neutral) marks a bin
+  # only when no other code is present
   codes <- lapply(codes, function(z) {
+    if (length(z) == 0) return(fill)
     z <- z[z != "0"]
     if (length(z) == 0) "0" else z
   })
@@ -207,7 +247,9 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames")) {
       paste0(where, ": ", vapply(codes[bad], paste, "", collapse = "+"))
     ))
   }
-  coded <- validate_coding(vapply(codes, paste, "", collapse = "+"))
+  coded <- validate_coding(vapply(codes, function(z) {
+    if (anyNA(z)) NA_character_ else paste(z, collapse = "+")
+  }, ""))
 
   out <- if (time == "frames") {
     data.frame(frame = k)

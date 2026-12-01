@@ -22,7 +22,7 @@ testthat::test_that("events_to_bins() places a midpoint tie by the midpoint", {
   m <- (w + 2 * w) / 2
   # The second bin's midpoint is the event's excluded stop
   bins <- events_to_bins(data.frame(code = "1", start = 0, stop = m), w)
-  testthat::expect_equal(as.character(bins$coding), c("1", "0"))
+  testthat::expect_equal(as.character(bins$coding), c("1", NA))
   # The second bin's midpoint is the event's included start
   bins <- events_to_bins(data.frame(code = "1", start = m, stop = 0.4), w)
   testthat::expect_equal(as.character(bins$coding), "1")
@@ -34,10 +34,63 @@ testthat::test_that("events_to_bins() keeps bins in order near an edge", {
   testthat::expect_false(is.unsorted(bins$start))
 })
 
-testthat::test_that("events_to_bins() fills uncovered bins with 0", {
+testthat::test_that("events_to_bins() fills uncovered bins with 0 on request", {
   ev <- data.frame(code = c("1", "2"), start = c(0, 3), stop = c(1, 4))
-  bins <- events_to_bins(ev, width = 1)
+  bins <- events_to_bins(ev, width = 1, fill = "0")
   testthat::expect_equal(as.character(bins$coding), c("1", "0", "0", "2"))
+})
+
+testthat::test_that("events_to_bins() gives NA to uncovered bins by default", {
+  # A gap between events, an event that covers no midpoint, and a 0 event
+  ev <- data.frame(
+    code = c("1", "2", "0", "4"),
+    start = c(0, 1.1, 3, 4),
+    stop = c(1, 1.4, 4, 5)
+  )
+  bins <- events_to_bins(ev, width = 1)
+  testthat::expect_equal(bins$start, 0:4)
+  testthat::expect_s3_class(bins$coding, "facs_coding")
+  testthat::expect_equal(
+    as.character(bins$coding),
+    c("1", NA, NA, "0", "4")
+  )
+  frames <- data.frame(code = c("1", "2"), start = c(1, 4), stop = c(2, 4))
+  bins <- events_to_bins(frames, time = "frames")
+  testthat::expect_equal(as.character(bins$coding), c("1", "1", NA, "2"))
+})
+
+testthat::test_that("events_to_bins() defaults to fill = NA", {
+  ev <- data.frame(code = c("1", "2"), start = c(0, 3), stop = c(1, 4))
+  testthat::expect_identical(
+    events_to_bins(ev, width = 1, fill = NA),
+    events_to_bins(ev, width = 1)
+  )
+})
+
+testthat::test_that("events_to_bins() passes visibility codes through", {
+  ev <- data.frame(
+    code = c("12", "73", "74", "L73+R12"),
+    start = 0:3,
+    stop = 1:4
+  )
+  for (fill in list("0", NA)) {
+    bins <- events_to_bins(ev, width = 1, fill = fill)
+    testthat::expect_equal(
+      as.character(bins$coding),
+      c("12", "73", "74", "R12+L73")
+    )
+  }
+})
+
+testthat::test_that("events_to_bins() allows NA bins between exclusive codes", {
+  pair <- facs_exclusives[1, ]
+  ev <- data.frame(
+    code = as.character(c(pair$code1, pair$code2)),
+    start = c(0, 3),
+    stop = c(1, 4)
+  )
+  bins <- events_to_bins(ev, width = 1)
+  testthat::expect_equal(sum(is.na(bins$coding)), 2)
 })
 
 testthat::test_that("events_to_bins() skips events that cover no midpoint", {
@@ -149,6 +202,13 @@ testthat::test_that("events_to_bins() checks its input", {
     events_to_bins(transform(ev, stop = -1), time = "frames"),
     "before"
   )
+  testthat::expect_error(events_to_bins(ev, width = 1, fill = "74"), "fill")
+  testthat::expect_error(events_to_bins(ev, width = 1, fill = 0), "fill")
+  testthat::expect_error(events_to_bins(ev, width = 1, fill = NULL), "fill")
+  testthat::expect_error(
+    events_to_bins(ev, width = 1, fill = c("0", NA)),
+    "fill"
+  )
 })
 
 # test bins_to_events() --------------------------------------------------------
@@ -241,4 +301,17 @@ testthat::test_that("events survive a round trip through bins", {
   )
   back <- bins_to_events(events_to_bins(frames, time = "frames"), time = "frames")
   testthat::expect_equal(back, frames)
+})
+
+testthat::test_that("events survive a round trip through bins with gaps", {
+  ev <- data.frame(
+    id = c("a", "a", "a", "b"),
+    code = c("1", "12C", "0", "L14"),
+    start = c(0, 0.1, 0.6, 0.2),
+    stop = c(0.4, 0.3, 0.8, 0.3)
+  )
+  bins <- events_to_bins(ev, width = 0.1)
+  testthat::expect_equal(sum(is.na(bins$coding)), 2)
+  back <- bins_to_events(bins)
+  testthat::expect_equal(back, ev[ev$code != "0", ], ignore_attr = TRUE)
 })
