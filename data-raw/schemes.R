@@ -1,5 +1,5 @@
 # All codes, all information
-scheme_all_oia <- 
+scheme_full <- 
   list(
     occurrence = facs_codes$number,
     intensity  = facs_codes$number,
@@ -7,8 +7,6 @@ scheme_all_oia <-
   ) |> 
   new_scheme() |> 
   validate_scheme()
-usethis::use_data(scheme_all_oia, overwrite = TRUE)
-scheme_full <- scheme_all_oia
 usethis::use_data(scheme_full, overwrite = TRUE)
 
 
@@ -32,7 +30,7 @@ scheme_all_o <-
   ) |> 
   new_scheme() |> 
   validate_scheme()
-usethis::use_data(scheme_occ, overwrite = TRUE)
+usethis::use_data(scheme_all_o, overwrite = TRUE)
 
 # AUs only, all information
 scheme_aus_oia <- 

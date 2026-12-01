@@ -1,4 +1,4 @@
-## code to prepare `keltner2019` dataset goes here
+## code to prepare `keltner2019`, one source that `prototypes` combines
 keltner2019 <-
   read.csv("data-raw/keltner2019_raw.csv") |>
   dplyr::rename(code = required) |>
@@ -11,4 +11,3 @@ keltner2019 <-
     config_num = dplyr::row_number(),
     config_type = "prototype"
   )
-usethis::use_data(keltner2019, overwrite = TRUE)

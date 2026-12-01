@@ -1,4 +1,4 @@
-## code to prepare `du2014` dataset goes here
+## code to prepare `du2014`, one source that `prototypes` combines
 du2014 <-
   read.csv("data-raw/du2014_raw.csv") |>
   dplyr::mutate(
@@ -20,4 +20,3 @@ du2014 <-
     config_num = dplyr::row_number(),
     config_type = ifelse(config_num == 1, "prototype", "variant")
   )
-usethis::use_data(du2014, overwrite = TRUE)

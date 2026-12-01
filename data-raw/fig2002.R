@@ -1,4 +1,4 @@
-## code to prepare `fig2002` dataset goes here
+## code to prepare `fig2002`, one source that `prototypes` combines
 ## Source: Table 10-1 of the FACS Investigator's Guide (Ekman, Friesen, & Hager,
 ## 2002, p. 174). The disgust prototype printed as "9+16+15, 26" is entered as
 ## 9+16 with 25, 26, or both: AU 16 usually parts the lips and is scored
@@ -25,4 +25,3 @@ fig2002 <-
     .before = config_type,
     config_num = dplyr::row_number()
   )
-usethis::use_data(fig2002, overwrite = TRUE)
