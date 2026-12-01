@@ -25,7 +25,7 @@ extract_prefixes <- function(x) {
     x,
     pattern = paste0(
       "^[",
-      paste(facs_prefixes, collapse = ""),
+      paste(facs::facs_prefixes, collapse = ""),
       "](?=\\d{1,2})"
     )
   )
@@ -36,7 +36,7 @@ extract_numcodes <- function(x) {
 }
 
 extract_suffixes <- function(x) {
-  pattern <- paste0("\\d{1,2}([", paste(facs_suffixes, collapse = ""), "])$")
+  pattern <- paste0("\\d{1,2}([", paste(facs::facs_suffixes, collapse = ""), "])$")
   full_matches <- find_matches(x, pattern)
   sub("^\\d{1,2}", "", full_matches)
 }
