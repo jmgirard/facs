@@ -1,5 +1,12 @@
 # facs (development version)
 
+* `expand_optional()` now keeps the type of its input when
+  `stringify = FALSE`. Before, numeric input such as
+  `expand_optional(required = c(1, 3), optional = 2, stringify = FALSE)`
+  returned character vectors (`c("1", "3")`) in the list. Each vector now has
+  the type of the input (`c(1, 3)`). The default `stringify = TRUE` output
+  and the bundled datasets, including `prototypes`, do not change (#3).
+
 * The `prototypes` dataset holds emotion configurations from Table 10-1 of
   the FACS Investigator's Guide (Ekman, Friesen, & Hager, 2002). That table
   prints one disgust prototype as "9+16+15, 26". The 15 is now read as a
