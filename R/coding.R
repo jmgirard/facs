@@ -110,8 +110,9 @@ coding <- function(x, error = TRUE) {
 #' codes joined by `+`, where each code is a one- or two-digit number with an
 #' optional prefix letter from [facs_prefixes] and an optional suffix letter
 #' from [facs_suffixes]. The check does not remove whitespace or change case,
-#' does not check that a number is an official FACS code, and does not check
-#' for repeated or mutually exclusive codes; [coding()] does all of these.
+#' and does not check for repeated or mutually exclusive codes; [coding()]
+#' does these. Neither function checks that a number is an official FACS code
+#' (see [facs_codes]).
 #'
 #' @param x A character vector.
 #' @return A logical vector the same length as `x`, `TRUE` where the string

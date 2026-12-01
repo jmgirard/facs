@@ -7,10 +7,11 @@
 expand_optional(required, optional, stringify = TRUE)
 }
 \arguments{
-\item{required}{An atomic vector of codes that appear in every
-combination, such as \code{c(6, 12)} or \code{c("6", "12")}.}
+\item{required}{A numeric or character vector of codes that appear in
+every combination, such as \code{c(6, 12)} or \code{c("6", "12")}.}
 
-\item{optional}{An atomic vector of codes that may or may not appear.}
+\item{optional}{A numeric or character vector of codes that may or may not
+appear.}
 
 \item{stringify}{If \code{TRUE} (the default), each combination is returned as
 one string with codes joined by \code{+}. If \code{FALSE}, each is returned as a

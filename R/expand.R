@@ -4,9 +4,10 @@
 #' none of them to all of them. Within each combination, codes are sorted by
 #' number and repeats are removed.
 #'
-#' @param required An atomic vector of codes that appear in every
-#'   combination, such as `c(6, 12)` or `c("6", "12")`.
-#' @param optional An atomic vector of codes that may or may not appear.
+#' @param required A numeric or character vector of codes that appear in
+#'   every combination, such as `c(6, 12)` or `c("6", "12")`.
+#' @param optional A numeric or character vector of codes that may or may not
+#'   appear.
 #' @param stringify If `TRUE` (the default), each combination is returned as
 #'   one string with codes joined by `+`. If `FALSE`, each is returned as a
 #'   vector.

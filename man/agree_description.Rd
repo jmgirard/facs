@@ -14,16 +14,20 @@ holds the same events in the same order.}
 \code{scheme$occurrence} are compared.}
 
 \item{event_names}{Optional names for the events. Defaults to \code{E1}, \code{E2},
-and so on.}
+and so on, with zeros added to keep the numbers the same width (\code{E01} to
+\code{E10} for ten events).}
 
 \item{coder_names}{Optional names for the coders. Defaults to \code{C1}, \code{C2},
-and so on.}
+and so on, padded the same way.}
 }
 \value{
 An object of class \code{facs_agree}: a list holding
 \describe{
-\item{overall}{The mean of \code{per_event}.}
-\item{per_event}{Agreement on each event, across codes.}
+\item{overall}{The mean of \code{per_event}, leaving out events where it is
+\code{NaN}.}
+\item{per_event}{Agreement on each event, across codes; \code{NaN} where it
+cannot be computed, as when no coder marked any code present or
+fewer than two coders coded the event.}
 \item{per_code}{Agreement on each code, across events; \code{NA} where no
 coder marked the code.}
 \item{per_pair}{Overall agreement for each pair of coders.}
@@ -31,13 +35,16 @@ coder marked the code.}
 there are fewer than three coders.}
 \item{scheme}{The scheme used.}
 }
-Printing it shows \code{overall}, and \code{\link[=summary]{summary()}} shows every part.
+Printing it shows \code{overall}. \code{\link[=summary]{summary()}} prints the counts of events,
+codes, and coders, and each agreement part, leaving out \code{NA} values of
+\code{per_code}.
 }
 \description{
 Compares the codings of two or more coders on the same events, using
 specific agreement on occurrence (see \code{\link[=calc_specific_agreement]{calc_specific_agreement()}}). Each
-coding is turned into a 0/1 matrix by \code{\link[=occurrence]{occurrence()}}, and a code counts as
-agreed when coders both mark it present.
+coding is turned into a 0/1 matrix by \code{\link[=occurrence]{occurrence()}} (\code{NA} for an event
+coded as \code{NA}), and a code counts as agreed when coders both mark it
+present.
 }
 \examples{
 s <- scheme(list(occurrence = c(1, 2, 4, 5, 6, 12), intensity = numeric(),
