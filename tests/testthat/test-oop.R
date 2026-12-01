@@ -7,5 +7,5 @@ testthat::test_that("extraction functions work", {
 
 testthat::test_that("pull_numcodes() takes one string", {
   testthat::expect_equal(pull_numcodes("1+2+L12C"), c(1L, 2L, 12L))
-  testthat::expect_error(pull_numcodes(c("1+2", "4")))
+  testthat::expect_error(pull_numcodes(c("1+2", "4")), "single string")
 })

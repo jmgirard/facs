@@ -194,7 +194,9 @@ asymmetry <- function(x, scheme) {
 #' pull_numcodes("1+2+L12C")
 #' @export
 pull_numcodes <- function(x) {
-  stopifnot(rlang::is_character(x, n = 1))
+  if (!rlang::is_character(x, n = 1)) {
+    cli::cli_abort("{.arg x} must be a single string.")
+  }
   y <- strsplit(x, split = "+", fixed = TRUE)[[1]]
   numcodes <- extract_numcodes(y)
   as.integer(numcodes)
