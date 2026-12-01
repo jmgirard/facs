@@ -59,7 +59,7 @@ get_subsets <- function(vec, drop_empty = FALSE, drop_full = FALSE) {
   # Find all combinations including empty (0) and full (n)
   out <- lapply(
     X = 0:n,
-    function(m) lapply(combn(n, m, simplify = FALSE), function(i) vec[i])
+    function(m) lapply(utils::combn(n, m, simplify = FALSE), function(i) vec[i])
   )
   out <- unlist(out, recursive = FALSE)
   # Drop empty and/or full sets if requested

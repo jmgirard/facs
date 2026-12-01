@@ -16,7 +16,8 @@ Roxygen: list(markdown = TRUE)
 Imports:
     cli,
     generics,
-    rlang
+    rlang,
+    utils
 Suggests:
     dplyr,
     purrr,
