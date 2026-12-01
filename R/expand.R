@@ -53,12 +53,13 @@ expand_alternatives <- function(required, alternatives, stringify = TRUE) {
 get_subsets <- function(vec, drop_empty = FALSE, drop_full = FALSE) {
   # Validate input
   stopifnot(is.vector(vec))
-  # Coerce to character to prevent issues with combn(x) when x is a scalar
-  cvec <- as.character(vec)
+  # Combine positions rather than values, since combn(x) treats a scalar x as
+  # seq_len(x); indexing vec by position keeps its type
+  n <- length(vec)
   # Find all combinations including empty (0) and full (n)
   out <- lapply(
-    X = 0:length(cvec),
-    function(m) combn(cvec, m, simplify = FALSE)
+    X = 0:n,
+    function(m) lapply(combn(n, m, simplify = FALSE), function(i) vec[i])
   )
   out <- unlist(out, recursive = FALSE)
   # Drop empty and/or full sets if requested
