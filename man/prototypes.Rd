@@ -23,7 +23,10 @@ A data frame with 606 rows and 7 columns:
 prototypes
 }
 \description{
-Description
+Emotion configurations from five published sources, one row per
+configuration. The \code{source} column names the source (\code{"cordaro2018"},
+\code{"du2014"}, \code{"fig2002"}, \code{"keltner2019"}, or \code{"matsumoto2008"}), so
+\code{prototypes[prototypes$source == "du2014", ]} gives one source's rows.
 }
 \details{
 The \code{fig2002} configurations come from Table 10-1 of the FACS
