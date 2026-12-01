@@ -7,7 +7,8 @@
   of the 586 bundled prototypes now get `NA` and the other 540 are unchanged;
   with `scheme_full`, nothing changes. Under `output = "closest"`, these
   prototypes no longer appear. To score them on the AUs the scheme does
-  cover, use `uncoded = "omit"`.
+  cover, use `uncoded = "omit"`, which drops prototypes that have none of
+  those AUs.
 
 * `check_coding()`, `coding()`, `scheme()`, `tidy()`, `occurrence()`,
   `intensity()`, `asymmetry()`, `agree_description()`, and
