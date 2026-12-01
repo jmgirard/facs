@@ -79,7 +79,11 @@ help_text <- function(topic) {
 testthat::test_that("facs_codes cites the 2002 Manual by its own title", {
   text <- gsub("\\s+", " ", help_text("facs_codes"))
   testthat::expect_match(
-    text, "Facial action coding system: The manual",
+    text,
+    paste(
+      "Source: Ekman, P., Friesen, W. V., & Hager, J. C. (2002).",
+      "Facial action coding system: The manual. Research Nexus."
+    ),
     fixed = TRUE
   )
   testthat::expect_no_match(text, "measurement of facial movement", fixed = TRUE)
