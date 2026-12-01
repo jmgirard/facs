@@ -161,7 +161,9 @@ ev <- data.frame(
 events_to_bins(ev, width = 0.25)
 
 # With fill = NA, only events coded "0" give neutral bins
-ev <- data.frame(code = c("12", "0", "73"), start = c(0, 1, 3), stop = c(1, 2, 4))
+ev <- data.frame(
+  code = c("12", "0", "73"), start = c(0, 1, 3), stop = c(1, 2, 4)
+)
 events_to_bins(ev, width = 1, fill = NA)
 
 # In frames, the onset and offset frames are both coded
