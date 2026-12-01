@@ -116,6 +116,10 @@ testthat::test_that("events_to_bins() checks its input", {
   )
   testthat::expect_error(events_to_bins(transform(ev, stop = 0), width = 1), "after")
   testthat::expect_error(
+    events_to_bins(transform(ev, stop = Inf), width = 1),
+    "finite"
+  )
+  testthat::expect_error(
     events_to_bins(transform(ev, stop = 1.5), time = "frames"),
     "whole"
   )

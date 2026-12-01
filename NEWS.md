@@ -1,5 +1,17 @@
 # facs (development version)
 
+* New `events_to_bins()` turns a data frame of timed FACS events (one code or
+  combination per row, with `start` and `stop` columns) into one coding per
+  temporal bin, such as one per video frame. A bin holds a code when the
+  event covers the bin's midpoint, and a bin with no code is coded "0". Times
+  can be numbers in any unit, where `stop` itself is not included (for video
+  at 30 frames per second timed in seconds, use `width = 1/30`), or whole
+  frame numbers with `time = "frames"`. An optional `id` column lets one
+  table hold several videos or coders, each converted on its own. The
+  result's `coding` column can go straight into `occurrence()`,
+  `intensity()`, `asymmetry()`, and `agree_description()`. `bins_to_events()`
+  does the reverse.
+
 * The help page for `prototypes` said the data set has 606 rows. It has 586,
   and the page now says so. The data does not change.
 
