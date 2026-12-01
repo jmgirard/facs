@@ -14,17 +14,18 @@ bins_to_events(x, time = c("continuous", "frames"))
 \code{code}, \code{start}, and \code{stop}, and optionally \code{id}. \code{code} is a character
 column with no \code{NA}, and each value is a FACS coding string that
 \code{\link[=coding]{coding()}} accepts: one code (as in \code{"12C"}) or a combination (as in
-\code{"1+2+12C"}). \code{start} and \code{stop} are numbers with no \code{NA}.
+\code{"1+2+12C"}). \code{start} and \code{stop} are finite numbers with no \code{NA}. \code{id}
+is an atomic column, such as character, numeric, or factor.
 
 For \code{bins_to_events()}, a data frame of bins with a \code{coding} column
-(character or an object created by \code{\link[=coding]{coding()}}) and optionally \code{id}. With
-\code{time = "continuous"}, it also needs \code{start} and \code{stop}, numbers with no
-\code{NA} where \code{stop} is after \code{start}. With \code{time = "frames"}, it needs
-\code{frame} instead, whole numbers with no \code{NA}. The output of
-\code{events_to_bins()} has this form.}
+(character or an object created by \code{\link[=coding]{coding()}}) and optionally an atomic
+\code{id} column. With \code{time = "continuous"}, it also needs \code{start} and
+\code{stop}, finite numbers with no \code{NA} where \code{stop} is after \code{start}. With
+\code{time = "frames"}, it needs \code{frame} instead, whole numbers with no \code{NA}.
+The output of \code{events_to_bins()} has this form.}
 
-\item{width}{The width of each bin, as a single positive number in the
-same unit as \code{start} and \code{stop}. For video at 30 frames per second with
+\item{width}{The width of each bin, as a single positive finite number in
+the same unit as \code{start} and \code{stop}. For video at 30 frames per second with
 times in seconds, use \code{width = 1/30}. It is required when
 \code{time = "continuous"} and must not be given when \code{time = "frames"}.}
 
@@ -38,8 +39,10 @@ time. Its columns are \code{id} (only when \code{x} has an \code{id} column, and
 same type), then \code{start} and \code{stop} (with \code{time = "continuous"}) or
 \code{frame} (with \code{time = "frames"}), then \code{coding}, an object of class
 \code{facs_coding} like the output of \code{\link[=coding]{coding()}}. The \code{coding} column can go
-straight into \code{\link[=occurrence]{occurrence()}}, \code{\link[=intensity]{intensity()}}, \code{\link[=asymmetry]{asymmetry()}}, and
-\code{\link[=agree_description]{agree_description()}}.
+straight into \code{\link[=occurrence]{occurrence()}}, \code{\link[=intensity]{intensity()}}, and \code{\link[=asymmetry]{asymmetry()}}. To
+compare coders with \code{\link[=agree_description]{agree_description()}}, their bins must line up row
+for row, and bins line up only when each coder's events span the same
+bins in each ID.
 
 \code{bins_to_events()} returns a data frame with one row per event, ordered
 by ID (in the order the IDs first appear in \code{x}), then by \code{start}, then
@@ -74,7 +77,8 @@ edges at multiples of \code{width} counted from 0, so each bin covers
 \verb{[k * width, (k + 1) * width)} for some whole number \code{k}. For each ID,
 the bins run from the bin that holds the earliest \code{start} to the last bin
 that starts before the latest \code{stop}, so a \code{stop} on a bin edge does not
-add the bin that begins at that edge.
+add the bin that begins at that edge. A time within floating-point error
+of a bin edge counts as on the edge.
 \item With \code{time = "frames"}, times are whole frame numbers and each bin is one
 frame. An event's \code{start} and \code{stop} are its onset and offset frames, and
 both are coded, so \code{stop} may equal \code{start} but must not be before it.

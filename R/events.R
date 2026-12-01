@@ -24,7 +24,8 @@
 #'   `[k * width, (k + 1) * width)` for some whole number `k`. For each ID,
 #'   the bins run from the bin that holds the earliest `start` to the last bin
 #'   that starts before the latest `stop`, so a `stop` on a bin edge does not
-#'   add the bin that begins at that edge.
+#'   add the bin that begins at that edge. A time within floating-point error
+#'   of a bin edge counts as on the edge.
 #' * With `time = "frames"`, times are whole frame numbers and each bin is one
 #'   frame. An event's `start` and `stop` are its onset and offset frames, and
 #'   both are coded, so `stop` may equal `start` but must not be before it.
@@ -72,16 +73,17 @@
 #'   `code`, `start`, and `stop`, and optionally `id`. `code` is a character
 #'   column with no `NA`, and each value is a FACS coding string that
 #'   [coding()] accepts: one code (as in `"12C"`) or a combination (as in
-#'   `"1+2+12C"`). `start` and `stop` are numbers with no `NA`.
+#'   `"1+2+12C"`). `start` and `stop` are finite numbers with no `NA`. `id`
+#'   is an atomic column, such as character, numeric, or factor.
 #'
 #'   For `bins_to_events()`, a data frame of bins with a `coding` column
-#'   (character or an object created by [coding()]) and optionally `id`. With
-#'   `time = "continuous"`, it also needs `start` and `stop`, numbers with no
-#'   `NA` where `stop` is after `start`. With `time = "frames"`, it needs
-#'   `frame` instead, whole numbers with no `NA`. The output of
-#'   `events_to_bins()` has this form.
-#' @param width The width of each bin, as a single positive number in the
-#'   same unit as `start` and `stop`. For video at 30 frames per second with
+#'   (character or an object created by [coding()]) and optionally an atomic
+#'   `id` column. With `time = "continuous"`, it also needs `start` and
+#'   `stop`, finite numbers with no `NA` where `stop` is after `start`. With
+#'   `time = "frames"`, it needs `frame` instead, whole numbers with no `NA`.
+#'   The output of `events_to_bins()` has this form.
+#' @param width The width of each bin, as a single positive finite number in
+#'   the same unit as `start` and `stop`. For video at 30 frames per second with
 #'   times in seconds, use `width = 1/30`. It is required when
 #'   `time = "continuous"` and must not be given when `time = "frames"`.
 #' @param time Either `"continuous"` (the default), for times that are numbers
@@ -92,8 +94,10 @@
 #'   same type), then `start` and `stop` (with `time = "continuous"`) or
 #'   `frame` (with `time = "frames"`), then `coding`, an object of class
 #'   `facs_coding` like the output of [coding()]. The `coding` column can go
-#'   straight into [occurrence()], [intensity()], [asymmetry()], and
-#'   [agree_description()].
+#'   straight into [occurrence()], [intensity()], and [asymmetry()]. To
+#'   compare coders with [agree_description()], their bins must line up row
+#'   for row, and bins line up only when each coder's events span the same
+#'   bins in each ID.
 #'
 #'   `bins_to_events()` returns a data frame with one row per event, ordered
 #'   by ID (in the order the IDs first appear in `x`), then by `start`, then
@@ -130,10 +134,11 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames")) {
   time <- match.arg(time)
   check_data_frame(x)
   check_columns(x, c("code", "start", "stop"))
+  check_id(x)
   if (time == "continuous") {
-    if (!is.numeric(width) || length(width) != 1 || is.na(width) ||
+    if (!is.numeric(width) || length(width) != 1 || !is.finite(width) ||
         width <= 0) {
-      cli::cli_abort("{.arg width} must be a single positive number.")
+      cli::cli_abort("{.arg width} must be a single positive finite number.")
     }
   } else {
     if (!is.null(width)) {
@@ -144,7 +149,7 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames")) {
     width <- 1
   }
   ev <- prep_events(x, time)
-  check_event_overlaps(ev)
+  check_event_overlaps(ev, exact = time == "frames")
 
   ids <- unique(ev$id)
   out_id <- list()
@@ -153,13 +158,26 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames")) {
   for (i in seq_along(ids)) {
     e <- ev[ev$id %in% ids[i], , drop = FALSE]
     # Bins are [k * width, (k + 1) * width) and span every event of this ID
+    # A bin holds an event's code when the event covers the bin's midpoint,
+    # (k + 0.5) * width; the division can be off by one at a tie, so the
+    # first and last bins are checked against the midpoints themselves
+    mid <- function(k) (k + 0.5) * width
+    k_first <- ceiling(e$start / width - 0.5)
+    k_first <- k_first - (mid(k_first - 1) >= e$start)
+    k_first <- k_first + (mid(k_first) < e$start)
+    k_last <- ceiling(e$stop / width - 0.5) - 1
+    k_last <- k_last + (mid(k_last + 1) < e$stop)
+    k_last <- k_last - (mid(k_last) >= e$stop)
+    n <- pmax(k_last - k_first + 1, 0)
+    # Times within floating-point error of a bin edge count as on the edge,
+    # and the span always takes in every bin an event codes
     k_lo <- floor(snap(min(e$start) / width))
     k_hi <- ceiling(snap(max(e$stop) / width)) - 1
-    ks <- seq(k_lo, k_hi)
-    # A bin holds an event's code when the event covers the bin's midpoint
-    k_first <- ceiling(e$start / width - 0.5)
-    k_last <- ceiling(e$stop / width - 0.5) - 1
-    n <- pmax(k_last - k_first + 1, 0)
+    if (any(n > 0)) {
+      k_lo <- min(k_lo, k_first[n > 0])
+      k_hi <- max(k_hi, k_last[n > 0])
+    }
+    ks <- seq(k_lo, max(k_lo, k_hi))
     bin <- unlist(Map(function(a, m) a + seq_len(m) - 1, k_first, n))
     code <- rep(e$code, times = n)
     codes <- split(code, factor(bin - k_lo + 1, levels = seq_along(ks)))
@@ -223,6 +241,7 @@ bins_to_events <- function(x, time = c("continuous", "frames")) {
       cli::cli_abort("{.field stop} must be after {.field start} (rows {rows}).")
     }
   }
+  check_id(x)
   coded <- coding(as.character(x$coding))
   id <- if ("id" %in% names(x)) x$id else rep(NA, nrow(x))
 
@@ -233,7 +252,10 @@ bins_to_events <- function(x, time = c("continuous", "frames")) {
     rows <- rows[order(start[rows])]
     s <- start[rows]
     e <- stop[rows]
-    overlap <- which(s[-1] < e[-length(e)] & !near(s[-1], e[-length(e)]))
+    exact <- time == "frames"
+    overlap <- which(
+      s[-1] < e[-length(e)] & !near(s[-1], e[-length(e)], exact)
+    )
     if (length(overlap) > 0) {
       cli::cli_abort(
         "Bins must not overlap (rows {rows[overlap[1]]} and {rows[overlap[1] + 1]})."
@@ -249,7 +271,10 @@ bins_to_events <- function(x, time = c("continuous", "frames")) {
     code <- code[keep]
     # A run of a code ends at a bin without it or a gap between bins
     pieces <- lapply(split(bin, factor(code, levels = unique(code))), function(b) {
-      new_run <- c(TRUE, diff(b) != 1 | !near(s[b[-1]], e[b[-length(b)]]))
+      new_run <- c(
+        TRUE,
+        diff(b) != 1 | !near(s[b[-1]], e[b[-length(b)]], exact)
+      )
       run <- cumsum(new_run)
       data.frame(
         first = b[new_run],
@@ -317,7 +342,7 @@ prep_events <- function(x, time) {
 }
 
 # Two events of one code number cannot be active at the same time in one ID
-check_event_overlaps <- function(ev) {
+check_event_overlaps <- function(ev, exact = FALSE) {
   key <- paste(match(ev$id, unique(ev$id)), ev$num)
   groups <- split(seq_len(nrow(ev)), key)
   for (g in groups) {
@@ -325,7 +350,7 @@ check_event_overlaps <- function(ev) {
     g <- g[order(ev$start[g])]
     s <- ev$start[g[-1]]
     e <- ev$stop[g[-length(g)]]
-    hit <- which(s < e & !near(s, e))
+    hit <- which(s < e & !near(s, e, exact))
     if (length(hit) > 0) {
       rows <- sort(ev$row[g[c(hit[1], hit[1] + 1)]])
       cli::cli_abort(
@@ -372,6 +397,15 @@ snap <- function(x) {
   ifelse(abs(x - r) < 1e-9, r, x)
 }
 
-near <- function(a, b) {
+near <- function(a, b, exact = FALSE) {
+  if (exact) return(a == b)
   abs(a - b) <= 1e-9 * pmax(1, abs(a), abs(b))
+}
+
+check_id <- function(x) {
+  if ("id" %in% names(x) && !is.atomic(x$id)) {
+    cli::cli_abort(
+      "{.field id} must be an atomic column, such as character or numeric."
+    )
+  }
 }

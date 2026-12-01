@@ -17,6 +17,23 @@ testthat::test_that("events_to_bins() codes bins by their midpoints", {
   )
 })
 
+testthat::test_that("events_to_bins() places a midpoint tie by the midpoint", {
+  w <- 0.2
+  m <- (w + 2 * w) / 2
+  # The second bin's midpoint is the event's excluded stop
+  bins <- events_to_bins(data.frame(code = "1", start = 0, stop = m), w)
+  testthat::expect_equal(as.character(bins$coding), c("1", "0"))
+  # The second bin's midpoint is the event's included start
+  bins <- events_to_bins(data.frame(code = "1", start = m, stop = 0.4), w)
+  testthat::expect_equal(as.character(bins$coding), "1")
+})
+
+testthat::test_that("events_to_bins() keeps bins in order near an edge", {
+  ev <- data.frame(code = "1", start = 1 - 1e-10, stop = 1 + 1e-10)
+  bins <- events_to_bins(ev, width = 1)
+  testthat::expect_false(is.unsorted(bins$start))
+})
+
 testthat::test_that("events_to_bins() fills uncovered bins with 0", {
   ev <- data.frame(code = c("1", "2"), start = c(0, 3), stop = c(1, 4))
   bins <- events_to_bins(ev, width = 1)
@@ -104,6 +121,11 @@ testthat::test_that("events_to_bins() checks its input", {
   )
   testthat::expect_error(events_to_bins(ev), "width")
   testthat::expect_error(events_to_bins(ev, width = -1), "width")
+  testthat::expect_error(events_to_bins(ev, width = Inf), "finite")
+  testthat::expect_error(
+    events_to_bins(transform(ev, id = I(list("a"))), width = 1),
+    "atomic"
+  )
   testthat::expect_error(events_to_bins(ev, width = 1, time = "frames"), "width")
   testthat::expect_error(
     events_to_bins(transform(ev, code = NA_character_), width = 1),
@@ -186,7 +208,13 @@ testthat::test_that("bins_to_events() checks its input", {
     bins_to_events(transform(bins, start = c(0, 0.5))),
     "overlap"
   )
+  testthat::expect_error(
+    bins_to_events(transform(bins, id = I(list("a", "b")))),
+    "atomic"
+  )
   frames <- data.frame(frame = c(1, 1), coding = "1")
+  testthat::expect_error(bins_to_events(frames, time = "frames"), "overlap")
+  frames <- data.frame(frame = c(1e9, 1e9), coding = "1")
   testthat::expect_error(bins_to_events(frames, time = "frames"), "overlap")
   testthat::expect_error(
     bins_to_events(transform(frames, frame = c(1, 1.5)), time = "frames"),

@@ -9,8 +9,7 @@
   frame numbers with `time = "frames"`. An optional `id` column lets one
   table hold several videos or coders, each converted on its own. The
   result's `coding` column can go straight into `occurrence()`,
-  `intensity()`, `asymmetry()`, and `agree_description()`. `bins_to_events()`
-  does the reverse.
+  `intensity()`, and `asymmetry()`. `bins_to_events()` does the reverse.
 
 * The help page for `prototypes` said the data set has 606 rows. It has 586,
   and the page now says so. The data does not change.
