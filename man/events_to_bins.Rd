@@ -5,7 +5,7 @@
 \alias{bins_to_events}
 \title{Convert between timed events and binned codings}
 \usage{
-events_to_bins(x, width = NULL, time = c("continuous", "frames"), fill = "0")
+events_to_bins(x, width = NULL, time = c("continuous", "frames"), fill = NA)
 
 bins_to_events(x, time = c("continuous", "frames"))
 }
@@ -32,8 +32,8 @@ times in seconds, use \code{width = 1/30}. It is required when
 \item{time}{Either \code{"continuous"} (the default), for times that are numbers
 in any unit, or \code{"frames"}, for times that are whole frame numbers.}
 
-\item{fill}{The coding given to a bin that holds no code: \code{"0"} (the
-default) to code it neutral, or \code{NA} to mark it uncoded.}
+\item{fill}{The coding given to a bin that holds no code: \code{NA} (the
+default) to mark it uncoded, or \code{"0"} to code it neutral.}
 }
 \value{
 \code{events_to_bins()} returns a data frame with one row per bin,
@@ -68,7 +68,7 @@ each with the row's times. A bin holds an event's code when the event
 covers the bin's midpoint. So an event that covers part of a bin counts for
 that bin only if it covers the bin's middle, and an event too short to
 cover any bin's midpoint appears in no bin. A bin that holds no code gets
-\code{fill}, which is \code{"0"} (neutral) by default, and code 0 given as an event is
+\code{fill}, which is \code{NA} (uncoded) by default, and code 0 given as an event is
 dropped from any bin that also holds another code. Each ID is binned on its
 own.
 
@@ -82,11 +82,15 @@ not visible), 72 (lower face not visible), 73 (entire face not visible),
 or 74 (unscorable movement), and these codes go in \code{x} as events like any
 other (Ekman, Friesen, & Hager, 2002, p. 322).
 \item Uncoded: nobody coded that stretch, such as a gap between the segments a
-coder worked on. FACS has no code for this. With \code{fill = NA}, every bin
-that no event covers gets an \code{NA} coding, so stretches that were coded
-neutral need events coded \code{"0"}. As with \code{"0"}, a bin also gets \code{NA}
-when an event falls inside it without covering its midpoint.
+coder worked on. FACS has no code for this. By default, every bin that
+no event covers gets an \code{NA} coding, so stretches that were coded neutral
+need events coded \code{"0"}. A bin also gets \code{NA} when an event falls inside
+it without covering its midpoint.
 }
+
+When \code{x} leaves neutral stretches out instead of coding them \code{"0"}, as when
+each row is one action unit's onset and offset in a fully coded video, use
+\code{fill = "0"} so that bins without an event are coded neutral.
 
 Times are read in one of two ways:
 \itemize{
@@ -161,11 +165,13 @@ ev <- data.frame(
 )
 events_to_bins(ev, width = 0.25)
 
-# With fill = NA, only events coded "0" give neutral bins
+# By default, only events coded "0" give neutral bins, and the gap at 2
+# is uncoded; with fill = "0", the gap is coded neutral too
 ev <- data.frame(
   code = c("12", "0", "73"), start = c(0, 1, 3), stop = c(1, 2, 4)
 )
-events_to_bins(ev, width = 1, fill = NA)
+events_to_bins(ev, width = 1)
+events_to_bins(ev, width = 1, fill = "0")
 
 # In frames, the onset and offset frames are both coded
 fr <- data.frame(code = c("1+2", "12"), start = c(10, 12), stop = c(12, 13))

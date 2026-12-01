@@ -3,12 +3,12 @@
 * New `events_to_bins()` turns a data frame of timed FACS events (one code or
   combination per row, with `start` and `stop` columns) into one coding per
   temporal bin, such as one per video frame. A bin holds a code when the
-  event covers the bin's midpoint. The `fill` argument sets the coding of a
-  bin that no event covers: "0" (the default) codes it neutral, and `NA`
-  marks it as uncoded, which FACS has no code for. With `fill = NA`, a
-  stretch nobody coded, such as a gap between the segments a coder worked
-  on, no longer looks like one coded neutral, so give neutral stretches as
-  events coded "0". Codes 70 to 74 (part or all of the face not visible, or
+  event covers the bin's midpoint. A bin that no event covers is coded `NA`
+  (uncoded), which FACS has no code for, so a stretch nobody coded, such as a
+  gap between the segments a coder worked on, does not look like one coded
+  neutral. Give neutral stretches as events coded "0", or, when the events
+  leave neutral stretches out, use `fill = "0"` to code every bin without an
+  event as neutral. Codes 70 to 74 (part or all of the face not visible, or
   unscorable) go in as ordinary events and reach the bins under either
   `fill`. The help page explains how neutral, not visible or unscorable, and
   uncoded stretches differ, citing the 2002 FACS Manual. Times can be numbers
