@@ -1,0 +1,244 @@
+# test events_to_bins() --------------------------------------------------------
+testthat::test_that("events_to_bins() codes bins by their midpoints", {
+  ev <- data.frame(
+    code = c("12C", "6"),
+    start = c(0.25, 1.0),
+    stop = c(1.0, 1.9)
+  )
+  bins <- events_to_bins(ev, width = 0.5)
+  # Bins run from 0 (the bin holding 0.25) to 2 (the bin holding 1.9)
+  testthat::expect_equal(bins$start, c(0, 0.5, 1, 1.5))
+  testthat::expect_equal(bins$stop, c(0.5, 1, 1.5, 2))
+  # 12C covers the midpoints 0.25 and 0.75; 6 covers 1.25 and 1.75
+  testthat::expect_s3_class(bins$coding, "facs_coding")
+  testthat::expect_equal(
+    as.character(bins$coding),
+    c("12C", "12C", "6", "6")
+  )
+})
+
+testthat::test_that("events_to_bins() places a midpoint tie by the midpoint", {
+  w <- 0.2
+  m <- (w + 2 * w) / 2
+  # The second bin's midpoint is the event's excluded stop
+  bins <- events_to_bins(data.frame(code = "1", start = 0, stop = m), w)
+  testthat::expect_equal(as.character(bins$coding), c("1", "0"))
+  # The second bin's midpoint is the event's included start
+  bins <- events_to_bins(data.frame(code = "1", start = m, stop = 0.4), w)
+  testthat::expect_equal(as.character(bins$coding), "1")
+})
+
+testthat::test_that("events_to_bins() keeps bins in order near an edge", {
+  ev <- data.frame(code = "1", start = 1 - 1e-10, stop = 1 + 1e-10)
+  bins <- events_to_bins(ev, width = 1)
+  testthat::expect_false(is.unsorted(bins$start))
+})
+
+testthat::test_that("events_to_bins() fills uncovered bins with 0", {
+  ev <- data.frame(code = c("1", "2"), start = c(0, 3), stop = c(1, 4))
+  bins <- events_to_bins(ev, width = 1)
+  testthat::expect_equal(as.character(bins$coding), c("1", "0", "0", "2"))
+})
+
+testthat::test_that("events_to_bins() skips events that cover no midpoint", {
+  ev <- data.frame(code = c("1", "2"), start = c(0, 0.1), stop = c(2, 0.4))
+  bins <- events_to_bins(ev, width = 1)
+  testthat::expect_equal(as.character(bins$coding), c("1", "1"))
+})
+
+testthat::test_that("events_to_bins() counts onset and offset frames", {
+  ev <- data.frame(code = c("1+2", "12"), start = c(10, 12), stop = c(12, 12))
+  bins <- events_to_bins(ev, time = "frames")
+  testthat::expect_equal(names(bins), c("frame", "coding"))
+  testthat::expect_equal(bins$frame, 10:12)
+  testthat::expect_equal(
+    as.character(bins$coding),
+    c("1+2", "1+2", "1+2+12")
+  )
+})
+
+testthat::test_that("events_to_bins() splits combination rows by code", {
+  ev <- data.frame(code = c("1+2", "2+4"), start = c(0, 2), stop = c(2, 4))
+  bins <- events_to_bins(ev, width = 1)
+  testthat::expect_equal(
+    as.character(bins$coding),
+    c("1+2", "1+2", "2+4", "2+4")
+  )
+})
+
+testthat::test_that("events_to_bins() bins each ID on its own", {
+  ev <- data.frame(
+    id = c("b", "a", "b"),
+    code = c("1", "2", "4"),
+    start = c(0, 5, 1),
+    stop = c(1, 6, 2)
+  )
+  bins <- events_to_bins(ev, width = 1)
+  testthat::expect_equal(names(bins), c("id", "start", "stop", "coding"))
+  testthat::expect_equal(bins$id, c("b", "b", "a"))
+  testthat::expect_equal(bins$start, c(0, 1, 5))
+  testthat::expect_equal(as.character(bins$coding), c("1", "4", "2"))
+  ev$id <- factor(ev$id)
+  testthat::expect_equal(events_to_bins(ev, width = 1)$id, factor(c("b", "b", "a")))
+})
+
+testthat::test_that("events_to_bins() refuses overlapping events of a code", {
+  ev <- data.frame(code = c("12C", "1", "L12"), start = c(0, 0, 1), stop = 2)
+  testthat::expect_error(
+    events_to_bins(ev, width = 1),
+    "Rows 1 and 3 overlap"
+  )
+  # Events in different IDs, or that only touch, do not overlap
+  ev$id <- c("a", "a", "b")
+  testthat::expect_no_error(events_to_bins(ev, width = 1))
+  ev <- data.frame(code = c("12C", "12D"), start = c(0, 1), stop = c(1, 2))
+  testthat::expect_no_error(events_to_bins(ev, width = 1))
+  ev <- data.frame(code = "12", start = c(0, 0.3), stop = c(0.1 + 0.2, 0.4))
+  testthat::expect_no_error(events_to_bins(ev, width = 0.1))
+  # Frames that share an offset and onset overlap
+  ev <- data.frame(code = "12", start = c(10, 12), stop = c(12, 13))
+  testthat::expect_error(events_to_bins(ev, time = "frames"), "overlap")
+})
+
+testthat::test_that("events_to_bins() refuses bins with exclusive codes", {
+  pair <- facs_exclusives[1, ]
+  ev <- data.frame(
+    code = as.character(c(pair$code1, pair$code2)),
+    start = c(0, 1),
+    stop = c(2, 3)
+  )
+  testthat::expect_error(events_to_bins(ev, width = 1), "cannot occur together")
+  ev$id <- "v1"
+  testthat::expect_error(events_to_bins(ev, width = 1), "ID v1")
+})
+
+testthat::test_that("events_to_bins() checks its input", {
+  ev <- data.frame(code = "1", start = 0, stop = 1)
+  testthat::expect_error(events_to_bins(list(1), width = 1), "data frame")
+  testthat::expect_error(
+    events_to_bins(ev[, c("code", "start")], width = 1),
+    "stop"
+  )
+  testthat::expect_error(events_to_bins(ev), "width")
+  testthat::expect_error(events_to_bins(ev, width = -1), "width")
+  testthat::expect_error(events_to_bins(ev, width = Inf), "finite")
+  testthat::expect_error(
+    events_to_bins(transform(ev, id = I(list("a"))), width = 1),
+    "atomic"
+  )
+  testthat::expect_error(events_to_bins(ev, width = 1, time = "frames"), "width")
+  testthat::expect_error(
+    events_to_bins(transform(ev, code = NA_character_), width = 1),
+    "code"
+  )
+  testthat::expect_error(events_to_bins(transform(ev, code = "1+1"), width = 1))
+  testthat::expect_error(
+    events_to_bins(transform(ev, start = NA), width = 1),
+    "start"
+  )
+  testthat::expect_error(events_to_bins(transform(ev, stop = 0), width = 1), "after")
+  testthat::expect_error(
+    events_to_bins(transform(ev, stop = Inf), width = 1),
+    "finite"
+  )
+  testthat::expect_error(
+    events_to_bins(transform(ev, stop = 1.5), time = "frames"),
+    "whole"
+  )
+  testthat::expect_error(
+    events_to_bins(transform(ev, stop = -1), time = "frames"),
+    "before"
+  )
+})
+
+# test bins_to_events() --------------------------------------------------------
+testthat::test_that("bins_to_events() gives one row per run of a code", {
+  bins <- data.frame(
+    start = 0:5,
+    stop = 1:6,
+    coding = c("1+12C", "1+12C", "1+12D", "0", "1", NA)
+  )
+  ev <- bins_to_events(bins)
+  testthat::expect_equal(names(ev), c("code", "start", "stop"))
+  testthat::expect_equal(ev$code, c("1", "12C", "12D", "1"))
+  testthat::expect_equal(ev$start, c(0, 0, 2, 4))
+  testthat::expect_equal(ev$stop, c(3, 2, 3, 5))
+})
+
+testthat::test_that("bins_to_events() splits runs at gaps between bins", {
+  bins <- data.frame(start = c(0, 1, 3), stop = c(1, 2, 4), coding = "6")
+  ev <- bins_to_events(bins)
+  testthat::expect_equal(ev$start, c(0, 3))
+  testthat::expect_equal(ev$stop, c(2, 4))
+  frames <- data.frame(frame = c(1, 2, 4, 5), coding = c("L2", "L2", "L2", "R2"))
+  ev <- bins_to_events(frames, time = "frames")
+  testthat::expect_equal(ev$code, c("L2", "L2", "R2"))
+  testthat::expect_equal(ev$start, c(1, 4, 5))
+  testthat::expect_equal(ev$stop, c(2, 4, 5))
+})
+
+testthat::test_that("bins_to_events() gives no rows for no bins", {
+  bins <- data.frame(start = numeric(), stop = numeric(), coding = character())
+  ev <- bins_to_events(bins)
+  testthat::expect_equal(names(ev), c("code", "start", "stop"))
+  testthat::expect_equal(nrow(ev), 0)
+})
+
+testthat::test_that("bins_to_events() sorts bins by time within each ID", {
+  bins <- data.frame(
+    id = c(2, 1, 2, 1),
+    start = c(1, 1, 0, 0),
+    stop = c(2, 2, 1, 1),
+    coding = c("4", "1", "4", "2")
+  )
+  ev <- bins_to_events(bins)
+  testthat::expect_equal(ev$id, c(2, 1, 1))
+  testthat::expect_equal(ev$code, c("4", "2", "1"))
+  testthat::expect_equal(ev$start, c(0, 0, 1))
+})
+
+testthat::test_that("bins_to_events() checks its input", {
+  bins <- data.frame(start = 0:1, stop = 1:2, coding = "1")
+  testthat::expect_error(bins_to_events(1), "data frame")
+  testthat::expect_error(bins_to_events(bins[, c("start", "coding")]), "stop")
+  testthat::expect_error(bins_to_events(bins, time = "frames"), "frame")
+  testthat::expect_error(bins_to_events(transform(bins, coding = "1+1")))
+  testthat::expect_error(bins_to_events(transform(bins, stop = 0:1)), "after")
+  testthat::expect_error(
+    bins_to_events(transform(bins, start = c(0, 0.5))),
+    "overlap"
+  )
+  testthat::expect_error(
+    bins_to_events(transform(bins, id = I(list("a", "b")))),
+    "atomic"
+  )
+  frames <- data.frame(frame = c(1, 1), coding = "1")
+  testthat::expect_error(bins_to_events(frames, time = "frames"), "overlap")
+  frames <- data.frame(frame = c(1e9, 1e9), coding = "1")
+  testthat::expect_error(bins_to_events(frames, time = "frames"), "overlap")
+  testthat::expect_error(
+    bins_to_events(transform(frames, frame = c(1, 1.5)), time = "frames"),
+    "whole"
+  )
+})
+
+# test round trips -------------------------------------------------------------
+testthat::test_that("events survive a round trip through bins", {
+  ev <- data.frame(
+    id = c("a", "a", "a", "b"),
+    code = c("1", "12C", "12D", "L14"),
+    start = c(0, 0.1, 0.3, 0.2),
+    stop = c(0.4, 0.3, 0.5, 0.3)
+  )
+  back <- bins_to_events(events_to_bins(ev, width = 0.1))
+  testthat::expect_equal(back, ev)
+
+  frames <- data.frame(
+    id = c(1, 1, 2),
+    code = c("1", "2", "4B"),
+    start = c(1, 3, 7),
+    stop = c(5, 3, 9)
+  )
+  back <- bins_to_events(events_to_bins(frames, time = "frames"), time = "frames")
+  testthat::expect_equal(back, frames)
+})
