@@ -76,6 +76,11 @@ testthat::test_that("events_to_bins() refuses overlapping events of a code", {
   testthat::expect_no_error(events_to_bins(ev, width = 1))
   ev <- data.frame(code = c("12C", "12D"), start = c(0, 1), stop = c(1, 2))
   testthat::expect_no_error(events_to_bins(ev, width = 1))
+  ev <- data.frame(code = "12", start = c(0, 0.3), stop = c(0.1 + 0.2, 0.4))
+  testthat::expect_no_error(events_to_bins(ev, width = 0.1))
+  # Frames that share an offset and onset overlap
+  ev <- data.frame(code = "12", start = c(10, 12), stop = c(12, 13))
+  testthat::expect_error(events_to_bins(ev, time = "frames"), "overlap")
 })
 
 testthat::test_that("events_to_bins() refuses bins with exclusive codes", {
@@ -86,6 +91,8 @@ testthat::test_that("events_to_bins() refuses bins with exclusive codes", {
     stop = c(2, 3)
   )
   testthat::expect_error(events_to_bins(ev, width = 1), "cannot occur together")
+  ev$id <- "v1"
+  testthat::expect_error(events_to_bins(ev, width = 1), "ID v1")
 })
 
 testthat::test_that("events_to_bins() checks its input", {
@@ -142,6 +149,13 @@ testthat::test_that("bins_to_events() splits runs at gaps between bins", {
   testthat::expect_equal(ev$code, c("L2", "L2", "R2"))
   testthat::expect_equal(ev$start, c(1, 4, 5))
   testthat::expect_equal(ev$stop, c(2, 4, 5))
+})
+
+testthat::test_that("bins_to_events() gives no rows for no bins", {
+  bins <- data.frame(start = numeric(), stop = numeric(), coding = character())
+  ev <- bins_to_events(bins)
+  testthat::expect_equal(names(ev), c("code", "start", "stop"))
+  testthat::expect_equal(nrow(ev), 0)
 })
 
 testthat::test_that("bins_to_events() sorts bins by time within each ID", {

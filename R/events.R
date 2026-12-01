@@ -55,6 +55,9 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames")) {
     } else {
       paste0("[", k[bad] * width, ", ", (k[bad] + 1) * width, ")")
     }
+    if ("id" %in% names(x)) {
+      where <- paste0("ID ", ids[unlist(out_id)][bad], ", ", where)
+    }
     cli::cli_abort(c(
       "Some bins hold codes that cannot occur together (see {.code facs_exclusives}):",
       paste0(where, ": ", vapply(codes[bad], paste, "", collapse = "+"))
@@ -142,6 +145,10 @@ bins_to_events <- function(x, time = c("continuous", "frames")) {
     out[[i]] <- out[[i]][order(out[[i]]$start, out[[i]]$num), ]
   }
   out <- do.call(rbind, out)
+  if (is.null(out)) {
+    out <- data.frame(id = x$id, code = character(), start = numeric(),
+      stop = numeric(), num = numeric())
+  }
   out$num <- NULL
   if (!"id" %in% names(x)) out$id <- NULL
   rownames(out) <- NULL
@@ -188,7 +195,9 @@ check_event_overlaps <- function(ev) {
   for (g in groups) {
     if (length(g) < 2) next
     g <- g[order(ev$start[g])]
-    hit <- which(ev$start[g[-1]] < ev$stop[g[-length(g)]])
+    s <- ev$start[g[-1]]
+    e <- ev$stop[g[-length(g)]]
+    hit <- which(s < e & !near(s, e))
     if (length(hit) > 0) {
       rows <- sort(ev$row[g[c(hit[1], hit[1] + 1)]])
       cli::cli_abort(
