@@ -7,7 +7,7 @@
 \format{
 \subsection{\code{prototypes}}{
 
-A data frame with 606 rows and 7 columns:
+A data frame with 586 rows and 7 columns:
 \describe{
 \item{source}{A string describing the source of the prototype.}
 \item{emotion}{A string describing the name of the emotion.}
