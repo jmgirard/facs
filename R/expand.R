@@ -1,8 +1,8 @@
 #' @export
 expand_optional <- function(required, optional, stringify = TRUE) {
   # Validate input
-  stopifnot(is.vector(required))
-  stopifnot(is.vector(optional))
+  stopifnot(is.vector(required), is.atomic(required))
+  stopifnot(is.vector(optional), is.atomic(optional))
   stopifnot(rlang::is_bool(stringify))
   # Generate all subsets of optional elements
   optional_subsets <- get_subsets(optional)
@@ -53,8 +53,8 @@ expand_alternatives <- function(required, alternatives, stringify = TRUE) {
 get_subsets <- function(vec, drop_empty = FALSE, drop_full = FALSE) {
   # Validate input
   stopifnot(is.vector(vec))
-  # Combine positions rather than values, since combn(x) treats a scalar x as
-  # seq_len(x); indexing vec by position keeps its type
+  # Combine positions rather than values, since combn(x) treats a positive
+  # whole-number scalar x as seq_len(x); indexing vec by position keeps its type
   n <- length(vec)
   # Find all combinations including empty (0) and full (n)
   out <- lapply(

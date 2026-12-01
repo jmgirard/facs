@@ -21,6 +21,9 @@ testthat::test_that("expansion works with separate sets", {
   testthat::expect_length(t2, 2)
   testthat::expect_equal(t2[[1]], c(1, 3))
   testthat::expect_equal(t2[[2]], c(1, 2, 3))
+
+  # Lists are refused
+  testthat::expect_error(expand_optional(1, list(c(2, 3))))
 })
 
 # test get_subsets -------------------------------------------------------------
