@@ -41,3 +41,19 @@ testthat::test_that("the scheme variants hold the codes their names say", {
   expect_scheme(scheme_aus_oi, au_codes, au_codes, none)
   expect_scheme(scheme_aus_o, au_codes, none, none)
 })
+
+# test data references inside functions ----------------------------------------
+testthat::test_that("functions refer to package data through the namespace", {
+  # Lazy data is only on the search path when the package is attached, so a
+  # bare reference fails in calls such as facs::check_coding() without
+  # library(facs)
+  data_sets <- utils::data(package = "facs")$results[, "Item"]
+  ns <- asNamespace("facs")
+  bare <- lapply(ls(ns, all.names = TRUE), function(name) {
+    fn <- get(name, envir = ns)
+    if (!is.function(fn)) return(character())
+    found <- intersect(codetools::findGlobals(fn), data_sets)
+    if (length(found) > 0) paste0(name, ": ", found) else character()
+  })
+  testthat::expect_equal(unlist(bare), character())
+})

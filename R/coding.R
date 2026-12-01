@@ -123,13 +123,13 @@ coding <- function(x, error = TRUE) {
 check_coding <- function(x) {
   pattern <- paste0(
     "^(?:[",
-    paste(facs_prefixes, collapse = ""),
+    paste(facs::facs_prefixes, collapse = ""),
     "]?\\d{1,2}[",
-    paste(facs_suffixes, collapse = ""),
+    paste(facs::facs_suffixes, collapse = ""),
     "]?)(?:\\+[",
-    paste(facs_prefixes, collapse = ""),
+    paste(facs::facs_prefixes, collapse = ""),
     "]?\\d{1,2}[",
-    paste(facs_suffixes, collapse = ""),
+    paste(facs::facs_suffixes, collapse = ""),
     "]?)*$"
   )
   grepl(pattern, x) | is.na(x)
@@ -146,7 +146,7 @@ check_duplicates <- function(x) {
 
 check_exclusives <- function(x) {
   sapply(x, function(vec) {
-    !any(apply(facs_exclusives, MARGIN = 1, function(row) all(row %in% vec)))
+    !any(apply(facs::facs_exclusives, MARGIN = 1, function(row) all(row %in% vec)))
   })
 }
 

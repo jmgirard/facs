@@ -28,7 +28,7 @@ validate_scheme <- function(x) {
   }
   # Check for any non-standard codes
   observed_codes <- unique(c(x$occurrence, x$intensity, x$asymmetry))
-  unexpected_codes <- setdiff(observed_codes, facs_codes$number)
+  unexpected_codes <- setdiff(observed_codes, facs::facs_codes$number)
   if (length(unexpected_codes) > 0) {
     cli::cli_warn(
       paste(

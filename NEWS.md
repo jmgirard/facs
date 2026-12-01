@@ -1,5 +1,15 @@
 # facs (development version)
 
+* `check_coding()`, `coding()`, `scheme()`, `tidy()`, `occurrence()`,
+  `intensity()`, `asymmetry()`, `agree_description()`, and
+  `compare_to_prototypes()` now work when called as `facs::fn()` without
+  first running `library(facs)`. Before, they failed; for example,
+  `facs::check_coding("1+2")` gave the error "object 'facs_prefixes' not
+  found". These functions also no longer pick up an object in your workspace
+  that has the name of one of the package's data sets, such as `prototypes`
+  or `facs_prefixes`; they always use the package's own. To compare codings
+  with your own prototypes, pass them as `proto` (#6).
+
 * The nine exported functions that had no help page now have one, with
   examples: `coding()`, `check_coding()`, `scheme()`, `occurrence()`,
   `intensity()`, `asymmetry()`, `agree_description()`, `expand_optional()`,

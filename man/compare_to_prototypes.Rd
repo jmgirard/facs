@@ -7,7 +7,7 @@
 compare_to_prototypes(
   x,
   scheme,
-  proto = prototypes,
+  proto = facs::prototypes,
   uncoded = c("warn", "error", "omit"),
   output = c("all", "exact", "closest")
 )

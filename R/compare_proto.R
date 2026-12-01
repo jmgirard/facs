@@ -21,7 +21,7 @@
 compare_to_prototypes <- function(
   x,
   scheme,
-  proto = prototypes,
+  proto = facs::prototypes,
   uncoded = c("warn", "error", "omit"),
   output = c("all", "exact", "closest")
 ) {
