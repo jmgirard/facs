@@ -1,5 +1,11 @@
 # facs (development version)
 
+* The help page for `facs_codes` cited its source, the 2002 FACS Manual, with
+  the subtitle of the 1978 edition ("A technique for the measurement of facial
+  movement"). It now cites the 2002 Manual by its own title, "Facial action
+  coding system: The manual", and gives Hager's middle initial. Only the help
+  page changes.
+
 * `compare_to_prototypes()` now gives an `NA` score to any prototype that has
   AUs outside the scheme when `uncoded = "warn"` (the default), as its help
   page and warning say. Before, those prototypes were scored against all
