@@ -3,13 +3,21 @@
 * New `events_to_bins()` turns a data frame of timed FACS events (one code or
   combination per row, with `start` and `stop` columns) into one coding per
   temporal bin, such as one per video frame. A bin holds a code when the
-  event covers the bin's midpoint, and a bin with no code is coded "0". Times
-  can be numbers in any unit, where `stop` itself is not included (for video
-  at 30 frames per second timed in seconds, use `width = 1/30`), or whole
-  frame numbers with `time = "frames"`. An optional `id` column lets one
-  table hold several videos or coders, each converted on its own. The
-  result's `coding` column can go straight into `occurrence()`,
-  `intensity()`, and `asymmetry()`. `bins_to_events()` does the reverse.
+  event covers the bin's midpoint. The `fill` argument sets the coding of a
+  bin that no event covers: "0" (the default) codes it neutral, and `NA`
+  marks it as uncoded, which FACS has no code for. With `fill = NA`, a
+  stretch nobody coded, such as a gap between the segments a coder worked
+  on, no longer looks like one coded neutral, so give neutral stretches as
+  events coded "0". Codes 70 to 74 (part or all of the face not visible, or
+  unscorable) go in as ordinary events and reach the bins under either
+  `fill`. The help page explains how neutral, not visible or unscorable, and
+  uncoded stretches differ, citing the 2002 FACS Manual. Times can be numbers
+  in any unit, where `stop` itself is not included (for video at 30 frames
+  per second timed in seconds, use `width = 1/30`), or whole frame numbers
+  with `time = "frames"`. An optional `id` column lets one table hold several
+  videos or coders, each converted on its own. The result's `coding` column
+  can go straight into `occurrence()`, `intensity()`, and `asymmetry()`.
+  `bins_to_events()` does the reverse and gives no events for `NA` bins.
 
 * The help page for `prototypes` said the data set has 606 rows. It has 586,
   and the page now says so. The data does not change.
