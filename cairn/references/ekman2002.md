@@ -1,7 +1,7 @@
 # ekman2002
 
 Citation: Ekman, P., Friesen, W. V., & Hager, J. C. (2002). *Facial action coding system: The manual* and *Facial action coding system: Investigator's guide*. Research Nexus. The shelf entry is the whole 2002 CD-ROM folder (both volumes, example and practice images and videos, and a prototype figure), linked from OneDrive rather than copied.
-Read: on 2026-12-01, the Manual's contents (pp. i–iii), its AU 16 section (pp. 113–117), and its 9+16+25 section (pp. 121–125), and the Investigator's Guide's contents (pp. i–ii) and Chapter 12 (pp. 173–175); the rest is unread.
+Read: on 2026-12-01, the Manual's contents (pp. i–iii), its AU 16 section (pp. 113–117), and its 9+16+25 section (pp. 121–125), and the Investigator's Guide's contents (pp. i–ii) and Chapter 12 (pp. 173–175); on 2026-12-01, the Manual's visibility codes section (p. 322) and its Chapter 10 scoring rules for codes 0 and 70–74 (p. 350); the rest is unread.
 
 ## Taken from it
 
@@ -11,3 +11,7 @@ Read: on 2026-12-01, the Manual's contents (pp. i–iii), its AU 16 section (pp.
 - AU 16 usually parts the lips and is then scored 16+25, 16+25+26, or 16+25+27, and is scored 16 alone only when a weak action leaves the lips together (Manual, p. 113).
 - The Manual gives 9+16+25 its own combination section, so 9+16 with 25 is a combination the authors treat as standard (Manual, p. 121).
 - The `chapter` column of `facs_codes` follows the Manual's chapters: Chapter 2 for upper-face AUs, Chapters 4–7 for lower-face up/down, horizontal, oblique, and orbital AUs, Chapter 8 for miscellaneous actions and supplementary codes, and Chapter 9 for head and eye positions (Manual, pp. i–iii).
+- Codes 70, 71, 72, and 73 mark the brows and forehead, eyes, lower face, or entire face as not visible, and are meant to tell apart stretches with no scores because nothing happened from stretches with no scores because the face could not be seen (Manual, p. 322).
+- Code 74 (Unscorable) marks movement that could be scored but cannot be, as when the subject moves fast enough to smear the image or leaves the frame, and is not used for part of the face or with a side prefix (Manual, p. 322).
+- An area is not scored as not visible if any AU that affects that area can be scored, and 70 to 73 may be scored for one side of the face only, as in L73 or R73 (Manual, p. 350).
+- Neutral (code 0) is scored when there is no detectable action of any kind, cannot be scored with any other AU or AD, and like 74 is not scored for separate areas of the face or for one side (Manual, p. 350).
