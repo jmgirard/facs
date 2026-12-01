@@ -29,7 +29,7 @@ Description
 The \code{fig2002} configurations come from Table 10-1 of the FACS
 Investigator's Guide (Ekman, Friesen, & Hager, 2002, p. 174). The table
 prints one disgust prototype as "9+16+15, 26"; it is entered here as 9+16
-with optional 25 or 26, because the 15 is taken to be a misprint for 25.
+with 25, 26, or both, because the 15 is taken to be a misprint for 25.
 The FACS Manual scores AU 16 as 16+25 when it parts the lips, which it
 usually does (p. 113), and describes the combination 9+16+25 (p. 121).
 }
