@@ -202,6 +202,55 @@ testthat::test_that("events_to_bins() warns when a 0 event overlaps an action", 
   testthat::expect_no_warning(events_to_bins(fr, time = "frames"))
 })
 
+testthat::test_that("events_to_bins() warns when a visibility event hides an event", {
+  ev <- data.frame(code = c("74", "12"), start = c(0, 0.5), stop = c(1, 1.5))
+  testthat::expect_warning(
+    bins <- events_to_bins(ev, width = 0.5),
+    "Row 1 overlaps row 2"
+  )
+  testthat::expect_equal(as.character(bins$coding), c("74", "74", "12"))
+  # Only the hidden codes leave the shared bins
+  ev <- data.frame(
+    code = c("L73", "12+53", "70", "1", "6"),
+    start = c(0, 0, 2, 2, 2.5),
+    stop = c(1, 1, 3, 2.5, 3)
+  )
+  testthat::expect_warning(
+    bins <- events_to_bins(ev, width = 0.5),
+    "Row 1 overlaps row 2\\..*Row 3 overlaps row 4\\."
+  )
+  testthat::expect_equal(
+    as.character(bins$coding), c("53+L73", "53+L73", NA, NA, "70", "6+70")
+  )
+  # Five visibility rows at most
+  ev <- data.frame(code = rep(c("72", "12"), 6), start = rep(0:5, each = 2),
+    stop = rep(1:6, each = 2))
+  testthat::expect_warning(
+    events_to_bins(ev, width = 1),
+    "Row 9 overlaps row 10.*And 1 more row with a visibility code"
+  )
+  # The other side, codes outside the area, touching events, and other IDs
+  # give no warning
+  ev <- data.frame(code = c("L73", "R12", "53", "21"), start = 0, stop = 1)
+  testthat::expect_no_warning(bins <- events_to_bins(ev, width = 1))
+  testthat::expect_equal(as.character(bins$coding), "R12+21+53+L73")
+  ev <- data.frame(code = c("70", "12"), start = 0, stop = 1)
+  testthat::expect_no_warning(events_to_bins(ev, width = 1))
+  ev <- data.frame(code = c("72", "12"), start = c(0, 1), stop = c(1, 2))
+  testthat::expect_no_warning(events_to_bins(ev, width = 1))
+  ev <- data.frame(id = c("a", "b"), code = c("72", "12"), start = 0, stop = 1)
+  testthat::expect_no_warning(events_to_bins(ev, width = 1))
+  # In frames, an onset on a visibility event's offset frame overlaps it
+  fr <- data.frame(code = c("71", "6"), start = c(1, 3), stop = c(3, 5))
+  testthat::expect_warning(
+    bins <- events_to_bins(fr, time = "frames"),
+    "overlaps"
+  )
+  testthat::expect_equal(
+    as.character(bins$coding), c("71", "71", "71", "6", "6")
+  )
+})
+
 testthat::test_that("events_to_bins() refuses bins with exclusive codes", {
   pair <- facs_exclusives[1, ]
   ev <- data.frame(

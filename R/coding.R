@@ -318,12 +318,19 @@ check_neutral <- function(x) {
 # visible or unscorable, since an area is not scored as not visible if any AU
 # that affects it can be scored (Ekman, Friesen, & Hager, 2002, p. 350)
 check_visibility <- function(x) {
-  out <- rep(TRUE, length(x))
+  idx <- rep(seq_along(x), lengths(x))
+  !seq_along(x) %in% idx[hidden_codes(x)]
+}
+
+# TRUE for each code of `x` (a list of character vectors of codes), in the
+# order unlist() gives, that a visibility code of the same element hides
+hidden_codes <- function(x) {
   idx <- rep(seq_along(x), lengths(x))
   parts <- split_codes(unlist(x, use.names = FALSE))
+  out <- logical(length(idx))
   vis <- which(parts$number %in% 70:74)
   if (length(vis) == 0) return(out)
-  # Pair each visibility code with every code of its coding
+  # Pair each visibility code with every code of its element
   pos <- split(seq_along(idx), factor(idx, levels = seq_along(x)))
   others <- pos[idx[vis]]
   v <- rep(vis, lengths(others))
@@ -331,7 +338,7 @@ check_visibility <- function(x) {
   hit <- hides_code(
     parts$number[v], parts$prefix[v], parts$number[o], parts$prefix[o]
   )
-  out[idx[v[hit]]] <- FALSE
+  out[o[hit]] <- TRUE
   out
 }
 

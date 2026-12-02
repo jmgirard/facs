@@ -70,6 +70,15 @@
 #' (type `"SC"` in [facs_codes]), such as 50 (speech) and 70 to 74, can
 #' overlap an event coded 0 without a warning.
 #'
+#' Likewise, an area is not scored as not visible if any action that affects
+#' it can be scored (Ekman, Friesen, & Hager, 2002, p. 350), so an event with
+#' a visibility code (70 to 74) that overlaps an event with a code from the
+#' area it hides gives a warning that names the rows in the same way. The bins
+#' the two events share keep the visibility code and drop the hidden code, so
+#' [occurrence()] gives `NA` for that code there. A visibility code for one
+#' side does not hide a code for the other side, as with events `"L73"` and
+#' `"R12"`. [occurrence()] lists the codes each visibility code hides.
+#'
 #' A bin whose codes include a pair listed in [facs_exclusives] is also an
 #' error, which lists each such bin (with its ID when `x` has an `id` column).
 #' These pairs are matched as in [coding()], by code number, with the letter
@@ -198,6 +207,7 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames"),
   ev <- prep_events(x, time)
   check_event_overlaps(ev, exact = time == "frames")
   warn_neutral_overlaps(ev, exact = time == "frames")
+  warn_visibility_overlaps(ev, exact = time == "frames")
 
   ids <- unique(ev$id)
   out_id <- list()
@@ -242,6 +252,15 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames"),
     z <- z[z != "0"]
     if (length(z) == 0) "0" else z
   })
+  # A visibility code drops the codes it hides from its bins
+  hidden <- hidden_codes(codes)
+  if (any(hidden)) {
+    idx <- rep(seq_along(codes), lengths(codes))
+    codes <- unname(split(
+      unlist(codes, use.names = FALSE)[!hidden],
+      factor(idx[!hidden], levels = seq_along(codes))
+    ))
+  }
   bad <- !check_exclusives(codes)
   if (any(bad)) {
     where <- if (time == "frames") {
@@ -620,13 +639,55 @@ check_event_overlaps <- function(ev, exact = FALSE,
 warn_neutral_overlaps <- function(ev, exact = FALSE,
                                   call = rlang::caller_env()) {
   au_ad <- facs::facs_codes$number[facs::facs_codes$type %in% c("AU", "AD")]
-  zero <- which(ev$num %in% 0)
-  action <- which(ev$num %in% setdiff(au_ad, 0))
-  if (length(zero) == 0 || length(action) == 0) return(invisible(TRUE))
+  warn_overlaps(
+    ev,
+    first = which(ev$num %in% 0),
+    conflicts = function(z, j) ev$num[j] %in% setdiff(au_ad, 0),
+    header = paste(
+      "Some events coded 0 (neutral) overlap an AU or AD, and the bins",
+      "they share drop the 0:"
+    ),
+    more = "coded 0",
+    exact = exact,
+    call = call
+  )
+}
+
+# An area is not scored as not visible if any AU that affects it can be
+# scored (Ekman, Friesen, & Hager, 2002, p. 350), so a visibility event that
+# overlaps an event it hides (see hides_code()) gets a warning naming the
+# rows; the bins they share drop the hidden code
+warn_visibility_overlaps <- function(ev, exact = FALSE,
+                                     call = rlang::caller_env()) {
+  prefix <- split_codes(ev$code)$prefix
+  warn_overlaps(
+    ev,
+    first = which(ev$num %in% 70:74),
+    conflicts = function(z, j) {
+      hides_code(ev$num[z], prefix[z], ev$num[j], prefix[j])
+    },
+    header = paste(
+      "Some events with a visibility code (70 to 74) overlap an event with a",
+      "code from the area it hides, and the bins they share drop that code:"
+    ),
+    more = "with a visibility code",
+    exact = exact,
+    call = call
+  )
+}
+
+# Warns once about the events in `first` (rows of `ev`) that overlap in time,
+# within their ID, an event for which `conflicts(z, j)` is TRUE, naming up to
+# five rows of `first` and every row each one overlaps
+warn_overlaps <- function(ev, first, conflicts, header, more, exact = FALSE,
+                          call = rlang::caller_env()) {
+  if (length(first) == 0) return(invisible(TRUE))
   id <- match(ev$id, unique(ev$id))
   found <- character()
-  for (z in zero) {
-    a <- action[id[action] == id[z]]
+  for (z in first) {
+    a <- which(id == id[z])
+    a <- a[conflicts(z, a)]
+    if (length(a) == 0) next
     # As in check_event_overlaps(): the later start against the stop of the
     # event that starts first
     s <- pmax(ev$start[z], ev$start[a])
@@ -647,19 +708,14 @@ warn_neutral_overlaps <- function(ev, exact = FALSE,
   if (length(found) == 0) return(invisible(TRUE))
   shown <- utils::head(found, 5)
   if (length(found) > 5) {
-    more <- length(found) - 5
+    n_more <- length(found) - 5
     shown <- c(
-      shown, paste0("And ", more, " more row", if (more > 1) "s", " coded 0.")
+      shown,
+      paste0("And ", n_more, " more row", if (n_more > 1) "s", " ", more, ".")
     )
   }
   cli::cli_warn(
-    c(
-      paste(
-        "Some events coded 0 (neutral) overlap an AU or AD, and the bins",
-        "they share drop the 0:"
-      ),
-      stats::setNames(shown, rep("*", length(shown)))
-    ),
+    c(header, stats::setNames(shown, rep("*", length(shown)))),
     call = call
   )
   invisible(FALSE)
