@@ -154,8 +154,9 @@ asymmetry(x, my_scheme)
 In all three, the row for an `NA` coding is all `NA`. A coding that holds a
 visibility code, such as 70 (brows and forehead not visible), also gives `NA`
 in `occurrence()` and `intensity()` for the codes in the part of the face
-that could not be seen, unless the coding also contains them. `?occurrence`
-lists which codes each visibility code hides.
+that could not be seen. `coding()` refuses a coding that holds one of those
+codes too, except a code for the side that can be seen, as in `"L73+R12"`.
+`?occurrence` lists which codes each visibility code hides.
 
 `columns_to_coding()` goes the other way. It reads tables with one row per
 event and one column per code and returns one coding per row. Given the

@@ -57,9 +57,9 @@ testthat::test_that("columns_to_coding() takes presence from any argument", {
 })
 
 testthat::test_that("columns_to_coding() leaves NA cells out", {
-  occ <- data.frame(O01 = c(NA, NA, 1), O12 = c(1, NA, NA), O70 = c(0, NA, 1))
+  occ <- data.frame(O06 = c(NA, NA, 1), O12 = c(1, NA, NA), O70 = c(0, NA, 1))
   testthat::expect_equal(
-    as.character(columns_to_coding(occ)), c("12", NA, "1+70")
+    as.character(columns_to_coding(occ)), c("12", NA, "6+70")
   )
 })
 

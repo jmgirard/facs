@@ -39,7 +39,7 @@ testthat::test_that("occurrence() hides only the area of 70, 71, and 72", {
 })
 
 testthat::test_that("occurrence() keeps coded codes inside a hidden area", {
-  out <- occurrence(coding(c("R73+L12", "70+1")), scheme_full)
+  out <- occurrence(coding(c("R73+L12", "R70+L1")), scheme_full)
   testthat::expect_equal(out[1, "O12"], 1)
   testthat::expect_equal(out[1, "O73"], 1)
   testthat::expect_true(is.na(out[1, "O06"]))
@@ -60,11 +60,11 @@ testthat::test_that("occurrence() treats one-sided codes like two-sided ones", {
 testthat::test_that("intensity() gives NA for hidden codes", {
   s <- scheme(list(occurrence = c(1, 12), intensity = c(1, 12, 51),
     asymmetry = 12))
-  out <- intensity(coding(c("73+L12C", "70", "12B")), s)
+  out <- intensity(coding(c("R73+L12C", "70", "12B")), s)
   testthat::expect_equal(unname(out[1, ]), c(NA, 3, 0))
   testthat::expect_equal(unname(out[2, ]), c(NA, 0, 0))
   testthat::expect_equal(unname(out[3, ]), c(0, 2, 0))
-  out <- intensity(coding("73+L12C"), s, type = "character")
+  out <- intensity(coding("R73+L12C"), s, type = "character")
   testthat::expect_equal(unname(out[1, ]), c(NA, "C", "0"))
 })
 

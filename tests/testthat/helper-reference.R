@@ -90,6 +90,32 @@ ref_validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
       x[!cnx] <- NA_character_
     }
   }
+  # A visibility code is not scored with a code from its area, unless the
+  # visibility code is for one side and the code is for the other
+  areas <- list(
+    "70" = c(1, 2, 4), "71" = c(5, 6, 7, 43, 45, 46, 61:66),
+    "72" = c(8:20, 22:39)
+  )
+  areas[["73"]] <- areas[["74"]] <- unlist(areas, use.names = FALSE)
+  cvx <- sapply(x, function(z) {
+    side <- ifelse(grepl("^[A-Z]", z), substr(z, 1, 1), "")
+    num <- gsub("[A-Z]", "", z)
+    for (i in which(num %in% names(areas))) {
+      for (j in seq_along(z)) {
+        if (!num[j] %in% areas[[num[i]]]) next
+        if (paste0(side[i], side[j]) %in% c("LR", "RL")) next
+        return(FALSE)
+      }
+    }
+    TRUE
+  })
+  if (!all(cvx)) {
+    if (error) {
+      cli::cli_abort("visibility code with a code from its area", call = call)
+    } else {
+      x[!cvx] <- NA_character_
+    }
+  }
   # Neutral and the visibility codes take no intensity letter
   cix <- sapply(x, function(z) {
     !any(grepl("^[A-Z]?(0|7[0-4])[A-E]$", z))
