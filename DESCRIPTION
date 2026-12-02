@@ -37,6 +37,7 @@ Imports:
     cli,
     generics,
     rlang,
+    stats,
     utils,
     vctrs
 Suggests:

@@ -1,3 +1,3 @@
 # Roadmap
 
-- Summarize base rates, durations, and co-occurrence: Add per-code base rates, event counts and durations, and a code co-occurrence matrix, the first table in most FACS papers, which users now build by hand from `occurrence()` and `bins_to_events()`.
+- Summarize intensity letters and side prefixes: Add each code's share of intensity letters A to E and of side prefixes to the code summaries, which `describe_codes()` leaves out.
