@@ -33,12 +33,12 @@
   `emotion`, and `config_num`, as in `r[r$event == 1, ]`. With
   `output = "all"`, `matrix(r$score, nrow = length(x), byrow = TRUE)` gives
   the matrix that binding the old list with `do.call(rbind, ...)` gave, with
-  one row per coding and one column per row of `proto`. The message from
-  `uncoded = "omit"` still names dropped configurations in the old style, as
-  in `cordaro2018_interest_1`. With
-  100,000 codings of one to three codes each and all 586 prototypes, the
-  result has 58.6 million rows and takes 1.8 GB, where the list took 5.3 GB,
-  and the function takes 4.6 s, where it took 3.7 s on the same computer.
+  one row per coding and one column per configuration scored. The message
+  from `uncoded = "omit"` still names dropped configurations in the old
+  style, as in `cordaro2018_interest_1`. With 100,000 codings of one to three
+  codes each and all 586 prototypes, the result has 58.6 million rows and
+  takes 1.7 GB, as `object.size()` measures it, where the list took 5.1 GB,
+  and the function takes about 1.2 times as long as before.
 
 * Codings (what `coding()` returns) are now built on the vctrs package, which
   becomes a dependency, so they keep their class in more places. `c()`,
