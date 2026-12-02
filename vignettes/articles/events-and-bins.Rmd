@@ -169,6 +169,29 @@ events_to_bins(ev, width = 1)
 
 The bin is written `[1, 2)`, which means from 1 up to but not including 2.
 
+An event coded `"0"` (neutral) that overlaps an event with an action unit
+(AU) or action descriptor (AD) gives a warning, not an error like the two
+cases above. FACS does not allow neutral to be scored with any AU or AD
+(Ekman, Friesen, & Hager, 2002, p. 350), so the two events contradict each
+other. The bins they share drop the 0, as any bin with another code does.
+The warning names up to five rows coded 0 and the rows each one overlaps.
+Overlap follows the same rules as for two events with the same code number, so even
+an overlap too short to cover any bin's midpoint gives the warning.
+Supplementary codes (those with type "SC" in `facs_codes`), such as 50
+(speech) and 70 to 74 (not visible or unscorable), can overlap a neutral
+event without a warning. The usual cause is a neutral event whose stop runs
+past the start of the next action:
+
+```{r}
+ev <- data.frame(code = c("0", "12"), start = c(0, 0.6), stop = c(1, 2))
+events_to_bins(ev, width = 0.5)
+```
+
+The two events overlap from 0.6 to 1 second, which covers the midpoint of
+the bin from 0.5 to 1, so that bin holds 12 and not 0. To fix it, stop the
+neutral event at 0.6, where AU 12 starts. With `time = "frames"`, stop it on
+the frame before the action's onset frame.
+
 ## Bins with no action scored
 
 A bin can hold no action for three reasons, and each one is coded in its own
@@ -244,19 +267,26 @@ that an event covers only in part. It reaches only the bins in the span
 described under continuous times, from the bin that holds the earliest
 start to the last bin that starts before the latest stop, so a neutral
 stretch before the first event or after the last one gets no bins. To cover
-a whole video, you can add one event coded `"0"` from its start to its end.
-As with any event, the bin at each end gets code 0 only if the event covers
-that bin's midpoint. `events_to_bins()` drops code 0 from any bin that also
-holds another code, so the bins with an action hold only that action:
+a whole video, code those two stretches as events coded `"0"`: one from the
+start of the video to the start of the first action, and one from the stop
+of the last action to the end of the video. `fill = "0"` then codes the gaps
+between the actions. Here the video runs from 0 to 5 seconds:
 
 ```{r}
 au <- data.frame(
-  code  = c("0", "6", "12"),
-  start = c(0, 1, 1),
-  stop  = c(5, 2, 3)
+  code  = c("0", "6", "12", "0"),
+  start = c(0, 1, 3, 4),
+  stop  = c(1, 2, 4, 5)
 )
-events_to_bins(au, width = 1)
+events_to_bins(au, width = 1, fill = "0")
 ```
+
+The bins from 0 to 1 and from 4 to 5 seconds get code 0 from the two
+neutral events, and the bin from 2 to 3 gets it from `fill`. Don't code one
+event `"0"` for the whole video instead. The bins would come out the same,
+but the events would say the face was neutral during the actions, which FACS
+rules out, and `events_to_bins()` would give a warning, as described under
+overlapping events.
 
 ## Several videos
 

@@ -153,6 +153,55 @@ testthat::test_that("events_to_bins() refuses overlapping events of a code", {
   testthat::expect_error(events_to_bins(ev, time = "frames"), "overlap")
 })
 
+testthat::test_that("events_to_bins() warns when a 0 event overlaps an action", {
+  ev <- data.frame(code = c("0", "12"), start = c(0, 0.5), stop = c(1, 1.5))
+  testthat::expect_warning(
+    bins <- events_to_bins(ev, width = 0.5),
+    "Row 1 overlaps row 2"
+  )
+  testthat::expect_equal(as.character(bins$coding), c("0", "12", "12"))
+  # Each 0 row is listed with every action row it overlaps
+  ev <- data.frame(
+    code = c("1+2", "0", "6", "0", "12"),
+    start = c(0, 0, 3, 4, 4.5),
+    stop = c(2, 3.5, 4, 5, 6)
+  )
+  testthat::expect_warning(
+    events_to_bins(ev, width = 1),
+    "Row 2 overlaps rows 1 and 3.*Row 4 overlaps row 5"
+  )
+  # Every row a 0 event overlaps is named, and five 0 rows at most
+  ev <- data.frame(
+    code = c("0", rep("12", 30)), start = c(0, 0:29), stop = c(30, 1:30)
+  )
+  testthat::expect_warning(
+    events_to_bins(ev, width = 1),
+    paste0("Row 1 overlaps rows ", paste(2:30, collapse = ", "), ", and 31")
+  )
+  ev <- data.frame(code = rep(c("0", "12"), 6), start = rep(0:5, each = 2),
+    stop = rep(1:6, each = 2))
+  testthat::expect_warning(
+    events_to_bins(ev, width = 1),
+    "Row 9 overlaps row 10.*And 1 more row coded 0"
+  )
+  # A very short action inside a 0 event overlaps it, as with one code
+  ev <- data.frame(code = c("0", "12"), start = c(0, 0.25),
+    stop = c(1, 0.25 + 1e-10))
+  testthat::expect_warning(events_to_bins(ev, width = 0.5), "overlaps")
+  # Touching events, other IDs, and codes 70 to 74 give no warning
+  ev <- data.frame(code = c("0", "12"), start = c(0, 1), stop = c(1, 2))
+  testthat::expect_no_warning(events_to_bins(ev, width = 1))
+  ev <- data.frame(id = c("a", "b"), code = c("0", "12"), start = 0, stop = 1)
+  testthat::expect_no_warning(events_to_bins(ev, width = 1))
+  ev <- data.frame(code = c("0", "73", "R72"), start = 0, stop = 1)
+  testthat::expect_no_warning(events_to_bins(ev, width = 1))
+  # In frames, an onset on a 0 event's offset frame overlaps it
+  fr <- data.frame(code = c("0", "12"), start = c(1, 3), stop = c(3, 5))
+  testthat::expect_warning(events_to_bins(fr, time = "frames"), "overlaps")
+  fr$start[2] <- 4
+  testthat::expect_no_warning(events_to_bins(fr, time = "frames"))
+})
+
 testthat::test_that("events_to_bins() refuses bins with exclusive codes", {
   pair <- facs_exclusives[1, ]
   ev <- data.frame(
