@@ -41,8 +41,10 @@
 #' `s <- scheme_full`,
 #' `columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))`
 #' returns the same codings as `x`, without its names, except that a code
-#' written with an S prefix comes back without it, and a code not in
-#' [facs_codes] has no column and is lost.
+#' written with an S prefix comes back without it, a code not in
+#' [facs_codes] has no column and is lost, and an intensity letter on a code
+#' that the FACS Manual does not score for intensity (see [coding()]) has no
+#' `intensity` column and is lost.
 #'
 #' @param occurrence,intensity,asymmetry Matrices or data frames with one row
 #'   per event and one column per code, all with the same number of rows. Any

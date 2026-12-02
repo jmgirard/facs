@@ -29,17 +29,22 @@ scheme_aus_o
 \description{
 Coding schemes, as created by \code{\link[=scheme]{scheme()}}, for common ways of coding FACS.
 Each one says which codes were coded for occurrence, for intensity, and for
-asymmetry. Codes come from \link{facs_codes}.
+asymmetry. Codes come from \link{facs_codes}. Schemes with intensity leave out
+of it the codes that have none: 0 and 70 to 74, which name no action, and
+45, 46, 63, 64, 68, 69, and 83, which the FACS Manual does not score for
+intensity (see \code{\link[=coding]{coding()}}).
 }
 \details{
 \itemize{
-\item \code{scheme_full}: all 73 codes, coded for occurrence, intensity, and
-asymmetry.
-\item \code{scheme_all_oi}: all 73 codes, coded for occurrence and intensity.
+\item \code{scheme_full}: all 73 codes, coded for occurrence and asymmetry, and 60
+of them for intensity.
+\item \code{scheme_all_oi}: all 73 codes, coded for occurrence, and 60 of them for
+intensity.
 \item \code{scheme_all_o}: all 73 codes, coded for occurrence only.
-\item \code{scheme_aus_oia}: the 33 action units (AUs), coded for occurrence,
-intensity, and asymmetry.
-\item \code{scheme_aus_oi}: the 33 AUs, coded for occurrence and intensity.
+\item \code{scheme_aus_oia}: the 33 action units (AUs), coded for occurrence and
+asymmetry, and 30 of them for intensity.
+\item \code{scheme_aus_oi}: the 33 AUs, coded for occurrence, and 30 of them for
+intensity.
 \item \code{scheme_aus_o}: the 33 AUs, coded for occurrence only.
 }
 }
