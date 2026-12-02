@@ -16,3 +16,9 @@ testthat::test_that("coding works", {
     ignore_attr = TRUE
   )
 })
+
+testthat::test_that("the repeated-code error names each string", {
+  cnd <- rlang::catch_cnd(coding(c("1+1", "2+4", "6+6")), classes = "error")
+  testthat::expect_match(conditionMessage(cnd), '(1) "1+1"', fixed = TRUE)
+  testthat::expect_match(conditionMessage(cnd), '(3) "6+6"', fixed = TRUE)
+})

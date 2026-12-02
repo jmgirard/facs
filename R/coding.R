@@ -33,7 +33,9 @@ validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
       "The following elements of `x` contain repeated FACS codes: ",
       paste(
         paste0(
-          '(', which(!cdx), ') "', paste(x[!cdx][[1]], collapse = "+"), '"'
+          '(', which(!cdx), ') "',
+          vapply(x[!cdx], paste, character(1), collapse = "+"),
+          '"'
         ),
         collapse = ", "
       )
