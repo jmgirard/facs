@@ -133,45 +133,37 @@ bin_names <- function(bins) {
   if ("id" %in% names(bins)) paste(bins$id, time) else time
 }
 
+# Agreement on each event, across codes, as calc_specific_agreement() gives
+# it for the event's code-by-coder matrix
 agree_per_event <- function(occ_rel) {
-  n_events <- dim(occ_rel)[[1]]
-  out <- vector(mode = "double", length = n_events)
+  terms <- agree_terms(occ_rel)
+  out <- rowSums(terms$num) / rowSums(terms$den)
   names(out) <- dimnames(occ_rel)[[1]]
-  for (i in seq_len(n_events)) {
-    # Create analysis matrix explicitly to avoid drop errors
-    code_coder_matrix <- matrix(
-      occ_rel[i, , , drop = FALSE],
-      nrow = dim(occ_rel)[[2]],
-      ncol = dim(occ_rel)[[3]],
-      dimnames = list(
-        dimnames(occ_rel)[[2]],
-        dimnames(occ_rel)[[3]]
-      )
-    )
-    out[[i]] <- calc_specific_agreement(code_coder_matrix, category = 1)
-  }
   out
 }
 
+# Agreement on each code, across events, as calc_specific_agreement() gives
+# it for the code's event-by-coder matrix
 agree_per_code <- function(occ_rel) {
-  n_codes <- dim(occ_rel)[[2]]
-  out <- vector(mode = "double", length = n_codes)
+  terms <- agree_terms(occ_rel)
+  out <- colSums(terms$num) / colSums(terms$den)
   names(out) <- dimnames(occ_rel)[[2]]
-  for (i in seq_along(out)) {
-    # Create analysis matrix explicitly to avoid drop errors
-    event_coder_matrix <- matrix(
-      occ_rel[, i, , drop = FALSE],
-      nrow = dim(occ_rel)[[1]],
-      ncol = dim(occ_rel)[[3]],
-      dimnames = list(
-        dimnames(occ_rel)[[1]],
-        dimnames(occ_rel)[[3]]
-      )
-    )
-    out[[i]] <- calc_specific_agreement(event_coder_matrix, category = 1)
-  }
   out[is.nan(out)] <- NA_real_
   out
+}
+
+# The terms of the specific agreement formula on presence for each event and
+# code, from an event-by-code-by-coder array: r_ik(r_ik - 1) and r_ik(r_i - 1),
+# where r_ik counts the coders who marked the code present and r_i the coders
+# who coded it, and both are 0 where fewer than two coders coded it
+agree_terms <- function(occ_rel) {
+  r_ik <- rowSums(occ_rel == 1, na.rm = TRUE, dims = 2)
+  r_i <- rowSums(!is.na(occ_rel), dims = 2)
+  keep <- r_i >= 2
+  list(
+    num = r_ik * (r_ik - 1) * keep,
+    den = r_ik * (r_i - 1) * keep
+  )
 }
 
 agree_per_pair <- function(occ_rel) {

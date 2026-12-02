@@ -66,10 +66,8 @@ compare_to_prototypes <- function(
   uncoded <- match.arg(uncoded, c("warn", "error", "omit"), FALSE)
   output <- match.arg(output, c("all", "exact", "closest"), FALSE)
 
-  # Tidy both sets of codes
-  xlist <- occ_list(tidy(x))
   # Columns are looked up by their exact names
-  plist <- occ_list(tidy(coding(proto[["code"]])))
+  plist <- occ_list(coding(proto[["code"]]))
   names(plist) <- if (length(unique(proto[["source"]])) > 1) {
     paste(proto[["source"]], proto[["emotion"]], proto[["config_num"]], sep = "_")
   } else {
@@ -110,26 +108,23 @@ compare_to_prototypes <- function(
     }
   }
 
-  # Dice coefficient of each observed coding vs each prototype
-  out <- lapply(xlist, function(xi) {
-    vapply(
-      plist,
-      function(pi) {
-        denom <- length(xi) + length(pi)
-        if (denom == 0) NA_real_ else (length(intersect(xi, pi)) * 2) / denom
-      },
-      numeric(1)
-    )
-  })
-  if (any(unscorable)) {
-    out <- lapply(out, function(xi) replace(xi, unscorable, NA_real_))
+  # Dice coefficient of each observed coding vs each prototype, in chunks of
+  # codings so that the matrices stay small
+  out <- vector("list", length(x))
+  chunks <- split(seq_along(x), ceiling(seq_along(x) / 10000))
+  for (rows in chunks) {
+    scores <- dice_scores(x[rows], plist)
+    if (any(unscorable)) scores[, unscorable] <- NA_real_
+    # An NA coding was not coded, so it cannot be scored against anything
+    scores[is.na(x[rows]), ] <- NA_real_
+    out[rows] <- if (length(plist) == 0) {
+      # No configuration is left, so each coding gets an empty named vector
+      lapply(rows, function(i) vapply(plist, function(p) NA_real_, numeric(1)))
+    } else {
+      lapply(seq_along(rows), function(i) scores[i, ])
+    }
   }
-  # An NA coding was not coded, so it cannot be scored against anything
-  not_coded <- is.na(x)
-  out[not_coded] <- lapply(out[not_coded], function(xi) {
-    xi[] <- NA_real_
-    xi
-  })
+  names(out) <- names(x)
 
   # Reduce output if requested
   if (output == "exact") {
@@ -143,7 +138,29 @@ compare_to_prototypes <- function(
   out
 }
 
-# Convert
+# The code numbers in each coding, as integers
 occ_list <- function(x) {
-  lapply(x, function(df) as.integer(df[["occurrence"]]))
+  p <- parse_codes(x)
+  unname(split(
+    as.integer(p$value), factor(p$event, levels = seq_along(x))
+  ))
+}
+
+# A matrix with one row per coding in `x` and one column per element of
+# `plist` (vectors of code numbers), holding the Dice coefficient: twice the
+# number of codes the two share divided by the number of codes in both
+dice_scores <- function(x, plist) {
+  p <- parse_codes(x)
+  n <- length(x)
+  # Codes 0 to 99 as columns 1 to 100 of 0/1 incidence matrices
+  xmat <- matrix(0, nrow = n, ncol = 100)
+  xmat[cbind(p$event, p$value + 1)] <- 1
+  pmat <- matrix(0, nrow = length(plist), ncol = 100)
+  pmat[cbind(rep(seq_along(plist), lengths(plist)), unlist(plist) + 1)] <- 1
+  shared <- xmat %*% t(pmat)
+  total <- outer(rowSums(xmat), rowSums(pmat), "+")
+  out <- (shared * 2) / total
+  out[total == 0] <- NA_real_
+  colnames(out) <- names(plist)
+  out
 }

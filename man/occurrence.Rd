@@ -87,3 +87,7 @@ occurrence(coding(c("70", "70+1")), s)
 Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
 action coding system: The manual. Research Nexus.
 }
+\seealso{
+\code{\link[=columns_to_coding]{columns_to_coding()}} to turn these matrices, or other tables with
+one column per code, back into codings.
+}

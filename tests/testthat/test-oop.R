@@ -1,8 +1,9 @@
-testthat::test_that("extraction functions work", {
-  x <- c("12", "L12", "12B", "L12B")
-  testthat::expect_equal(extract_prefixes(x), c(NA, "L", NA, "L"))
-  testthat::expect_equal(extract_numcodes(x), c("12", "12", "12", "12"))
-  testthat::expect_equal(extract_suffixes(x), c(NA, NA, "B", "B"))
+testthat::test_that("parse_codes() splits codes into their parts", {
+  p <- parse_codes(c("12+L12", NA, "12B+L12B"))
+  testthat::expect_equal(p$event, c(1, 1, 3, 3))
+  testthat::expect_equal(p$prefix, c(NA, "L", NA, "L"))
+  testthat::expect_equal(p$number, c("12", "12", "12", "12"))
+  testthat::expect_equal(p$suffix, c(NA, NA, "B", "B"))
 })
 
 testthat::test_that("pull_numcodes() takes one string", {

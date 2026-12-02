@@ -145,3 +145,18 @@ testthat::test_that("agree_description() checks its input", {
     "not both"
   )
 })
+
+testthat::test_that("intensity(type = \"character\") always gives characters", {
+  s <- scheme(list(occurrence = 1, intensity = 12, asymmetry = numeric()))
+  out <- intensity(coding("1"), s, type = "character")
+  testthat::expect_type(out, "character")
+  testthat::expect_equal(unname(out[1, ]), "0")
+})
+
+testthat::test_that("a code written with a leading zero counts in the matrices", {
+  s <- scheme(list(occurrence = c(1, 2), intensity = 1, asymmetry = 1))
+  x <- coding("L01B")
+  testthat::expect_equal(unname(occurrence(x, s)[1, ]), c(1, 0))
+  testthat::expect_equal(unname(intensity(x, s)[1, ]), 2)
+  testthat::expect_equal(unname(asymmetry(x, s)[1, ]), "L")
+})

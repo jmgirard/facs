@@ -11,6 +11,10 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
   x <- gsub("\\s+", "", x)
   # Capitalize all letters
   x <- toupper(x)
+  # Drop an AU or AD label before a code, as in "AU12" or "AUL12C"
+  x <- gsub("(^|\\+)A[UD](?=[A-Z]?[0-9])", "\\1", x, perl = TRUE)
+  # Drop a leading zero from a two-digit code number, as in "06" or "L01B"
+  x <- gsub("(^|\\+)([A-Z]?)0(?=[0-9](?![0-9]))", "\\1\\2", x, perl = TRUE)
   # Check for unallowed characters
   ccx <- check_coding(x)
   if (!all(ccx)) {
@@ -95,14 +99,8 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
   }
   # Warn about code numbers that are not official FACS codes
   if (warn_unofficial) warn_unofficial_codes(x, call = call)
-  # Sort by numeric components
-  x <- lapply(x, sort_by_numeric)
-  # Recombine into string
-  x <- lapply(x, function(z) paste(z, collapse = "+"))
-  x <- unlist(x)
-  x[x == "NA"] <- NA_character_
-  # Return
-  new_coding(x)
+  # Sort each coding's codes by number and recombine them into one string
+  new_coding(combine_codes(x))
 }
 
 #' Create a FACS coding object
@@ -111,18 +109,20 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
 #' them as a `facs_coding` object for use with [occurrence()], [intensity()],
 #' [asymmetry()], [agree_description()], and [compare_to_prototypes()].
 #'
-#' Each string is cleaned by removing whitespace and capitalizing letters, so
-#' `" 4 + 1b"` is read as `"4+1B"`. A string is invalid if [check_coding()]
-#' rejects it, if it repeats a code number, or if it contains a pair of codes
-#' listed in [facs_exclusives]. Pairs are matched by code number, so letters
-#' in the string do not matter unless the table's entry has a letter itself
-#' (as in `7E`; see [facs_exclusives]): `"5C+43"` and `"R5+L43"` are invalid,
-#' like `"5+43"`, while `"5+7D"` is valid. A string is also invalid if it scores 0 (neutral) with any action
-#' unit or action descriptor, as in `"0+12"`, or gives 0 or 74 (unscorable) a
-#' prefix letter, as in `"L0"` or `"R74"`, since the FACS Manual scores
-#' neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral may go
-#' with supplementary codes, as in `"0+50"`. The codes in each valid string
-#' are sorted by number.
+#' Each string is cleaned by removing whitespace, capitalizing letters, dropping
+#' an `AU` or `AD` label before a code, and dropping a leading zero from a code
+#' number, so `" 4 + 1b"` is read as `"4+1B"` and `"AU06+AU12B+AD19"` as
+#' `"6+12B+19"`. A string is invalid if [check_coding()] rejects it, if it
+#' repeats a code number, or if it contains a pair of codes listed in
+#' [facs_exclusives]. Pairs are matched by code number, so letters in the string
+#' do not matter unless the table's entry has a letter itself (as in `7E`; see
+#' [facs_exclusives]): `"5C+43"` and `"R5+L43"` are invalid, like `"5+43"`,
+#' while `"5+7D"` is valid. A string is also invalid if it scores 0 (neutral)
+#' with any action unit or action descriptor, as in `"0+12"`, or gives 0 or 74
+#' (unscorable) a prefix letter, as in `"L0"` or `"R74"`, since the FACS Manual
+#' scores neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral
+#' may go with supplementary codes, as in `"0+50"`. The codes in each valid
+#' string are sorted by number.
 #'
 #' A code number that is not in [facs_codes], such as 99 or the 1978 codes
 #' 41, 42, and 44, gives a warning that lists those numbers, and the strings
@@ -138,7 +138,7 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
 #' @references Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
 #'   action coding system: The manual. Research Nexus.
 #' @examples
-#' coding(c("1+2+L12C", "12", NA, " 4 + 1b"))
+#' coding(c("1+2+L12C", "12", NA, " 4 + 1b", "AU1+AU12B"))
 #' coding(c("12", "12+12", "0+12"), error = FALSE)
 #' @export
 coding <- function(x, error = TRUE) {
@@ -147,12 +147,13 @@ coding <- function(x, error = TRUE) {
 
 #' Check the form of FACS coding strings
 #'
-#' Checks whether each string has the form of a FACS coding: one or more
-#' codes joined by `+`, where each code is a one- or two-digit number with an
-#' optional prefix letter from [facs_prefixes] and an optional suffix letter
-#' from [facs_suffixes]. The check does not remove whitespace or change case,
-#' and does not check for repeated or mutually exclusive codes, or that a
-#' number is an official FACS code (see [facs_codes]); [coding()] does these.
+#' Checks whether each string has the form of a FACS coding: one or more codes
+#' joined by `+`, where each code is a one- or two-digit number with an optional
+#' prefix letter from [facs_prefixes] and an optional suffix letter from
+#' [facs_suffixes]. The check does not remove whitespace, change case, or drop
+#' `AU` and `AD` labels, and does not check for repeated or mutually exclusive
+#' codes, or that a number is an official FACS code (see [facs_codes]);
+#' [coding()] does these.
 #'
 #' @param x A character vector.
 #' @return A logical vector the same length as `x`, `TRUE` where the string
@@ -175,13 +176,30 @@ check_coding <- function(x) {
   grepl(pattern, x) | is.na(x)
 }
 
+# TRUE for each element of `x` (a list of character vectors of codes) that
+# holds no code number twice, comparing numbers so that "1" and "01" match
 check_duplicates <- function(x) {
-  sapply(x, function(x) {
-    # Remove all letters from the string
-    x <- gsub("[A-Z]", "", x)
-    # Check for duplicates
-    length(x) == length(unique(x))
-  })
+  idx <- rep(seq_along(x), lengths(x))
+  number <- as.numeric(gsub("[A-Z]", "", unlist(x, use.names = FALSE)))
+  repeated <- duplicated(cbind(idx, number)) & !is.na(number)
+  !seq_along(x) %in% idx[repeated]
+}
+
+# Joins each element of `x` (a list of character vectors of codes) into one
+# string, with its codes sorted by number; an element that is NA gives NA
+combine_codes <- function(x) {
+  idx <- rep(seq_along(x), lengths(x))
+  codes <- as.character(unlist(x, use.names = FALSE))
+  number <- as.numeric(gsub("[A-Z]", "", codes))
+  keep <- !is.na(codes)
+  o <- order(idx[keep], number[keep])
+  joined <- vapply(
+    split(codes[keep][o], factor(idx[keep][o], levels = seq_along(x))),
+    paste, character(1), collapse = "+"
+  )
+  joined[!seq_along(x) %in% idx[keep]] <- NA_character_
+  names(joined) <- names(x)
+  joined
 }
 
 # TRUE for each element of `x` (a list of character vectors of codes) that
