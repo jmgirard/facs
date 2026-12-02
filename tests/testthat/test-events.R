@@ -282,6 +282,91 @@ testthat::test_that("bins_to_events() checks its input", {
   )
 })
 
+# test align_bins() ------------------------------------------------------------
+testthat::test_that("align_bins() keeps every bin and gives NA where a coder has none", {
+  a <- events_to_bins(data.frame(code = "12", start = 0, stop = 2), width = 1)
+  b <- events_to_bins(data.frame(code = "6", start = 1, stop = 3), width = 1)
+  out <- align_bins(a, b)
+  testthat::expect_equal(names(out), c("start", "stop", "C1", "C2"))
+  testthat::expect_equal(out$start, 0:2)
+  testthat::expect_equal(out$stop, 1:3)
+  testthat::expect_s3_class(out$C1, "facs_coding")
+  testthat::expect_s3_class(out$C2, "facs_coding")
+  testthat::expect_equal(as.character(out$C1), c("12", "12", NA))
+  testthat::expect_equal(as.character(out$C2), c(NA, "6", "6"))
+  out <- align_bins(a, b, coder_names = c("ann", "bo"))
+  testthat::expect_equal(names(out), c("start", "stop", "ann", "bo"))
+})
+
+testthat::test_that("align_bins() matches bins by ID and orders by ID then time", {
+  a <- events_to_bins(
+    data.frame(id = c("v2", "v1"), code = c("1", "2"), start = c(0, 5),
+      stop = c(1, 6)),
+    time = "frames"
+  )
+  b <- events_to_bins(
+    data.frame(id = c("v1", "v3"), code = c("2", "4"), start = c(4, 0),
+      stop = c(5, 0)),
+    time = "frames"
+  )
+  out <- align_bins(a, b)
+  testthat::expect_equal(names(out), c("id", "frame", "C1", "C2"))
+  testthat::expect_equal(out$id, c("v2", "v2", "v1", "v1", "v1", "v3"))
+  testthat::expect_equal(out$frame, c(0, 1, 4, 5, 6, 0))
+  testthat::expect_equal(
+    as.character(out$C1),
+    c("1", "1", NA, "2", "2", NA)
+  )
+  testthat::expect_equal(
+    as.character(out$C2),
+    c(NA, NA, "2", "2", NA, "4")
+  )
+})
+
+testthat::test_that("align_bins() matches bins whose times differ by rounding", {
+  w <- 1 / 30
+  a <- events_to_bins(data.frame(code = "1", start = 0, stop = 3 * w), w)
+  # 1 - 29 / 30 is not exactly 1 / 30
+  b <- data.frame(start = c(1 - 29 * w, 2 * w), stop = c(2, 3) * w,
+    coding = "2")
+  testthat::expect_false(b$start[1] == a$start[2])
+  out <- align_bins(a, b)
+  testthat::expect_equal(nrow(out), 3)
+  testthat::expect_equal(as.character(out$C2), c(NA, "2", "2"))
+})
+
+testthat::test_that("align_bins() checks its input", {
+  a <- data.frame(start = 0:1, stop = 1:2, coding = "1")
+  testthat::expect_error(align_bins(a), "two or more")
+  testthat::expect_error(align_bins(a, "1"), "data frame")
+  testthat::expect_error(align_bins(a, a[c("start", "stop")]), "coding")
+  testthat::expect_error(
+    align_bins(a, data.frame(frame = 0:1, coding = "1")),
+    "frame"
+  )
+  testthat::expect_error(align_bins(a, cbind(id = "x", a)), "id")
+  testthat::expect_error(
+    align_bins(a, data.frame(start = c(0, 0.5), stop = c(0.5, 1),
+      coding = "1")),
+    "width"
+  )
+  testthat::expect_error(
+    align_bins(a, data.frame(start = 0.5, stop = 1.5, coding = "1")),
+    "multiples"
+  )
+  testthat::expect_error(align_bins(a, rbind(a, a)), "more than once")
+  testthat::expect_error(align_bins(a, transform(a, coding = "1+1")))
+  testthat::expect_error(align_bins(a, a, coder_names = "x"), "coder_names")
+  testthat::expect_error(
+    align_bins(a, a, coder_names = c("x", "x")),
+    "coder_names"
+  )
+  testthat::expect_error(
+    align_bins(a, a, coder_names = c("start", "x")),
+    "coder_names"
+  )
+})
+
 # test round trips -------------------------------------------------------------
 testthat::test_that("events survive a round trip through bins", {
   ev <- data.frame(
