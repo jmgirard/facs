@@ -110,3 +110,14 @@ testthat::test_that("coding() compares code numbers, so 1 and 01 repeat", {
   testthat::expect_error(coding("1+01"), "repeated")
   testthat::expect_error(coding("0+00"), "repeated")
 })
+
+testthat::test_that("coding() drops AU and AD labels before code numbers", {
+  testthat::expect_equal(
+    as.character(coding(c("AU1+AU12B+AD19", "au 6 + au12", "AUL12C", NA))),
+    c("1+12B+19", "6+12", "L12C", NA)
+  )
+  # A label without a number is still invalid
+  testthat::expect_error(coding("AU"), "not valid")
+  # check_coding() does no cleaning, so it still refuses labels
+  testthat::expect_false(check_coding("AU12"))
+})

@@ -11,6 +11,8 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
   x <- gsub("\\s+", "", x)
   # Capitalize all letters
   x <- toupper(x)
+  # Drop an AU or AD label before a code, as in "AU12" or "AUL12C"
+  x <- gsub("(^|\\+)A[UD](?=[A-Z]?[0-9])", "\\1", x, perl = TRUE)
   # Check for unallowed characters
   ccx <- check_coding(x)
   if (!all(ccx)) {
@@ -105,8 +107,9 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
 #' them as a `facs_coding` object for use with [occurrence()], [intensity()],
 #' [asymmetry()], [agree_description()], and [compare_to_prototypes()].
 #'
-#' Each string is cleaned by removing whitespace and capitalizing letters, so
-#' `" 4 + 1b"` is read as `"4+1B"`. A string is invalid if [check_coding()]
+#' Each string is cleaned by removing whitespace, capitalizing letters, and
+#' dropping an `AU` or `AD` label before a code, so `" 4 + 1b"` is read as
+#' `"4+1B"` and `"AU1+AU12B+AD19"` as `"1+12B+19"`. A string is invalid if [check_coding()]
 #' rejects it, if it repeats a code number, or if it contains a pair of codes
 #' listed in [facs_exclusives]. Pairs are matched by code number, so letters
 #' in the string do not matter unless the table's entry has a letter itself
@@ -132,7 +135,7 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
 #' @references Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
 #'   action coding system: The manual. Research Nexus.
 #' @examples
-#' coding(c("1+2+L12C", "12", NA, " 4 + 1b"))
+#' coding(c("1+2+L12C", "12", NA, " 4 + 1b", "AU1+AU12B"))
 #' coding(c("12", "12+12", "0+12"), error = FALSE)
 #' @export
 coding <- function(x, error = TRUE) {
@@ -144,8 +147,8 @@ coding <- function(x, error = TRUE) {
 #' Checks whether each string has the form of a FACS coding: one or more
 #' codes joined by `+`, where each code is a one- or two-digit number with an
 #' optional prefix letter from [facs_prefixes] and an optional suffix letter
-#' from [facs_suffixes]. The check does not remove whitespace or change case,
-#' and does not check for repeated or mutually exclusive codes, or that a
+#' from [facs_suffixes]. The check does not remove whitespace, change case,
+#' or drop `AU` and `AD` labels, and does not check for repeated or mutually exclusive codes, or that a
 #' number is an official FACS code (see [facs_codes]); [coding()] does these.
 #'
 #' @param x A character vector.

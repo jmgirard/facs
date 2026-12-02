@@ -17,8 +17,8 @@ has the form of a FACS coding or is \code{NA}.
 Checks whether each string has the form of a FACS coding: one or more
 codes joined by \code{+}, where each code is a one- or two-digit number with an
 optional prefix letter from \link{facs_prefixes} and an optional suffix letter
-from \link{facs_suffixes}. The check does not remove whitespace or change case,
-and does not check for repeated or mutually exclusive codes, or that a
+from \link{facs_suffixes}. The check does not remove whitespace, change case,
+or drop \code{AU} and \code{AD} labels, and does not check for repeated or mutually exclusive codes, or that a
 number is an official FACS code (see \link{facs_codes}); \code{\link[=coding]{coding()}} does these.
 }
 \examples{

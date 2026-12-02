@@ -24,8 +24,9 @@ them as a \code{facs_coding} object for use with \code{\link[=occurrence]{occurr
 \code{\link[=asymmetry]{asymmetry()}}, \code{\link[=agree_description]{agree_description()}}, and \code{\link[=compare_to_prototypes]{compare_to_prototypes()}}.
 }
 \details{
-Each string is cleaned by removing whitespace and capitalizing letters, so
-\code{" 4 + 1b"} is read as \code{"4+1B"}. A string is invalid if \code{\link[=check_coding]{check_coding()}}
+Each string is cleaned by removing whitespace, capitalizing letters, and
+dropping an \code{AU} or \code{AD} label before a code, so \code{" 4 + 1b"} is read as
+\code{"4+1B"} and \code{"AU1+AU12B+AD19"} as \code{"1+12B+19"}. A string is invalid if \code{\link[=check_coding]{check_coding()}}
 rejects it, if it repeats a code number, or if it contains a pair of codes
 listed in \link{facs_exclusives}. Pairs are matched by code number, so letters
 in the string do not matter unless the table's entry has a letter itself
@@ -42,7 +43,7 @@ A code number that is not in \link{facs_codes}, such as 99 or the 1978 codes
 that hold them are kept unless they are invalid for another reason.
 }
 \examples{
-coding(c("1+2+L12C", "12", NA, " 4 + 1b"))
+coding(c("1+2+L12C", "12", NA, " 4 + 1b", "AU1+AU12B"))
 coding(c("12", "12+12", "0+12"), error = FALSE)
 }
 \references{
