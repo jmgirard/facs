@@ -7,6 +7,15 @@
   give "`x` must be a list." in place of "is.list(x) is not TRUE". Results
   are the same; only the messages change (#21).
 
+* A new article, "Agreement between coders", at
+  <https://jmgirard.github.io/facs/articles/coder-agreement.html>, explains
+  specific agreement as `agree_description()` computes it and relates it to
+  the agreement ratio in the FACS Investigator's Guide. It shows how to read
+  agreement per event, per code, per pair of coders, and with each coder left
+  out, with two and three coders, missing codings, visibility codes, and
+  binned codings. "Get started" links to it from its section on agreement.
+  No function changed.
+
 * A new article, "Timed events and bins", at
   <https://jmgirard.github.io/facs/articles/events-and-bins.html>, shows
   `events_to_bins()` with continuous times and frames, events that touch or
