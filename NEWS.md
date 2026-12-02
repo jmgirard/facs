@@ -124,6 +124,24 @@
   of coders, code, and tolerance, and `?agree_timing` shows how to pool
   codes.
 
+* New `describe_codes()` and `cooccur_codes()` describe how often each code in
+  `scheme$occurrence` occurs and which codes occur together. Both take
+  codings, one per event, or a data frame of bins in the form
+  `events_to_bins()` returns, and `by_id = TRUE` gives one set of rows per ID.
+  `describe_codes()` gives, for each code present at least once, the number of
+  codings or bins where it could be scored (`n`), the number that hold it
+  (`present`), and its base rate (`rate`). For bins, it also counts events,
+  where an event is a run of consecutive bins that hold the code, ignoring
+  prefix and intensity letters as `agree_timing()` does, and gives the total,
+  mean, standard deviation, minimum, median, and maximum of their durations.
+  `cooccur_codes()` gives one row per ordered pair of codes, with the number
+  of codings or bins that hold both (`both`), its rate, and `conditional`, the
+  share of those with the first code that also hold the second. A coding or
+  bin where a code is `NA`, because the coding is `NA` or a visibility code
+  hides the code, is left out of that code's counts. So for the codings
+  "6+12", "12", and "1", code 12 has `rate` 0.667, and the pair 6 then 12 has
+  `conditional` 1, while 12 then 6 has 0.5.
+
 * `agree_description()` has a new argument, `match_intensity`. With
   `match_intensity = TRUE`, a code in both `scheme$occurrence` and
   `scheme$intensity` counts as agreed only when the coders gave it the same

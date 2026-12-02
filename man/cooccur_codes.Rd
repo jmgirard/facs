@@ -7,15 +7,87 @@
 cooccur_codes(x, scheme, by_id = FALSE)
 }
 \arguments{
-\item{x}{An object created by \code{\link[=coding]{coding()}}, or a data frame of bins.}
+\item{x}{An object created by \code{\link[=coding]{coding()}}, with one coding per event, such
+as photos or clips. Or one data frame of bins in the form
+\code{\link[=events_to_bins]{events_to_bins()}} returns: a \code{coding} column of coding strings or an
+object created by \code{\link[=coding]{coding()}}; an optional \code{id} column; and either \code{start}
+and \code{stop} (finite numbers, with \code{stop} after \code{start}) or \code{frame} (whole
+numbers). A data frame with a \code{frame} column is read as frames, as in
+\code{\link[=align_bins]{align_bins()}}. Timed events, with one row per event, go through
+\code{\link[=events_to_bins]{events_to_bins()}} first, where \code{fill} sets whether time without an event
+is uncoded (\code{NA}) or neutral (\code{"0"}).}
 
-\item{scheme}{An object created by \code{\link[=scheme]{scheme()}}.}
+\item{scheme}{An object created by \code{\link[=scheme]{scheme()}}, with at least one code in
+\code{scheme$occurrence}. Only those codes are described.}
 
-\item{by_id}{\code{TRUE} to give one set of rows per ID.}
+\item{by_id}{\code{FALSE} (the default) pools all events, and the bins of all
+IDs. \code{TRUE} gives one set of rows per ID, and needs a data frame of bins
+with an \code{id} column.}
 }
 \value{
-A data frame with one row per ordered pair of codes.
+A data frame with one row per ordered pair of different codes, as
+described above. Its columns are \code{id}, only with \code{by_id = TRUE}, as in
+\code{\link[=describe_codes]{describe_codes()}}; \code{code1} and \code{code2} (integer), the code numbers; \code{n}
+(integer), the number of events or bins where neither code is \code{NA};
+\code{both} (integer), the number where both are present; \code{rate}, \code{both / n},
+which is \code{NA} when \code{n} is 0; and \code{conditional}, the share of the events
+where \code{code1} is present and \code{code2} is not \code{NA} that also hold \code{code2},
+which is \code{NA} when there are no such events.
 }
 \description{
-Count how often FACS codes occur together
+Counts, for each pair of codes in \code{scheme$occurrence}, the codings or bins
+that hold both codes, and the share of those with the first code that also
+hold the second.
+}
+\details{
+\code{x} is read as in \code{\link[=describe_codes]{describe_codes()}}: codings, one per event, or a data
+frame of bins, where each bin counts once, as in \code{n} and \code{present} there. Each event's occurrence of a
+code is read as in \code{\link[=occurrence]{occurrence()}}, and an event where either code of a
+pair is \code{NA}, because the coding is \code{NA} or a visibility code hides the
+code, is left out of that pair's counts. For bins of one width, \code{rate} is
+the share of the scored time when both codes are present.
+
+The result has one row per ordered pair of different codes, so each pair
+appears twice, as 1 then 12 and as 12 then 1. \code{n} and \code{both} are the same
+for both orders, but \code{conditional} is not. For 1 then 12, it is the share
+of the events with 1 present that also hold 12. For 12 then 1, it is the
+share of the events with 12 present that also hold 1. In each case, only
+events where the second code could be scored count.
+
+Only codes in \code{scheme$occurrence} that are present at least once in \code{x}
+form pairs. Rows are ordered by \code{code1} and then \code{code2}, each in the
+order of \code{scheme$occurrence}. With \code{by_id = TRUE}, every ID gets a row for
+every pair, even a pair whose codes it never holds, as in
+\code{\link[=describe_codes]{describe_codes()}}.
+
+To see the result as a matrix with one row per \code{code1} and one column per
+\code{code2}, use \code{xtabs(conditional ~ code1 + code2, data = out)} or
+\code{tidyr::pivot_wider()}. The diagonal is then empty (0 from \code{xtabs()}),
+since each code's own base rate is in \code{\link[=describe_codes]{describe_codes()}}, and \code{xtabs()}
+prints a pair whose \code{conditional} is \code{NA} as a blank cell.
+}
+\examples{
+s <- scheme(list(occurrence = c(1, 6, 12, 25), intensity = 12,
+  asymmetry = 12))
+
+# 6 always comes with 12, but 12 comes with 6 in three of the four
+# codings that hold it
+x <- coding(c("6+12", "12", "6+12", "1", NA, "73", "70+6+12"))
+out <- cooccur_codes(x, s)
+out
+
+# The same as a matrix, with code1 in rows and code2 in columns
+xtabs(conditional ~ code1 + code2, data = out)
+
+# Bins half a second wide from timed events
+ev <- data.frame(
+  code = c("6+12", "12", "1"),
+  start = c(0, 1, 2),
+  stop = c(1, 2, 3)
+)
+cooccur_codes(events_to_bins(ev, width = 0.5), s)
+}
+\seealso{
+\code{\link[=describe_codes]{describe_codes()}} for each code's base rate, events, and
+durations.
 }

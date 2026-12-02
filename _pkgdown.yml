@@ -25,6 +25,13 @@ reference:
   contents:
   - events_to_bins
   - align_bins
+- title: Describing codes
+  desc: >
+    Count how often each code occurs, how long its events last, and which
+    codes occur together.
+  contents:
+  - describe_codes
+  - cooccur_codes
 - title: Agreement between coders
   desc: >
     Measure how well coders agree on which codes were present, on their

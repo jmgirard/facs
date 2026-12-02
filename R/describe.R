@@ -1,9 +1,104 @@
 #' Describe how often each FACS code occurs
 #'
-#' @param x An object created by [coding()], or a data frame of bins.
-#' @param scheme An object created by [scheme()].
-#' @param by_id `TRUE` to give one set of rows per ID.
-#' @return A data frame with one row per code.
+#' Counts, for each code in `scheme$occurrence`, the codings or bins where it
+#' could be scored, those that hold it, and its base rate: the share of those
+#' where it could be scored that hold it. For bins, it also counts the code's
+#' events, the runs of bins that hold it, and how long they last.
+#'
+#' Each event's occurrence of a code is read as in [occurrence()]: 1 when the
+#' code is present, 0 when it is absent, and `NA` when the coding is `NA`
+#' (uncoded) or a visibility code hides the code, as 73 (entire face not
+#' visible) hides every code the coding does not also hold. An event where a code is `NA` is left out of
+#' all of that code's counts, so `n` is the number of events where the code
+#' could be scored.
+#'
+#' With codings, each coding is one event, such as one photo or clip. So
+#' `events` equals `present`, and the duration columns are `NA`.
+#'
+#' With bins, each bin is one unit for `n`, `present`, and `rate`, so `rate`
+#' is the share of the scored bins that hold the code. For bins of one width,
+#' as [events_to_bins()] makes them, this is the share of the scored time.
+#' `events` counts runs of bins instead. An event is a run of consecutive bins
+#' that hold the code number, ignoring prefix and intensity letters, so
+#' `"12B"` followed by `"12C"` is one event. This is how [agree_timing()]
+#' matches events, and unlike [bins_to_events()], which splits a run where a
+#' letter changes. A run ends at a bin without the code, at a bin where the
+#' code is `NA`, or at a gap between bins (a bin whose `start` is not the
+#' previous bin's `stop`, or a skipped frame number). Runs never join across
+#' IDs, even when `by_id = FALSE` pools them. The bins are sorted by ID and
+#' time first, so the order of the rows does not matter, and bins that
+#' overlap within an ID are an error.
+#'
+#' An event's duration is its length in the unit of the bins: from the
+#' `start` of its first bin to the `stop` of its last, or its number of
+#' frames, counting both the onset and offset frames as [events_to_bins()]
+#' does with `time = "frames"`. An event cut off at the start or end of a
+#' coded stretch, or of the video, is counted at the length it has in the
+#' bins, since there is no way to know how long it lasted. To get events per
+#' unit of time, divide `events` by the scored time: `events / (n * width)`
+#' for bins `width` wide, or `events / n` for events per frame.
+#'
+#' The result has a row for each code in `scheme$occurrence` that is present
+#' at least once in `x`, in that order. A code that is never present gets no
+#' row, as in [agree_intensity()] and [agree_timing()], and with no code
+#' present the result has its columns and no rows. With `by_id = TRUE`, every
+#' ID gets a row for every code present anywhere in `x`, even a code it never
+#' holds. So the rates can be averaged across IDs, and the counts summed over
+#' IDs equal the counts with `by_id = FALSE`.
+#'
+#' @param x An object created by [coding()], with one coding per event, such
+#'   as photos or clips. Or one data frame of bins in the form
+#'   [events_to_bins()] returns: a `coding` column of coding strings or an
+#'   object created by [coding()]; an optional `id` column; and either `start`
+#'   and `stop` (finite numbers, with `stop` after `start`) or `frame` (whole
+#'   numbers). A data frame with a `frame` column is read as frames, as in
+#'   [align_bins()]. Timed events, with one row per event, go through
+#'   [events_to_bins()] first, where `fill` sets whether time without an event
+#'   is uncoded (`NA`) or neutral (`"0"`).
+#' @param scheme An object created by [scheme()], with at least one code in
+#'   `scheme$occurrence`. Only those codes are described.
+#' @param by_id `FALSE` (the default) pools all events, and the bins of all
+#'   IDs. `TRUE` gives one set of rows per ID, and needs a data frame of bins
+#'   with an `id` column.
+#' @return A data frame with one row per code, as described above. Its
+#'   columns are `id`, only with `by_id = TRUE`, of the same type as `x$id`
+#'   and with the IDs in the order they first appear in `x`; `code`
+#'   (integer), the code number; `n` (integer), the number of events or bins
+#'   where the code is not `NA`; `present` (integer), the number where it is
+#'   present; `rate`, the base rate `present / n`, which is `NA` when `n` is
+#'   0; `events` (integer), the number of events of the code; and
+#'   `duration_total`, `duration_mean`, `duration_sd`, `duration_min`,
+#'   `duration_median`, and `duration_max`, the sum, mean, standard
+#'   deviation, minimum, median, and maximum of those events' durations. For
+#'   bins, a code with no events has `duration_total` 0 and the other
+#'   durations `NA`, and `duration_sd` is `NA` with one event. For codings, all
+#'   six durations are `NA`.
+#' @seealso [cooccur_codes()] for how often codes occur together, and
+#'   [occurrence()] for each event's codes.
+#' @examples
+#' s <- scheme(list(occurrence = c(1, 6, 12, 25), intensity = 12,
+#'   asymmetry = 12))
+#'
+#' # One coding per photo. The NA and the 73 (entire face not visible) are
+#' # left out of n, and 25 is never present, so it has no row.
+#' x <- coding(c("6+12C", "12", NA, "73", "1", "0"))
+#' describe_codes(x, s)
+#'
+#' # Bins half a second wide. AU 12 has three events: 0 to 1.5 seconds (B and
+#' # then C), 2 to 3, and 4 to 4.5. No event covers 1.5 to 2 or 3 to 4, so
+#' # those bins are NA (uncoded) and left out of n.
+#' ev <- data.frame(
+#'   code = c("12B", "12C", "12", "6", "12", "0"),
+#'   start = c(0, 0.5, 2, 2.5, 4, 4.5),
+#'   stop = c(0.5, 1.5, 3, 3, 4.5, 5)
+#' )
+#' bins <- events_to_bins(ev, width = 0.5)
+#' describe_codes(bins, s)
+#'
+#' # One set of rows per video
+#' ev$id <- c("a", "a", "a", "a", "b", "b")
+#' bins <- events_to_bins(ev, width = 0.5)
+#' describe_codes(bins, s, by_id = TRUE)
 #' @export
 describe_codes <- function(x, scheme, by_id = FALSE) {
   d <- describe_inputs(x, scheme, by_id)
@@ -30,8 +125,67 @@ describe_codes <- function(x, scheme, by_id = FALSE) {
 
 #' Count how often FACS codes occur together
 #'
+#' Counts, for each pair of codes in `scheme$occurrence`, the codings or bins
+#' that hold both codes, and the share of those with the first code that also
+#' hold the second.
+#'
+#' `x` is read as in [describe_codes()]: codings, one per event, or a data
+#' frame of bins, where each bin counts once, as in `n` and `present` there. Each event's occurrence of a
+#' code is read as in [occurrence()], and an event where either code of a
+#' pair is `NA`, because the coding is `NA` or a visibility code hides the
+#' code, is left out of that pair's counts. For bins of one width, `rate` is
+#' the share of the scored time when both codes are present.
+#'
+#' The result has one row per ordered pair of different codes, so each pair
+#' appears twice, as 1 then 12 and as 12 then 1. `n` and `both` are the same
+#' for both orders, but `conditional` is not. For 1 then 12, it is the share
+#' of the events with 1 present that also hold 12. For 12 then 1, it is the
+#' share of the events with 12 present that also hold 1. In each case, only
+#' events where the second code could be scored count.
+#'
+#' Only codes in `scheme$occurrence` that are present at least once in `x`
+#' form pairs. Rows are ordered by `code1` and then `code2`, each in the
+#' order of `scheme$occurrence`. With `by_id = TRUE`, every ID gets a row for
+#' every pair, even a pair whose codes it never holds, as in
+#' [describe_codes()].
+#'
+#' To see the result as a matrix with one row per `code1` and one column per
+#' `code2`, use `xtabs(conditional ~ code1 + code2, data = out)` or
+#' `tidyr::pivot_wider()`. The diagonal is then empty (0 from `xtabs()`),
+#' since each code's own base rate is in [describe_codes()], and `xtabs()`
+#' prints a pair whose `conditional` is `NA` as a blank cell.
+#'
 #' @inheritParams describe_codes
-#' @return A data frame with one row per ordered pair of codes.
+#' @return A data frame with one row per ordered pair of different codes, as
+#'   described above. Its columns are `id`, only with `by_id = TRUE`, as in
+#'   [describe_codes()]; `code1` and `code2` (integer), the code numbers; `n`
+#'   (integer), the number of events or bins where neither code is `NA`;
+#'   `both` (integer), the number where both are present; `rate`, `both / n`,
+#'   which is `NA` when `n` is 0; and `conditional`, the share of the events
+#'   where `code1` is present and `code2` is not `NA` that also hold `code2`,
+#'   which is `NA` when there are no such events.
+#' @seealso [describe_codes()] for each code's base rate, events, and
+#'   durations.
+#' @examples
+#' s <- scheme(list(occurrence = c(1, 6, 12, 25), intensity = 12,
+#'   asymmetry = 12))
+#'
+#' # 6 always comes with 12, but 12 comes with 6 in three of the four
+#' # codings that hold it
+#' x <- coding(c("6+12", "12", "6+12", "1", NA, "73", "70+6+12"))
+#' out <- cooccur_codes(x, s)
+#' out
+#'
+#' # The same as a matrix, with code1 in rows and code2 in columns
+#' xtabs(conditional ~ code1 + code2, data = out)
+#'
+#' # Bins half a second wide from timed events
+#' ev <- data.frame(
+#'   code = c("6+12", "12", "1"),
+#'   start = c(0, 1, 2),
+#'   stop = c(1, 2, 3)
+#' )
+#' cooccur_codes(events_to_bins(ev, width = 0.5), s)
 #' @export
 cooccur_codes <- function(x, scheme, by_id = FALSE) {
   d <- describe_inputs(x, scheme, by_id)
