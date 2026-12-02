@@ -40,12 +40,12 @@ that hold both codes, and the share of those with the first code that also
 hold the second.
 }
 \details{
-\code{x} is read as in \code{\link[=describe_codes]{describe_codes()}}: codings, one per event, or a data
-frame of bins, where each bin counts once, as in \code{n} and \code{present} there. Each event's occurrence of a
-code is read as in \code{\link[=occurrence]{occurrence()}}, and an event where either code of a
-pair is \code{NA}, because the coding is \code{NA} or a visibility code hides the
-code, is left out of that pair's counts. For bins of one width, \code{rate} is
-the share of the scored time when both codes are present.
+\code{x} is read as in \code{\link[=describe_codes]{describe_codes()}}: codings, one per event, or a data frame
+of bins, where each bin counts once, as in \code{n} and \code{present} there. Each
+event's occurrence of a code is read as in \code{\link[=occurrence]{occurrence()}}, and an event where
+either code of a pair is \code{NA}, because the coding is \code{NA} or a visibility
+code hides the code, is left out of that pair's counts. For bins of one
+width, \code{rate} is the share of the scored time when both codes are present.
 
 The result has one row per ordered pair of different codes, so each pair
 appears twice, as 1 then 12 and as 12 then 1. \code{n} and \code{both} are the same

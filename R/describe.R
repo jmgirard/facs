@@ -16,18 +16,18 @@
 #' With codings, each coding is one event, such as one photo or clip. So
 #' `events` equals `present`, and the duration columns are `NA`.
 #'
-#' With bins, each bin is one unit for `n`, `present`, and `rate`, so `rate`
-#' is the share of the scored bins that hold the code. For bins of one width,
-#' as [events_to_bins()] makes them, this is the share of the scored time.
-#' `events` counts runs of bins instead. An event is a run of consecutive bins
-#' that hold the code number, ignoring prefix and intensity letters, so
-#' `"12B"` followed by `"12C"` is one event, unlike in [bins_to_events()],
-#' which splits a run where a letter changes. A run ends at a bin without the code, at a bin where the
-#' code is `NA`, or at a gap between bins (a bin whose `start` is not the
+#' With bins, each bin is one unit for `n`, `present`, and `rate`, so `rate` is
+#' the share of the scored bins that hold the code. For bins of one width, as
+#' [events_to_bins()] makes them, this is the share of the scored time. `events`
+#' counts runs of bins instead. An event is a run of consecutive bins that hold
+#' the code number, ignoring prefix and intensity letters, so `"12B"` followed
+#' by `"12C"` is one event, unlike in [bins_to_events()], which splits a run
+#' where a letter changes. A run ends at a bin without the code, at a bin where
+#' the code is `NA`, or at a gap between bins (a bin whose `start` is not the
 #' previous bin's `stop`, or a skipped frame number). Runs never join across
-#' IDs, even when `by_id = FALSE` pools them. The bins are sorted by ID and
-#' time first, so the order of the rows does not matter, and bins that
-#' overlap within an ID are an error.
+#' IDs, even when `by_id = FALSE` pools them. The bins are sorted by ID and time
+#' first, so the order of the rows does not matter, and bins that overlap within
+#' an ID are an error.
 #'
 #' An event's duration is its length in the unit of the bins: from the
 #' `start` of its first bin to the `stop` of its last, or its number of
@@ -73,8 +73,10 @@
 #'   bins, a code with no events has `duration_total` 0 and the other
 #'   durations `NA`, and `duration_sd` is `NA` with one event. For codings, all
 #'   six durations are `NA`.
-#' @seealso [cooccur_codes()] for how often codes occur together, and
-#'   [occurrence()] for each event's codes.
+#' @seealso [cooccur_codes()] for how often codes occur together,
+#'   [describe_intensity()] and [describe_asymmetry()] for how often each
+#'   code has each intensity letter and prefix, and [occurrence()] for each
+#'   event's codes.
 #' @examples
 #' s <- scheme(list(occurrence = c(1, 6, 12, 25), intensity = 12,
 #'   asymmetry = 12))
@@ -129,12 +131,12 @@ describe_codes <- function(x, scheme, by_id = FALSE) {
 #' that hold both codes, and the share of those with the first code that also
 #' hold the second.
 #'
-#' `x` is read as in [describe_codes()]: codings, one per event, or a data
-#' frame of bins, where each bin counts once, as in `n` and `present` there. Each event's occurrence of a
-#' code is read as in [occurrence()], and an event where either code of a
-#' pair is `NA`, because the coding is `NA` or a visibility code hides the
-#' code, is left out of that pair's counts. For bins of one width, `rate` is
-#' the share of the scored time when both codes are present.
+#' `x` is read as in [describe_codes()]: codings, one per event, or a data frame
+#' of bins, where each bin counts once, as in `n` and `present` there. Each
+#' event's occurrence of a code is read as in [occurrence()], and an event where
+#' either code of a pair is `NA`, because the coding is `NA` or a visibility
+#' code hides the code, is left out of that pair's counts. For bins of one
+#' width, `rate` is the share of the scored time when both codes are present.
 #'
 #' The result has one row per ordered pair of different codes, so each pair
 #' appears twice, as 1 then 12 and as 12 then 1. `n` and `both` are the same
@@ -402,10 +404,89 @@ describe_inputs <- function(x, scheme, by_id, element = "occurrence",
   )
 }
 
-#' Describe the intensity letters of each FACS code
+#' Describe the intensity letters and prefixes of each FACS code
+#'
+#' `describe_intensity()` counts, for each code in `scheme$intensity`, how
+#' often it was scored with each intensity letter, from A (trace) to E
+#' (maximum). `describe_asymmetry()` counts, for each code in
+#' `scheme$asymmetry`, how often it was scored with each prefix letter, such
+#' as L (left only) or R (right only). Both count among the codings or bins
+#' that hold the code, so they split up the `present` count of
+#' [describe_codes()].
+#'
+#' `x` is read as in [describe_codes()]: codings, one per event, or a data frame
+#' of bins. Each coding or bin where a code is present counts once toward that
+#' code's rows. Those that do not hold the code, because it is absent or the
+#' coding is `NA` (uncoded), are left out, so `share` is a share of the codings
+#' or bins that hold the code, not of all of them. For bins of one width, it is
+#' the share of the time the code is present. For each code, the counts add up
+#' to `present`, which equals `present` in [describe_codes()] when the code is
+#' also in `scheme$occurrence`.
+#'
+#' Letters are counted bin by bin, not by event. Each bin counts toward one
+#' letter, so in a run of bins coded `"12B"` and then `"12C"`, the B bins
+#' count toward B and the C bins toward C.
+#'
+#' `describe_intensity()` gives every code a row for each of A, B, C, D, and
+#' E, in that order, even a letter with `count` 0. If the code was scored
+#' without a letter anywhere in `x`, as in `"12"` rather than `"12C"`, a last
+#' row with `intensity` `NA` counts those codings or bins. They count toward
+#' `present`, so the shares are out of all the codings or bins that hold the
+#' code, with or without a letter.
+#'
+#' `describe_asymmetry()` gives a code a row only for the prefixes it was
+#' scored with somewhere in `x`, in the order of [facs_prefixes]. A code
+#' scored without a prefix counts as S (symmetrical), as [asymmetry()] gives
+#' it, so `"12"` and `"S12"` both count as S.
+#'
+#' The result has rows for each code in the scheme's element that is present
+#' at least once in `x`, in the order of that element. With no code present,
+#' it has its columns and no rows. With `by_id = TRUE`, every ID gets the
+#' same rows for a code, one for each letter used with it anywhere in `x`,
+#' with `count` 0 for a letter the ID never used. A code that an ID never
+#' holds gets rows with `present` 0, `count` 0, and `share` `NA`. So the
+#' counts summed over IDs equal the counts with `by_id = FALSE`.
 #'
 #' @inheritParams describe_codes
-#' @return A data frame with one row per code and intensity letter.
+#' @param scheme An object created by [scheme()]. `describe_intensity()`
+#'   describes the codes in `scheme$intensity` and `describe_asymmetry()`
+#'   those in `scheme$asymmetry`. Each needs at least one code there, and a
+#'   code listed twice is an error.
+#' @return A data frame with one row per code and letter, as described above.
+#'   Its columns are `id`, only with `by_id = TRUE`, as in [describe_codes()];
+#'   `code` (integer), the code number; `intensity` (character), the intensity
+#'   letter or `NA`, from `describe_intensity()`, or `prefix` (character), the
+#'   prefix letter, with `"S"` for a code scored without one, from
+#'   `describe_asymmetry()`; `present` (integer), the number of codings or bins
+#'   where the code is present; `count` (integer), the number of those with this
+#'   letter; and `share`, `count / present`, which is `NA` when `present` is 0.
+#' @seealso [describe_codes()] for each code's base rate, and [intensity()]
+#'   and [asymmetry()] for each event's letters.
+#' @examples
+#' s <- scheme(list(occurrence = c(1, 12), intensity = c(1, 12),
+#'   asymmetry = c(1, 12)))
+#'
+#' # One coding per photo. The NA, the 73 (entire face not visible), and the
+#' # 6 are left out. AU 12 is present in four photos: once at B, twice at C,
+#' # and once without a letter. AU 1 is present once, without a letter.
+#' x <- coding(c("12C", "L12B", "12", "1", NA, "73", "R12C", "6"))
+#' describe_intensity(x, s)
+#'
+#' # "1", "12C", and "12" have no prefix, so they count as S (symmetrical)
+#' describe_asymmetry(x, s)
+#'
+#' # Bins half a second wide: AU 12 is B in one bin and C in two
+#' ev <- data.frame(
+#'   code = c("12B", "12C", "1"),
+#'   start = c(0, 0.5, 2),
+#'   stop = c(0.5, 1.5, 3)
+#' )
+#' describe_intensity(events_to_bins(ev, width = 0.5), s)
+#'
+#' # One set of rows per video. Video a never holds 1, and video b never
+#' # holds 12, so those rows have present 0 and share NA.
+#' ev$id <- c("a", "a", "b")
+#' describe_intensity(events_to_bins(ev, width = 0.5), s, by_id = TRUE)
 #' @export
 describe_intensity <- function(x, scheme, by_id = FALSE) {
   d <- describe_inputs(x, scheme, by_id, element = "intensity")
@@ -413,10 +494,7 @@ describe_intensity <- function(x, scheme, by_id = FALSE) {
     levels = c("A", "B", "C", "D", "E"), unlettered = NA_character_)
 }
 
-#' Describe the prefix letters of each FACS code
-#'
-#' @inheritParams describe_codes
-#' @return A data frame with one row per code and prefix letter.
+#' @rdname describe_intensity
 #' @export
 describe_asymmetry <- function(x, scheme, by_id = FALSE) {
   d <- describe_inputs(x, scheme, by_id, element = "asymmetry")
