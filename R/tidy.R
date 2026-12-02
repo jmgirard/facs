@@ -96,11 +96,11 @@ occurrence <- function(x, scheme) {
   tidy_x <- tidy(x)
   for (i in seq_along(tidy_x)) {
     df <- tidy_x[[i]]
-    # TODO: Enforce partial NAs when using obscurance codes
     if (all(is.na(df$occurrence))) {
       out[i, ] <- rep(NA_integer_, times = length(scheme$occurrence))
     } else {
       out[i, ] <- as.integer(scheme$occurrence %in% df$occurrence)
+      out[i, scheme$occurrence %in% hidden_codes(df$occurrence)] <- NA
     }
   }
   # Return
@@ -142,6 +142,7 @@ intensity <- function(x, scheme, type = "numerical") {
         }
       }
     }
+    out[i, scheme$intensity %in% hidden_codes(df$occurrence)] <- NA
   }
   # Return
   out
@@ -183,6 +184,24 @@ asymmetry <- function(x, scheme) {
   }
   # Return
   out
+}
+
+# The codes each visibility code hides, by the areas of the FACS score sheet:
+# 70 the brows, 71 the eyes, 72 the lower face, and 73 and 74 all three
+visibility_areas <- local({
+  brows <- c(1, 2, 4)
+  eyes <- c(5, 6, 7, 43, 45, 46, 61:66)
+  lower <- c(8:20, 22:39)
+  face <- c(brows, eyes, lower)
+  list("70" = brows, "71" = eyes, "72" = lower, "73" = face, "74" = face)
+})
+
+# The codes that the visibility codes among `numcodes` hide, leaving out the
+# codes that `numcodes` holds itself
+hidden_codes <- function(numcodes) {
+  numcodes <- as.numeric(numcodes[!is.na(numcodes)])
+  areas <- visibility_areas[names(visibility_areas) %in% numcodes]
+  setdiff(unlist(areas, use.names = FALSE), numcodes)
 }
 
 #' Pull the code numbers from a FACS coding string
