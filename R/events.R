@@ -118,9 +118,9 @@
 #'   `frame` (with `time = "frames"`), then `coding`, an object of class
 #'   `facs_coding` like the output of [coding()]. The `coding` column can go
 #'   straight into [occurrence()], [intensity()], and [asymmetry()]. To
-#'   compare coders with [agree_description()], their bins must line up row
-#'   for row, and bins line up only when each coder's events span the same
-#'   bins in each ID.
+#'   compare coders, give each coder's result to [agree_description()], which
+#'   matches the bins by ID and time with [align_bins()], so the coders'
+#'   events need not span the same bins.
 #'
 #'   `bins_to_events()` returns a data frame with one row per event, ordered
 #'   by ID (in the order the IDs first appear in `x`), then by `start`, then
@@ -347,6 +347,184 @@ bins_to_events <- function(x, time = c("continuous", "frames")) {
   }
   out$num <- NULL
   if (!"id" %in% names(x)) out$id <- NULL
+  rownames(out) <- NULL
+  out
+}
+
+#' Line up several coders' bins
+#'
+#' `align_bins()` takes two or more coders' binned codings, such as the output
+#' of [events_to_bins()], and matches their bins by ID and time, so that each
+#' row is one bin and each coder has one coding column.
+#'
+#' The result has every bin that any coder has. Where a coder has no bin, as
+#' when the coders' events span different stretches, that coder's coding is
+#' `NA` (uncoded), so [agree_description()] leaves that coder out of that bin.
+#' [agree_description()] calls `align_bins()` itself when it is given the
+#' coders' bins, so `align_bins()` is needed only to see or use the lined-up
+#' table.
+#'
+#' The tables must all have `start` and `stop`, or all have `frame`, and
+#' either all have an `id` column or none has one. With `start` and `stop`,
+#' every bin in every table must have the same width, with edges at multiples
+#' of that width counted from 0, as [events_to_bins()] makes them with one
+#' `width`. Two bins match when they have the same ID and the same edges, up
+#' to floating-point error. With `frame`, two bins match when they have the
+#' same ID and frame number. A table that has the same bin twice is an error.
+#'
+#' @param ... Two or more data frames of bins, one per coder, each with a
+#'   `coding` column (character or an object created by [coding()]) and
+#'   optionally an atomic `id` column. Each also needs `start` and `stop`,
+#'   finite numbers with no `NA` where `stop` is after `start`, or `frame`,
+#'   whole numbers with no `NA`. The output of [events_to_bins()] has this
+#'   form.
+#' @param coder_names Optional names for the coders' columns, one per table
+#'   and all different. Defaults to `C1`, `C2`, and so on, with zeros added
+#'   to keep the numbers the same width (`C01` to `C10` for ten coders). They
+#'   cannot be `id`, `start`, `stop`, or `frame`.
+#' @return A data frame with one row per bin, ordered by ID (in the order the
+#'   IDs first appear, going through the tables in order) and then by time.
+#'   Its columns are `id` (only when the tables have one), then `start` and
+#'   `stop` or `frame`, then one column per coder, each an object of class
+#'   `facs_coding` like the output of [coding()], with `NA` for a bin the
+#'   coder does not have.
+#' @seealso [agree_description()] to measure agreement on the bins.
+#' @examples
+#' # Coder 1 coded from 0 to 2 seconds, and coder 2 from 1 to 3
+#' coder1 <- events_to_bins(
+#'   data.frame(code = c("1+2", "12"), start = c(0, 1), stop = c(1, 2)),
+#'   width = 0.5
+#' )
+#' coder2 <- events_to_bins(
+#'   data.frame(code = c("12", "0"), start = c(1, 2), stop = c(2, 3)),
+#'   width = 0.5
+#' )
+#' align_bins(coder1, coder2)
+#' @export
+align_bins <- function(..., coder_names = NULL) {
+  inputs <- list(...)
+  n <- length(inputs)
+  if (n < 2) {
+    cli::cli_abort("{.fn align_bins} needs two or more tables of bins.")
+  }
+  if (is.null(coder_names)) {
+    coder_names <- autopad(seq_len(n), prefix = "C")
+  }
+  if (!is.character(coder_names) || length(coder_names) != n ||
+      anyNA(coder_names) || any(coder_names == "") ||
+      anyDuplicated(coder_names) > 0 ||
+      any(coder_names %in% c("id", "start", "stop", "frame"))) {
+    cli::cli_abort(paste(
+      "{.arg coder_names} must be {n} different names, none of them",
+      "{.val id}, {.val start}, {.val stop}, or {.val frame}."
+    ))
+  }
+  for (j in seq_len(n)) {
+    if (!is.data.frame(inputs[[j]])) {
+      cli::cli_abort("Table {j} must be a data frame.")
+    }
+    if (!"coding" %in% names(inputs[[j]])) {
+      cli::cli_abort("Table {j} must have the column {.field coding}.")
+    }
+    check_id(inputs[[j]])
+  }
+  has <- function(cols) {
+    vapply(inputs, function(b) all(cols %in% names(b)), logical(1))
+  }
+  frames <- all(has("frame"))
+  if (!frames && !all(has(c("start", "stop")))) {
+    cli::cli_abort(paste(
+      "Every table must have {.field start} and {.field stop},",
+      "or every table must have {.field frame}."
+    ))
+  }
+  has_id <- has("id")
+  if (any(has_id) && !all(has_id)) {
+    cli::cli_abort(
+      "Either every table must have an {.field id} column, or none must."
+    )
+  }
+  has_id <- all(has_id)
+
+  # Each bin's index: its frame, or its start in widths from 0
+  if (frames) {
+    k <- lapply(inputs, function(b) {
+      check_times(b, "frame", whole = TRUE)
+      b$frame
+    })
+    width <- 1
+  } else {
+    for (j in seq_len(n)) {
+      b <- inputs[[j]]
+      check_times(b, c("start", "stop"))
+      if (any(b$stop <= b$start)) {
+        rows <- which(b$stop <= b$start)
+        cli::cli_abort(
+          "{.field stop} must be after {.field start} (table {j}, rows {rows})."
+        )
+      }
+    }
+    starts <- unlist(lapply(inputs, `[[`, "start"))
+    stops <- unlist(lapply(inputs, `[[`, "stop"))
+    # The bin nearest 0 gives the width with the least rounding error, which
+    # is enough to number the bins; the bin farthest from 0 then gives the
+    # width to within floating-point error
+    width <- 1
+    if (length(starts) > 0) {
+      near0 <- which.min(abs(starts))
+      width <- stops[[near0]] - starts[[near0]]
+      far <- which.max(abs(round(starts / width)))
+      k_far <- round(starts[[far]] / width)
+      if (k_far != 0) width <- starts[[far]] / k_far
+    }
+    k_all <- round(starts / width)
+    tol <- 1e-9 * pmax(width, abs(starts), abs(stops))
+    if (any(abs(starts - k_all * width) > tol) ||
+        any(abs(stops - (k_all + 1) * width) > tol)) {
+      cli::cli_abort(paste(
+        "The bins must all have the same width, with edges at multiples of",
+        "it counted from 0, as {.fn events_to_bins} makes them with one",
+        "{.arg width}."
+      ))
+    }
+    k <- split(k_all, rep(seq_len(n), vapply(inputs, nrow, integer(1))))
+    k <- unname(k[as.character(seq_len(n))])
+  }
+
+  # IDs in the order they first appear, going through the tables in order
+  if (has_id) {
+    all_ids <- do.call(rbind, lapply(inputs, function(b) b["id"]))$id
+    ids <- unique(all_ids)
+    id_index <- lapply(inputs, function(b) match(b$id, ids))
+  } else {
+    id_index <- lapply(inputs, function(b) rep(1, nrow(b)))
+  }
+  # Whole numbers written out in full, so 1e5 and 100000L match
+  bin_key <- function(i, kk) paste(i, sprintf("%.0f", kk))
+  keys <- Map(bin_key, id_index, k)
+  for (j in seq_len(n)) {
+    if (anyDuplicated(keys[[j]]) > 0) {
+      row <- anyDuplicated(keys[[j]])
+      cli::cli_abort("Table {j} has the bin in row {row} more than once.")
+    }
+  }
+
+  bins <- unique(data.frame(i = unlist(id_index), k = unlist(k)))
+  bins <- bins[order(bins$i, bins$k), , drop = FALSE]
+  bin_keys <- bin_key(bins$i, bins$k)
+
+  out <- if (frames) {
+    data.frame(frame = bins$k)
+  } else {
+    data.frame(start = bins$k * width, stop = (bins$k + 1) * width)
+  }
+  if (has_id) {
+    out <- cbind(data.frame(id = ids[bins$i]), out)
+  }
+  for (j in seq_len(n)) {
+    coded <- as.character(coding(as.character(inputs[[j]]$coding)))
+    out[[coder_names[[j]]]] <- coding(coded[match(bin_keys, keys[[j]])])
+  }
   rownames(out) <- NULL
   out
 }

@@ -1,5 +1,26 @@
 # facs (development version)
 
+* New `align_bins()` matches two or more coders' binned codings, as data
+  frames like the output of `events_to_bins()`, by ID and time. It returns
+  one row per bin and one `facs_coding` column per coder (C1, C2, and so on,
+  or `coder_names`). It keeps every bin that any coder has and gives a coder
+  with no bin there an `NA` (uncoded) coding. Bins with `start` and `stop`
+  must all share one width across coders, with edges at multiples of it
+  counted from 0, as `events_to_bins()` makes them with one `width`.
+  `agree_description()` now also takes these data frames directly and lines
+  them up with `align_bins()`. A bin that only one coder has gets `NaN`
+  agreement in `per_event` and is left out of `overall`, as any event coded
+  by fewer than two coders already is. Events are named by time, such as
+  "[0, 0.5)" or "frame 10", with the ID in front when the bins have an `id`
+  column, unless `event_names` is given. Given codings, `agree_description()`
+  still compares them by position, so two coders' `events_to_bins()$coding`
+  columns of the same length are compared bin 1 with bin 1 even when those
+  bins are at different times, with no warning. To compare coders' bins,
+  pass each coder's whole `events_to_bins()` data frame instead of its
+  `$coding` column. Codings of different lengths now give a clear error
+  instead of "'dimnames' applied to non-array". The `events_to_bins()` help
+  page no longer says coders' bins must line up row for row.
+
 * `occurrence()` and `intensity()` now give `NA` for the codes that a
   visibility code (70 to 74) hides, unless the coding also contains the
   hidden code. Before, they read such a coding as if every AU it did not

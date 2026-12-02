@@ -43,9 +43,9 @@ same type), then \code{start} and \code{stop} (with \code{time = "continuous"}) 
 \code{frame} (with \code{time = "frames"}), then \code{coding}, an object of class
 \code{facs_coding} like the output of \code{\link[=coding]{coding()}}. The \code{coding} column can go
 straight into \code{\link[=occurrence]{occurrence()}}, \code{\link[=intensity]{intensity()}}, and \code{\link[=asymmetry]{asymmetry()}}. To
-compare coders with \code{\link[=agree_description]{agree_description()}}, their bins must line up row
-for row, and bins line up only when each coder's events span the same
-bins in each ID.
+compare coders, give each coder's result to \code{\link[=agree_description]{agree_description()}}, which
+matches the bins by ID and time with \code{\link[=align_bins]{align_bins()}}, so the coders'
+events need not span the same bins.
 
 \code{bins_to_events()} returns a data frame with one row per event, ordered
 by ID (in the order the IDs first appear in \code{x}), then by \code{start}, then
