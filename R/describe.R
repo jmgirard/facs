@@ -292,9 +292,9 @@ describe_inputs <- function(x, scheme, by_id, element = "occurrence",
       call = call
     )
   }
-  if (anyDuplicated(scheme[[element]]) > 0) {
+  if (anyDuplicated(scheme[[element]]) > 0 || anyNA(scheme[[element]])) {
     cli::cli_abort(
-      "{.field {element}} in {.arg scheme} must not list a code twice.",
+      "{.field {element}} in {.arg scheme} must not list a code twice or hold {.code NA}.",
       call = call
     )
   }
@@ -411,8 +411,8 @@ describe_inputs <- function(x, scheme, by_id, element = "occurrence",
 #' (maximum). `describe_asymmetry()` counts, for each code in
 #' `scheme$asymmetry`, how often it was scored with each prefix letter, such
 #' as L (left only) or R (right only). Both count among the codings or bins
-#' that hold the code, so they split up the `present` count of
-#' [describe_codes()].
+#' that hold the code, so for a code also in `scheme$occurrence` they split
+#' up its `present` count from [describe_codes()].
 #'
 #' `x` is read as in [describe_codes()]: codings, one per event, or a data frame
 #' of bins. Each coding or bin where a code is present counts once toward that
@@ -442,8 +442,8 @@ describe_inputs <- function(x, scheme, by_id, element = "occurrence",
 #' The result has rows for each code in the scheme's element that is present
 #' at least once in `x`, in the order of that element. With no code present,
 #' it has its columns and no rows. With `by_id = TRUE`, every ID gets the
-#' same rows for a code, one for each letter used with it anywhere in `x`,
-#' with `count` 0 for a letter the ID never used. A code that an ID never
+#' same rows for a code (A to E, and the other letters used with it anywhere
+#' in `x`), with `count` 0 for a letter the ID never used. A code that an ID never
 #' holds gets rows with `present` 0, `count` 0, and `share` `NA`. So the
 #' counts summed over IDs equal the counts with `by_id = FALSE`.
 #'

@@ -229,3 +229,12 @@ testthat::test_that("letter summaries refuse schemes they cannot read", {
     describe_intensity(coding("12"), s_lett, by_id = TRUE), "id"
   )
 })
+
+testthat::test_that("the summaries refuse a scheme that holds NA", {
+  s <- suppressWarnings(scheme(list(occurrence = c(12, NA),
+    intensity = c(12, NA), asymmetry = c(12, NA))))
+  for (f in list(describe_codes, cooccur_codes, describe_intensity,
+    describe_asymmetry)) {
+    testthat::expect_error(f(coding("12B"), s), "NA")
+  }
+})

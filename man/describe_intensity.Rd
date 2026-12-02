@@ -45,8 +45,8 @@ often it was scored with each intensity letter, from A (trace) to E
 (maximum). \code{describe_asymmetry()} counts, for each code in
 \code{scheme$asymmetry}, how often it was scored with each prefix letter, such
 as L (left only) or R (right only). Both count among the codings or bins
-that hold the code, so they split up the \code{present} count of
-\code{\link[=describe_codes]{describe_codes()}}.
+that hold the code, so for a code also in \code{scheme$occurrence} they split
+up its \code{present} count from \code{\link[=describe_codes]{describe_codes()}}.
 }
 \details{
 \code{x} is read as in \code{\link[=describe_codes]{describe_codes()}}: codings, one per event, or a data frame
@@ -77,8 +77,8 @@ it, so \code{"12"} and \code{"S12"} both count as S.
 The result has rows for each code in the scheme's element that is present
 at least once in \code{x}, in the order of that element. With no code present,
 it has its columns and no rows. With \code{by_id = TRUE}, every ID gets the
-same rows for a code, one for each letter used with it anywhere in \code{x},
-with \code{count} 0 for a letter the ID never used. A code that an ID never
+same rows for a code (A to E, and the other letters used with it anywhere
+in \code{x}), with \code{count} 0 for a letter the ID never used. A code that an ID never
 holds gets rows with \code{present} 0, \code{count} 0, and \code{share} \code{NA}. So the
 counts summed over IDs equal the counts with \code{by_id = FALSE}.
 }

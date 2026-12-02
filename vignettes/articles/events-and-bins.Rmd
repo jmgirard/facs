@@ -407,11 +407,11 @@ The diagonal is 0 because `xtabs()` fills empty cells with 0. A code's own
 base rate is in `describe_codes()`. With `by_id = TRUE`, give `xtabs()` one
 video's rows at a time, since it adds up the rows of each cell.
 
-`describe_intensity()` and `describe_asymmetry()` split up a code's
-`present` count by its intensity letter (A to E) or its prefix letter, such
-as L for left only. They read the codes in `scheme$intensity` and
-`scheme$asymmetry`, which `my_scheme` leaves empty, so here a scheme lists
-AU 12 for both:
+For a code in all three parts of the scheme, `describe_intensity()` and
+`describe_asymmetry()` split up its `present` count from `describe_codes()`
+by its intensity letter (A to E) or its prefix letter, such as L for left
+only. They read the codes in `scheme$intensity` and `scheme$asymmetry`,
+which `my_scheme` leaves empty, so here a scheme lists AU 12 for both:
 
 ```{r}
 lettered <- scheme(
