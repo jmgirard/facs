@@ -67,3 +67,16 @@ testthat::test_that("intensity() gives NA for hidden codes", {
   out <- intensity(coding("73+L12C"), s, type = "character")
   testthat::expect_equal(unname(out[1, ]), c(NA, "C", "0"))
 })
+
+testthat::test_that("agree_description() leaves out a coder's hidden codes", {
+  s <- scheme(list(occurrence = c(1, 12), intensity = 12, asymmetry = 12))
+  a <- agree_description(
+    coding(c("73", "1+12")),
+    coding(c("12", "1+12")),
+    coding(c("12", "1")),
+    scheme = s
+  )
+  # In event 1, coder 1 is left out of codes 1 and 12, and coders 2 and 3
+  # agree on both
+  testthat::expect_equal(unname(a$per_event[1]), 1)
+})

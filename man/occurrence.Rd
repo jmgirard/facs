@@ -45,6 +45,29 @@ the code.
 }
 
 A row is all \code{NA} where the coding is \code{NA}.
+
+A coding that holds a visibility code says that part of the face could not
+be seen or scored, so in \code{occurrence()} and \code{intensity()} the codes in that
+part are \code{NA} unless the coding contains them. Each visibility code hides
+the codes listed with its area on the FACS score sheet (Ekman, Friesen, &
+Hager, 2002, pp. 350, 513):
+\itemize{
+\item 70 (brows and forehead not visible) hides 1, 2, and 4.
+\item 71 (eyes not visible) hides 5, 6, 7, 43, 45, 46, and the eye positions 61
+to 66.
+\item 72 (lower face not visible) hides 8 to 20 and 22 to 39: the lower face
+AUs, the lip and jaw opening codes 25 to 27, and the mouth and nose codes
+8, 19, and 29 to 39.
+\item 73 (entire face not visible) and 74 (unscorable) hide all of these.
+}
+
+A visibility code with a side prefix, as in \code{"L73"}, hides the same codes,
+since an action could be present on the side that cannot be seen
+(Ekman, Friesen, & Hager, 2002, p. 331). Head positions, code 21, and the
+other supplementary codes are never hidden, and the visibility codes'
+own columns are 1 or 0 like any other code. \code{asymmetry()} is unchanged by
+visibility codes, since it already gives \code{NA} for a code the coding does
+not contain.
 }
 \examples{
 x <- coding(c("1+2+L12C", "12", NA))
@@ -53,4 +76,11 @@ occurrence(x, s)
 intensity(x, s)
 intensity(x, s, type = "character")
 asymmetry(x, s)
+
+# 70 hides the brow codes 1, 2, and 4 unless the coding contains them
+occurrence(coding(c("70", "70+1")), s)
+}
+\references{
+Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
+action coding system: The manual. Research Nexus.
 }

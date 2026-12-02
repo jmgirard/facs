@@ -43,8 +43,10 @@ codes, and coders, and each agreement part, leaving out \code{NA} values of
 Compares the codings of two or more coders on the same events, using
 specific agreement on occurrence (see \code{\link[=calc_specific_agreement]{calc_specific_agreement()}}). Each
 coding is turned into a 0/1 matrix by \code{\link[=occurrence]{occurrence()}} (\code{NA} for an event
-coded as \code{NA}), and a code counts as agreed when coders both mark it
-present.
+coded as \code{NA}, and for a code that a visibility code such as 73 hides), and
+a code counts as agreed when coders both mark it present. A coder's \code{NA}
+for a code in an event leaves that coder out of the agreement on that code
+in that event.
 }
 \examples{
 s <- scheme(list(occurrence = c(1, 2, 4, 5, 6, 12), intensity = numeric(),
