@@ -1,0 +1,224 @@
+# Changelog
+
+## facs (development version)
+
+- The help page for
+  [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
+  had a placeholder for `proto`. It now says `proto` must be a data
+  frame with the columns `code`, `emotion`, and `config_num`, plus an
+  optional `source`. It shows how to use some of the bundled
+  `prototypes`, as in `prototypes[prototypes$source == "du2014", ]`, and
+  how to build your own, with
+  [`expand_optional()`](https://jmgirard.github.io/facs/reference/expand_optional.md)
+  for configurations with optional codes. It pointed `scheme` to the
+  nonexistent `facs_scheme()` and now points to
+  [`scheme()`](https://jmgirard.github.io/facs/reference/scheme.md).
+  [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
+  now gives a clear error when `proto` is not a data frame or list, or
+  lacks `code`, `emotion`, or `config_num`. Before, a `proto` without
+  `code` failed with an unclear error about the length of the `'names'`
+  attribute, and one without `emotion` or `config_num` gave blank or
+  repeated names, such as `_1` or `joy_`.
+
+- New
+  [`align_bins()`](https://jmgirard.github.io/facs/reference/align_bins.md)
+  matches two or more coders’ binned codings, as data frames like the
+  output of
+  [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md),
+  by ID and time. It returns one row per bin and one `facs_coding`
+  column per coder (C1, C2, and so on, or `coder_names`). It keeps every
+  bin that any coder has and gives a coder with no bin there an `NA`
+  (uncoded) coding. Bins with `start` and `stop` must all share one
+  width across coders, with edges at multiples of it counted from 0, as
+  [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
+  makes them with one `width`.
+  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+  now also takes these data frames directly and lines them up with
+  [`align_bins()`](https://jmgirard.github.io/facs/reference/align_bins.md).
+  A bin that only one coder has gets `NaN` agreement in `per_event` and
+  is left out of `overall`, as any event coded by fewer than two coders
+  already is. Events are named by time, such as “\[0, 0.5)” or “frame
+  10”, with the ID in front when the bins have an `id` column, unless
+  `event_names` is given. Given codings,
+  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+  still compares them by position, so two coders’
+  `events_to_bins()$coding` columns of the same length are compared bin
+  1 with bin 1 even when those bins are at different times, with no
+  warning. To compare coders’ bins, pass each coder’s whole
+  [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
+  data frame instead of its `$coding` column. Codings of different
+  lengths now give a clear error instead of “‘dimnames’ applied to
+  non-array”. The
+  [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
+  help page no longer says coders’ bins must line up row for row.
+
+- [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
+  and
+  [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md)
+  now give `NA` for the codes that a visibility code (70 to 74) hides,
+  unless the coding also contains the hidden code. Before, they read
+  such a coding as if every AU it did not contain were absent, so a
+  stretch where the face could not be seen counted as no action. Each
+  visibility code hides the codes in its area of the 2002 FACS Manual’s
+  score sheet: 70 hides the brow AUs 1, 2, and 4, 71 the eye AUs and eye
+  positions 61 to 66, 72 the lower face and mouth codes, and 73 and 74
+  all of these. A side prefix, as in “L73”, hides the same codes as
+  “73”, since an action could be on the side that cannot be seen. Head
+  positions, AU 21 (neck tightener), and the supplementary codes are
+  never hidden, and the visibility codes’ own
+  [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
+  columns stay 1 or 0. For example, `occurrence(coding("70+1"), s)` with
+  a scheme that has 1, 2, and 12 gives O01 = 1, O02 = NA, and O12 = 0.
+  The
+  [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
+  help page lists the codes each visibility code hides. Because
+  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+  uses
+  [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  a coder whose coding hides a code is now left out of the agreement on
+  that code in that event.
+  [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md)
+  does not change, since it already gives `NA` for a code the coding
+  does not contain, and codings with no code 70 to 74 give the same
+  results as before.
+
+- New
+  [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
+  turns a data frame of timed FACS events (one code or combination per
+  row, with `start` and `stop` columns) into one coding per temporal
+  bin, such as one per video frame. A bin holds a code when the event
+  covers the bin’s midpoint. A bin that no event covers is coded `NA`
+  (uncoded), which FACS has no code for, so a stretch nobody coded, such
+  as a gap between the segments a coder worked on, does not look like
+  one coded neutral. Give neutral stretches as events coded “0”, or,
+  when the events leave neutral stretches out, use `fill = "0"` to code
+  every bin without an event as neutral. Codes 70 to 74 (part or all of
+  the face not visible, or unscorable) go in as ordinary events and
+  reach the bins under either `fill`. The help page explains how
+  neutral, not visible or unscorable, and uncoded stretches differ,
+  citing the 2002 FACS Manual. Times can be numbers in any unit, where
+  `stop` itself is not included (for video at 30 frames per second timed
+  in seconds, use `width = 1/30`), or whole frame numbers with
+  `time = "frames"`. An optional `id` column lets one table hold several
+  videos or coders, each converted on its own. The result’s `coding`
+  column can go straight into
+  [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  and
+  [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md).
+  [`bins_to_events()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
+  does the reverse and gives no events for bins coded “0” or `NA`.
+
+- The help page for `prototypes` said the data set has 606 rows. It has
+  586, and the page now says so. The data does not change.
+
+- The help page for `facs_codes` cited its source, the 2002 FACS Manual,
+  with the subtitle of the 1978 edition (“A technique for the
+  measurement of facial movement”). It now cites the 2002 Manual by its
+  own title, “Facial action coding system: The manual”, and gives
+  Hager’s middle initial. Only the help page changes.
+
+- [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
+  now gives an `NA` score to any prototype that has AUs outside the
+  scheme when `uncoded = "warn"` (the default), as its help page and
+  warning say. Before, those prototypes were scored against all their
+  AUs, including ones the scheme cannot record. With `scheme_aus_o`, 46
+  of the 586 bundled prototypes now get `NA` and the other 540 are
+  unchanged; with `scheme_full`, nothing changes. Under
+  `output = "closest"`, these prototypes no longer appear. To score them
+  on the AUs the scheme does cover, use `uncoded = "omit"`, which drops
+  prototypes that have none of those AUs.
+
+- [`check_coding()`](https://jmgirard.github.io/facs/reference/check_coding.md),
+  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md),
+  [`scheme()`](https://jmgirard.github.io/facs/reference/scheme.md),
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html),
+  [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md),
+  and
+  [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
+  now work when called as `facs::fn()` without first running
+  [`library(facs)`](https://jmgirard.github.io/facs/). Before, they
+  failed; for example, `facs::check_coding("1+2")` gave the error
+  “object ‘facs_prefixes’ not found”. These functions also no longer
+  pick up an object in your workspace that has the name of one of the
+  package’s data sets, such as `prototypes` or `facs_prefixes`; they
+  always use the package’s own. To compare codings with your own
+  prototypes, pass them as `proto`
+  ([\#6](https://github.com/jmgirard/facs/issues/6)).
+
+- The nine exported functions that had no help page now have one, with
+  examples:
+  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md),
+  [`check_coding()`](https://jmgirard.github.io/facs/reference/check_coding.md),
+  [`scheme()`](https://jmgirard.github.io/facs/reference/scheme.md),
+  [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md),
+  [`expand_optional()`](https://jmgirard.github.io/facs/reference/expand_optional.md),
+  and
+  [`pull_numcodes()`](https://jmgirard.github.io/facs/reference/pull_numcodes.md).
+  New help pages also cover `facs_prefixes` and `facs_suffixes` (one
+  shared page that lists what each prefix and intensity letter means),
+  `facs_exclusives`, and the ready-made schemes, which are listed on the
+  [`?scheme_full`](https://jmgirard.github.io/facs/reference/scheme_full.md)
+  page. Before, `R CMD check` warned that 26 exported objects were
+  undocumented ([\#5](https://github.com/jmgirard/facs/issues/5)).
+
+- The per-source datasets `cordaro2018`, `du2014`, `fig2002`,
+  `keltner2019`, and `matsumoto2008` are removed, and calls such as
+  `data(du2014)` no longer work. Every row of each one is in
+  `prototypes`, where the `source` column names the source:
+  `prototypes[prototypes$source == "du2014", ]` gives the rows that
+  `du2014` had. The columns of `prototypes` are `source`, `emotion`,
+  `emotion_type`, `config_num`, `config_type`, `code`, and `special`.
+  `cordaro2018`, `fig2002`, `keltner2019`, and `matsumoto2008` had no
+  `emotion_type` column, and `du2014` had no `special` column, so those
+  columns are `NA` for their rows. The same four datasets stored an
+  empty `special` as `""`, and in `prototypes` it is `NA`. Code that
+  tested `special == ""` should test `is.na(special)` instead.
+
+- `facs_inner`, `facs_insides`, and `facs_characters` are removed.
+  Nothing in the package used them.
+
+- `scheme_all_oia` is removed. It was identical to `scheme_full`, so use
+  that instead. `scheme_occ` is renamed `scheme_all_o` to match the
+  other scheme names, such as `scheme_all_oi` and `scheme_aus_o`. Its
+  contents do not change: all 73 FACS codes, coded for occurrence only.
+
+- [`pull_numcodes()`](https://jmgirard.github.io/facs/reference/pull_numcodes.md)
+  now gives an error (“`x` must be a single string.”) when `x` holds
+  more than one string. Before, `pull_numcodes(c("1+2", "4"))` returned
+  `c(1L, 2L)` and silently ignored every string after the first. To get
+  the numbers for each string, use `lapply(x, pull_numcodes)`.
+
+- [`expand_optional()`](https://jmgirard.github.io/facs/reference/expand_optional.md)
+  with `stringify = FALSE` now returns numeric vectors for numeric
+  input. Before,
+  `expand_optional(required = c(1, 3), optional = 2, stringify = FALSE)[[1]]`
+  gave `c("1", "3")`, and it now gives `c(1, 3)`. If `required` and
+  `optional` differ in type, the usual
+  [`c()`](https://rdrr.io/r/base/c.html) coercion applies. The default
+  `stringify = TRUE` output does not change for action units given as
+  whole numbers or character strings, and neither do the bundled
+  datasets built with this function, such as `prototypes`. A list passed
+  as `required` or `optional` is now an error. Before, a list in
+  `optional` produced strings such as “1+c(2, 3)”
+  ([\#3](https://github.com/jmgirard/facs/issues/3)).
+
+- The `prototypes` dataset holds emotion configurations from Table 10-1
+  of the FACS Investigator’s Guide (Ekman, Friesen, & Hager, 2002). That
+  table prints one disgust prototype as “9+16+15, 26”. The 15 is now
+  read as a misprint for 25, which matches the table’s parallel
+  “10\*+16+25, 26” row and the FACS Manual, where AU 16 is usually
+  scored as 16+25. Among the disgust configurations with `source`
+  `"fig2002"`, 9+15+16 and 9+15+16+26 are replaced by 9+16+25 and
+  9+16+25+26, and 9+16+26 does not change. Results of
+  [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md),
+  which uses `prototypes` by default, can change for codings that
+  involve AUs 9 and 16.
+  [`?prototypes`](https://jmgirard.github.io/facs/reference/prototypes.md)
+  explains the correction and cites the pages.
