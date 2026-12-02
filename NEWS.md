@@ -10,10 +10,11 @@
   and `columns_to_coding()` give the same error. Before, they were accepted.
 
 * `coding()` now gives a warning when a code that the FACS Manual does not
-  score for intensity has an intensity letter, and keeps the letter. These codes are 45 and 46 (pp. 39–40), 63 and 64 (p. 344), and 68,
-  69, and 83 (pp. 321, 323), with or without a prefix letter, and 57, 59, and
-  60 only with the prefix M (p. 340), since 57 without M (head forward) may
-  have an intensity. The warning lists the codes, so
+  score for intensity has an intensity letter, and keeps the letter. These
+  codes are 45 and 46 (pp. 39–40), 63 and 64 (p. 344), and 68, 69, and 83
+  (pp. 321, 323), with or without a prefix letter, and 57, 59, and 60 only
+  with the prefix M (p. 340), since 57 without M (head forward) may have an
+  intensity. The warning lists the codes, so
   `coding(c("45B", "M57C", "63A"))` warns "The FACS Manual does not score
   these codes for intensity, but they have an intensity letter: 45, M57, 63".
   It is a warning and not an error because software that rates blinks may
