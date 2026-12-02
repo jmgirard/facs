@@ -19,7 +19,9 @@ Description: Provides tools for data coded with the 2002 edition of the
     which codes were coded for occurrence, intensity, and asymmetry, and
     ready-made schemes are included. Timed events with start and stop times
     or frames can be converted to and from codings in temporal bins such as
-    video frames.
+    video frames. Codings and bins can be described by each code's base
+    rate, the number and duration of its events in bins, how often it occurs with
+    each other code, and how often it has each intensity and prefix letter.
     Agreement between coders on occurrence is measured as specific agreement
     (agreement on which codes were present), including for binned codings
     whose coders covered different stretches. Agreement on intensity letters
