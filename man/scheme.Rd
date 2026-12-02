@@ -18,7 +18,7 @@ A list of class \code{facs_scheme}.
 A coding scheme says which FACS codes were coded and in which ways: for
 occurrence (present or absent), for intensity (letters A to E), and for
 asymmetry (prefix letters such as L and R). Functions such as
-\code{\link[=occurrence]{occurrence()}} and \code{\link[=agree_description]{agree_description()}} use it to know which codes to
+\code{\link[=occurrence]{occurrence()}} and \code{\link[=agree_occurrence]{agree_occurrence()}} use it to know which codes to
 report. Ready-made schemes are listed in \link{scheme_full}.
 }
 \examples{

@@ -68,14 +68,14 @@
 #' coder1 <- coding(c("1+2", "4", "12"))
 #' coder2 <- coding(c("1+2", "4+5", "12"))
 #' coder3 <- coding(c("1", "4", "6+12"))
-#' ad <- agree_description(coder1, coder2, coder3, scheme = s)
-#' ad
-#' summary(ad)
+#' ao <- agree_occurrence(coder1, coder2, coder3, scheme = s)
+#' ao
+#' summary(ao)
 #'
 #' # Count a difference in intensity letter as a disagreement
 #' s12 <- scheme(list(occurrence = c(1, 12), intensity = 12, asymmetry = 12))
-#' agree_description(coding("1+12B"), coding("1+12C"), scheme = s12)
-#' agree_description(coding("1+12B"), coding("1+12C"), scheme = s12,
+#' agree_occurrence(coding("1+12B"), coding("1+12C"), scheme = s12)
+#' agree_occurrence(coding("1+12B"), coding("1+12C"), scheme = s12,
 #'   match_intensity = TRUE)
 #'
 #' # Bins from coders whose events span different stretches
@@ -87,9 +87,9 @@
 #'   data.frame(code = c("1", "12"), start = c(0.5, 1), stop = c(1, 2.5)),
 #'   width = 0.5
 #' )
-#' summary(agree_description(bins1, bins2, scheme = s))
+#' summary(agree_occurrence(bins1, bins2, scheme = s))
 #' @export
-agree_description <- function(
+agree_occurrence <- function(
   ...,
   scheme,
   event_names = NULL,
@@ -346,7 +346,7 @@ summary.facs_agree <- function(object, digits = 3, ...) {
 #' one coder assigns an object to the category given that the other coder
 #' does. With more coders, it is the probability that a randomly chosen coder
 #' assigns an object to the category given that another randomly chosen
-#' coder does. [agree_description()] uses it with category 1 on occurrence
+#' coder does. [agree_occurrence()] uses it with category 1 on occurrence
 #' matrices.
 #'
 #' The formula is

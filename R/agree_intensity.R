@@ -8,7 +8,7 @@
 #' missing for that event, as is a coder whose coding is `NA` or hides the
 #' code with a visibility code such as 73 (see [intensity()]). So intensity
 #' agreement is kept apart from agreement on whether the code occurred, which
-#' [agree_description()] measures.
+#' [agree_occurrence()] measures.
 #'
 #' Six statistics are given for each code:
 #'
@@ -57,7 +57,7 @@
 #'
 #' To compare binned codings, such as the output of [events_to_bins()], give
 #' each coder's data frame of bins instead of a coding, as with
-#' [agree_description()]. Each bin is then an event.
+#' [agree_occurrence()]. Each bin is then an event.
 #'
 #' @param ... Two or more objects created by [coding()], one per coder, each
 #'   holding the same events in the same order. Or two or more data frames of
@@ -80,7 +80,7 @@
 #'   when `events` is 0, and `NaN` for a chance-adjusted statistic whose
 #'   chance agreement is 1, as when every coder gave every event the same
 #'   letter.
-#' @seealso [agree_description()] for agreement on occurrence, and its
+#' @seealso [agree_occurrence()] for agreement on occurrence, and its
 #'   `match_intensity` argument to count a difference in letter as a
 #'   disagreement there.
 #' @references Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial

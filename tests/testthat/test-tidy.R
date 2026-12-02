@@ -68,9 +68,9 @@ testthat::test_that("intensity() gives NA for hidden codes", {
   testthat::expect_equal(unname(out[1, ]), c(NA, "C", "0"))
 })
 
-testthat::test_that("agree_description() leaves out a coder's hidden codes", {
+testthat::test_that("agree_occurrence() leaves out a coder's hidden codes", {
   s <- scheme(list(occurrence = c(1, 12), intensity = 12, asymmetry = 12))
-  a <- agree_description(
+  a <- agree_occurrence(
     coding(c("73", "1+12")),
     coding(c("12", "1+12")),
     coding(c("12", "1")),
@@ -81,7 +81,7 @@ testthat::test_that("agree_description() leaves out a coder's hidden codes", {
   testthat::expect_equal(unname(a$per_event[1]), 1)
 })
 
-testthat::test_that("agree_description() lines up coders' bins by time", {
+testthat::test_that("agree_occurrence() lines up coders' bins by time", {
   s <- scheme(list(occurrence = c(1, 6, 12), intensity = 12, asymmetry = 12))
   # Coder 1 has bins 0 to 2, and coder 2 has bins 1 to 3
   b1 <- events_to_bins(
@@ -92,8 +92,8 @@ testthat::test_that("agree_description() lines up coders' bins by time", {
     data.frame(code = c("6+12", "1"), start = c(1, 3), stop = c(3, 4)),
     width = 1
   )
-  a <- agree_description(b1, b2, scheme = s)
-  by_hand <- agree_description(
+  a <- agree_occurrence(b1, b2, scheme = s)
+  by_hand <- agree_occurrence(
     coding(c("12", "6+12", "6+12", NA)),
     coding(c(NA, "6+12", "6+12", "1")),
     scheme = s
@@ -108,13 +108,13 @@ testthat::test_that("agree_description() lines up coders' bins by time", {
   # Before, the bins were compared by position: [0, 1) against [1, 2)
   testthat::expect_true(is.nan(a$per_event[[1]]))
 
-  a <- agree_description(b1, b2, scheme = s, coder_names = c("ann", "bo"))
+  a <- agree_occurrence(b1, b2, scheme = s, coder_names = c("ann", "bo"))
   testthat::expect_equal(names(a$per_pair), "ann_bo")
-  a <- agree_description(b1, b2, scheme = s, event_names = paste0("B", 1:4))
+  a <- agree_occurrence(b1, b2, scheme = s, event_names = paste0("B", 1:4))
   testthat::expect_equal(names(a$per_event), paste0("B", 1:4))
 })
 
-testthat::test_that("agree_description() names bins by ID and frame", {
+testthat::test_that("agree_occurrence() names bins by ID and frame", {
   s <- scheme(list(occurrence = c(1, 2), intensity = numeric(),
     asymmetry = numeric()))
   f1 <- events_to_bins(
@@ -125,23 +125,23 @@ testthat::test_that("agree_description() names bins by ID and frame", {
     data.frame(id = "a", code = "1+2", start = 3, stop = 4),
     time = "frames"
   )
-  a <- agree_description(f1, f2, scheme = s)
+  a <- agree_occurrence(f1, f2, scheme = s)
   testthat::expect_equal(
     names(a$per_event),
     c("a frame 3", "a frame 4", "b frame 0")
   )
 })
 
-testthat::test_that("agree_description() checks its input", {
+testthat::test_that("agree_occurrence() checks its input", {
   s <- scheme(list(occurrence = 1, intensity = numeric(),
     asymmetry = numeric()))
   testthat::expect_error(
-    agree_description(coding(c("1", "1")), coding("1"), scheme = s),
+    agree_occurrence(coding(c("1", "1")), coding("1"), scheme = s),
     "same length"
   )
   b <- events_to_bins(data.frame(code = "1", start = 0, stop = 1), width = 1)
   testthat::expect_error(
-    agree_description(b, coding("1"), scheme = s),
+    agree_occurrence(b, coding("1"), scheme = s),
     "not both"
   )
 })

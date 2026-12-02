@@ -10,10 +10,10 @@ knitr::opts_chunk$set(
 ```
 
 When two or more coders code the same events, you need to know how often
-they agree on which codes were present. `agree_description()` measures this
+they agree on which codes were present. `agree_occurrence()` measures this
 with specific agreement, the same ratio the FACS Investigator's Guide used in
 its reliability study (Ekman, Friesen, & Hager, 2002). This article explains
-what specific agreement is, how `agree_description()` applies it to several
+what specific agreement is, how `agree_occurrence()` applies it to several
 events, to three or more coders, to missing codings, and to bins, and how to
 read each part of its result. Later sections cover agreement on intensity,
 with `agree_intensity()`, and on when an action starts and stops, with
@@ -46,7 +46,7 @@ second scored 1+7+16. This is the example the Investigator's Guide gives
 (Ekman, Friesen, & Hager, 2002, p. 18):
 
 ```{r}
-agree_description(coding("1+5+7+22"), coding("1+7+16"), scheme = my_scheme)
+agree_occurrence(coding("1+5+7+22"), coding("1+7+16"), scheme = my_scheme)
 ```
 
 Both coders marked 1 and 7 present, so they agree on 2 codes. Between them
@@ -87,8 +87,8 @@ event with few codes than in one with many (p. 18). In each of these two
 events, each coder marked one code that the other did not:
 
 ```{r}
-agree_description(coding("1+2"), coding("1+4"), scheme = my_scheme)
-agree_description(coding("1+2+4+5+6"), coding("1+2+4+5+7"), scheme = my_scheme)
+agree_occurrence(coding("1+2"), coding("1+4"), scheme = my_scheme)
+agree_occurrence(coding("1+2+4+5+6"), coding("1+2+4+5+7"), scheme = my_scheme)
 ```
 
 The first pair agrees on 1 code out of 2 + 2 = 4, so 2 × 1 / 4 = 0.5. The
@@ -98,22 +98,22 @@ four.
 
 ## Several events
 
-With more than one event, give `agree_description()` each coder's codings of
+With more than one event, give `agree_occurrence()` each coder's codings of
 the same events in the same order. Codings of different lengths are an
 error. Here two coders coded five events:
 
 ```{r}
 coder1 <- coding(c("1+2+5", "6+12", "12+25", "0", "4+7"))
 coder2 <- coding(c("1+2", "6+12+25", "12+25", "0", "4+17"))
-ad <- agree_description(coder1, coder2, scheme = my_scheme)
-ad
+ao <- agree_occurrence(coder1, coder2, scheme = my_scheme)
+ao
 ```
 
 Printing the result shows the overall agreement, which is the mean of the
 agreement on each event. The result holds those values as `per_event`:
 
 ```{r}
-ad$per_event
+ao$per_event
 ```
 
 The events are named `E1` to `E5`, or with the names you give in
@@ -136,7 +136,7 @@ face counts as a code like any other. An event that both coders coded 0 has
 agreement 1 and counts toward the overall agreement:
 
 ```{r}
-agree_description(coding("0"), coding("0"), scheme = scheme_all_o)
+agree_occurrence(coding("0"), coding("0"), scheme = scheme_all_o)
 ```
 
 If you want events that both coders saw as neutral left out, leave 0 out of
@@ -153,7 +153,7 @@ Its values are named with an O and the code number, as `occurrence()` names
 its columns:
 
 ```{r}
-ad$per_code
+ao$per_code
 ```
 
 The ratio is the same, but it counts events in place of codes: twice the
@@ -174,7 +174,7 @@ Printing the result shows only the overall agreement. `summary()` prints all
 of it:
 
 ```{r}
-summary(ad)
+summary(ao)
 ```
 
 "# Counts" gives the number of events, codes, and coders. The number of
@@ -193,22 +193,22 @@ leaves nobody to compare with.
 decimal places and the other values to 3 significant digits. You can
 change this with `digits`. The
 result is a list, so to use a value in your own code, take it with `$`, as
-in `ad$overall` or `ad$per_code`.
+in `ao$overall` or `ao$per_code`.
 
 ## Three or more coders
 
-Give `agree_description()` one set of codings per coder. Here a third coder
+Give `agree_occurrence()` one set of codings per coder. Here a third coder
 codes the same five events, and `coder_names` names the coders (without it,
 they are `C1`, `C2`, and `C3`):
 
 ```{r}
 coder3 <- coding(c("1+2+5", "12", "12+25", "0", "4+7+17"))
-ad3 <- agree_description(
+ao3 <- agree_occurrence(
   coder1, coder2, coder3,
   scheme = my_scheme,
   coder_names = c("Ana", "Ben", "Cal")
 )
-summary(ad3)
+summary(ao3)
 ```
 
 With more than two coders, specific agreement takes all of them at once.
@@ -238,7 +238,7 @@ in the last section, so `Ana_Ben` is 0.775 again. The overall agreement
 takes all three coders together, so it is not the mean of the pairs:
 
 ```{r}
-mean(ad3$per_pair)
+mean(ao3$per_pair)
 ```
 
 "# Drop One" gives the overall agreement with each coder left out. With
@@ -266,7 +266,7 @@ lists which codes each visibility code hides. An `NA` coding gives `NA` for
 every code.
 
 ```{r}
-summary(agree_description(d1, d2, scheme = my_scheme))
+summary(agree_occurrence(d1, d2, scheme = my_scheme))
 ```
 
 A coder's `NA` for a code in an event leaves that coder out of the agreement
@@ -286,7 +286,7 @@ leaves the others to compare.
 
 ## Binned codings
 
-For timed events, give `agree_description()` each coder's bins from
+For timed events, give `agree_occurrence()` each coder's bins from
 `events_to_bins()` in place of their codings. The
 [Timed events and bins](events-and-bins.html) article explains bins and
 `align_bins()`. You cannot mix bins and
@@ -307,14 +307,14 @@ bins2 <- events_to_bins(ev2, width = 0.5)
 align_bins(bins1, bins2)
 ```
 
-`agree_description()` calls `align_bins()` itself, so the coders' events
+`agree_occurrence()` calls `align_bins()` itself, so the coders' events
 need not span the same bins. Each bin any coder has becomes one event, and a
 coder without that bin is left out of it, as with an `NA` coding. A bin
 that `events_to_bins()` leaves `NA`, for a stretch the coder did not code,
 leaves that coder out in the same way:
 
 ```{r}
-summary(agree_description(bins1, bins2, scheme = my_scheme))
+summary(agree_occurrence(bins1, bins2, scheme = my_scheme))
 ```
 
 The events are named by their times. `[0, 0.5)` means from 0 up to but not
@@ -338,12 +338,12 @@ you make each one with `events_to_bins()` and the same `width`. If the bins
 have an `id` column, the bins of all videos are pooled into one set of
 events, and the overall agreement is the mean over all of them, so a video
 with more bins that give a value counts for more. To get agreement for each video,
-call `agree_description()` on each video's bins in turn.
+call `agree_occurrence()` on each video's bins in turn.
 
 ## Matching intensity letters
 
 FACS scores the intensity of some codes with a letter from A to E, as in
-12B. By default, `agree_description()` compares occurrence only, so a coder
+12B. By default, `agree_occurrence()` compares occurrence only, so a coder
 who scored 12B and one who scored 12C agree on 12. To count a difference in
 intensity letter as a disagreement, set `match_intensity = TRUE`. This works
 on the codes in both the scheme's occurrence and intensity vectors, and the
@@ -365,14 +365,14 @@ Here two coders coded six events:
 ```{r}
 i1 <- coding(c("6B+12C", "6C+12D", "12B", "12A+25", "6+12B", "12C"))
 i2 <- coding(c("6B+12B", "6C+12D", "12B", "12A+25B", "12B", "12E"))
-ad_occ <- agree_description(i1, i2, scheme = int_scheme)
-ad_int <- agree_description(
+ao_occ <- agree_occurrence(i1, i2, scheme = int_scheme)
+ao_int <- agree_occurrence(
   i1, i2,
   scheme = int_scheme,
   match_intensity = TRUE
 )
-ad_occ$per_event
-ad_int$per_event
+ao_occ$per_event
+ao_int$per_event
 ```
 
 With `match_intensity = TRUE`, a code in both the occurrence and the
@@ -394,8 +394,8 @@ The overall agreement falls from (1 + 1 + 1 + 1 + 0.667 + 1) / 6 = 0.944
 to (0.5 + 1 + 1 + 0.5 + 0.667 + 0) / 6 = 0.611:
 
 ```{r}
-ad_occ$overall
-ad_int$overall
+ao_occ$overall
+ao_int$overall
 ```
 
 The Investigator's Guide recalculated its agreement ratios in this way, with
@@ -472,12 +472,12 @@ identity, `gwet_ac` is Gwet's AC2, his name for the statistic with weights.
 A chance-adjusted statistic is `NaN` when its chance agreement is 1, as
 when every coder gave every event the same letter. The result gives each
 code on its own and has no row that pools the codes. `agree_intensity()`
-also takes each coder's data frame of bins, as `agree_description()` does,
+also takes each coder's data frame of bins, as `agree_occurrence()` does,
 and then each bin is an event.
 
 ## Agreement on timing
 
-`agree_description()` on bins measures whether coders agree on which codes
+`agree_occurrence()` on bins measures whether coders agree on which codes
 are present at each moment. `agree_timing()` asks how often two coders
 placed an event's start (onset) and end (offset) at the same time, within a
 tolerance you choose, and counts an event that only one of them scored as a
@@ -557,7 +557,7 @@ Code 6 has 1 event with `both` at 1, and code 12 has 3 events with `both` at
 
 ## Specific agreement on your own matrix
 
-`agree_description()` computes each of its values with
+`agree_occurrence()` computes each of its values with
 `calc_specific_agreement()`. You can use it on any matrix with one row per
 thing coded (such as a code or an event) and one column per coder, with
 `NA` for a thing a coder did not code. By default it measures agreement on

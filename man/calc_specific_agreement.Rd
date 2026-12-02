@@ -26,7 +26,7 @@ With two coders, specific agreement on a category is the probability that
 one coder assigns an object to the category given that the other coder
 does. With more coders, it is the probability that a randomly chosen coder
 assigns an object to the category given that another randomly chosen
-coder does. \code{\link[=agree_description]{agree_description()}} uses it with category 1 on occurrence
+coder does. \code{\link[=agree_occurrence]{agree_occurrence()}} uses it with category 1 on occurrence
 matrices.
 }
 \details{

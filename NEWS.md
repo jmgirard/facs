@@ -89,7 +89,7 @@
   strings, a new section on describing codes with one `describe_codes()`
   example that links to the new article, and a note in its section on
   agreement that names `agree_intensity()`, `agree_timing()`, and the
-  `match_intensity` argument of `agree_description()`. The overview in the
+  `match_intensity` argument of `agree_occurrence()`. The overview in the
   README and in DESCRIPTION now says that the package describes how often codes
   occur and occur together, and the README adds that it measures agreement on
   intensity and timing as well as occurrence. No function changed.
@@ -200,7 +200,7 @@
   package, version 1.4. `weights = "linear"` or `"quadratic"` gives the four
   chance-adjusted statistics partial credit for close letters. So for one coder's "12C", "12D", and "12B" and
   another's "12B", "12D", and "12B", code 12 has `exact` 0.667 and
-  `within_one` 1. Like `agree_description()`, it also takes each coder's
+  `within_one` 1. Like `agree_occurrence()`, it also takes each coder's
   data frame of bins.
 
 * New `agree_timing()` measures agreement on when events start and stop. It
@@ -252,7 +252,7 @@
   scheme whose part lists a code twice or holds `NA` is an error in these two
   functions and in `describe_codes()` and `cooccur_codes()`.
 
-* `agree_description()` has a new argument, `match_intensity`. With
+* `agree_occurrence()` has a new argument, `match_intensity`. With
   `match_intensity = TRUE`, a code in both `scheme$occurrence` and
   `scheme$intensity` counts as agreed only when the coders gave it the same
   intensity letter, so "12B" against "12C", or "12" against "12C", counts as
@@ -271,17 +271,17 @@
   still returns `FALSE` for "AU12".
 
 * `coding()`, `tidy()`, `occurrence()`, `intensity()`, `asymmetry()`,
-  `agree_description()`, and `compare_to_prototypes()` are faster, because
+  `agree_occurrence()`, and `compare_to_prototypes()` are faster, because
   they now parse all codings together and do their counting with vector and
   matrix operations instead of a loop over codings. Times on 100,000 codings
   of one to three codes each, before and after (times depend on the computer
   and the codings): `coding()` 3.6 s and 0.4 s; `tidy()` 12.5 s and 0.1 s;
   `occurrence()` 13.9 s and 0.2 s; `intensity()` 14.8 s and 0.1 s;
-  `asymmetry()` 14.0 s and 0.1 s; `agree_description()` with two coders 379 s
+  `asymmetry()` 14.0 s and 0.1 s; `agree_occurrence()` with two coders 379 s
   and 0.5 s. `compare_to_prototypes()` with all 586 prototypes took 66 s for
   10,000 codings and now takes 3.3 s for 100,000. For scale, one hour of video
   at 30 frames per second is 108,000 frames. Tests compare the new code with
-  copies of the old on 3,000 random codings (400 for `agree_description()` and
+  copies of the old on 3,000 random codings (400 for `agree_occurrence()` and
   300 for `compare_to_prototypes()`) and find the same results, apart from the
   three changes in the next item.
 
@@ -395,7 +395,7 @@
 
 * A new article, "Agreement between coders", at
   <https://jmgirard.github.io/facs/articles/coder-agreement.html>, explains
-  specific agreement as `agree_description()` computes it and relates it to
+  specific agreement as `agree_occurrence()` computes it and relates it to
   the agreement ratio in the FACS Investigator's Guide. It shows how to read
   agreement per event, per code, per pair of coders, and with each coder left
   out, with two and three coders, missing codings, visibility codes, and
@@ -416,7 +416,7 @@
   <https://jmgirard.github.io/facs/articles/facs.html>, shows how to read
   coding strings with `coding()`, choose a scheme, and get the occurrence,
   intensity, and asymmetry matrices, with a short example each of
-  `events_to_bins()`, `agree_description()`, and `compare_to_prototypes()`.
+  `events_to_bins()`, `agree_occurrence()`, and `compare_to_prototypes()`.
   The README is shorter and links to Get started and the function reference,
   which now groups the help pages by task. `?facs` opens a package help page,
   and `tidy()` on codings has its own page, `?tidy.facs_coding`, that
@@ -452,12 +452,12 @@
   with no bin there an `NA` (uncoded) coding. Bins with `start` and `stop`
   must all share one width across coders, with edges at multiples of it
   counted from 0, as `events_to_bins()` makes them with one `width`.
-  `agree_description()` now also takes these data frames directly and lines
+  `agree_occurrence()` now also takes these data frames directly and lines
   them up with `align_bins()`. A bin that only one coder has gets `NaN`
   agreement in `per_event` and is left out of `overall`, as any event coded
   by fewer than two coders already is. Events are named by time, such as
   "[0, 0.5)" or "frame 10", with the ID in front when the bins have an `id`
-  column, unless `event_names` is given. Given codings, `agree_description()`
+  column, unless `event_names` is given. Given codings, `agree_occurrence()`
   still compares them by position, so two coders' `events_to_bins()$coding`
   columns of the same length are compared bin 1 with bin 1 even when those
   bins are at different times, with no warning. To compare coders' bins,
@@ -479,7 +479,7 @@
   hidden, and the visibility codes' own `occurrence()` columns stay 1 or 0.
   For example, `occurrence(coding("70+1"), s)` with a scheme that has 1, 2,
   and 12 gives O01 = 1, O02 = NA, and O12 = 0. The `occurrence()` help page
-  lists the codes each visibility code hides. Because `agree_description()`
+  lists the codes each visibility code hides. Because `agree_occurrence()`
   uses `occurrence()`, a coder whose coding hides a code is now left out of
   the agreement on that code in that event. `asymmetry()` does not change,
   since it already gives `NA` for a code the coding does not contain, and
@@ -525,7 +525,7 @@
   those AUs.
 
 * `check_coding()`, `coding()`, `scheme()`, `tidy()`, `occurrence()`,
-  `intensity()`, `asymmetry()`, `agree_description()`, and
+  `intensity()`, `asymmetry()`, `agree_occurrence()`, and
   `compare_to_prototypes()` now work when called as `facs::fn()` without
   first running `library(facs)`. Before, they failed; for example,
   `facs::check_coding("1+2")` gave the error "object 'facs_prefixes' not
@@ -536,7 +536,7 @@
 
 * The nine exported functions that had no help page now have one, with
   examples: `coding()`, `check_coding()`, `scheme()`, `occurrence()`,
-  `intensity()`, `asymmetry()`, `agree_description()`, `expand_optional()`,
+  `intensity()`, `asymmetry()`, `agree_occurrence()`, `expand_optional()`,
   and `pull_numcodes()`. New help pages also cover `facs_prefixes` and
   `facs_suffixes` (one shared page that lists what each prefix and intensity
   letter means), `facs_exclusives`, and the ready-made schemes, which are

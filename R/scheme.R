@@ -49,7 +49,7 @@ validate_scheme <- function(x, call = rlang::caller_env()) {
 #' A coding scheme says which FACS codes were coded and in which ways: for
 #' occurrence (present or absent), for intensity (letters A to E), and for
 #' asymmetry (prefix letters such as L and R). Functions such as
-#' [occurrence()] and [agree_description()] use it to know which codes to
+#' [occurrence()] and [agree_occurrence()] use it to know which codes to
 #' report. Ready-made schemes are listed in [scheme_full].
 #'
 #' @param x A list with three numeric vectors, `occurrence`, `intensity`, and

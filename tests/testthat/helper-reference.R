@@ -309,7 +309,7 @@ ref_asymmetry <- function(x, scheme) {
   out
 }
 
-ref_agree_description <- function(
+ref_agree_occurrence <- function(
   ...,
   scheme,
   event_names = NULL,
@@ -320,7 +320,7 @@ ref_agree_description <- function(
   if (any(is_bins)) {
     if (!all(is_bins)) {
       cli::cli_abort(
-        "Give {.fn agree_description} data frames of bins or codings, not both."
+        "Give {.fn agree_occurrence} data frames of bins or codings, not both."
       )
     }
     bins <- align_bins(..., coder_names = coder_names)

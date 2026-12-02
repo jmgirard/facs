@@ -43,7 +43,7 @@ same type), then \code{start} and \code{stop} (with \code{time = "continuous"}) 
 \code{frame} (with \code{time = "frames"}), then \code{coding}, an object of class
 \code{facs_coding} like the output of \code{\link[=coding]{coding()}}. The \code{coding} column can go
 straight into \code{\link[=occurrence]{occurrence()}}, \code{\link[=intensity]{intensity()}}, and \code{\link[=asymmetry]{asymmetry()}}. To
-compare coders, give each coder's result to \code{\link[=agree_description]{agree_description()}}, which
+compare coders, give each coder's result to \code{\link[=agree_occurrence]{agree_occurrence()}}, which
 matches the bins by ID and time with \code{\link[=align_bins]{align_bins()}}, so the coders'
 events need not span the same bins.
 
