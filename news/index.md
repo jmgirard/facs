@@ -2,6 +2,17 @@
 
 ## facs (development version)
 
+- [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
+  now gives an `NA` coding, which marks an event that was not coded, an
+  `NA` score for every configuration when `output = "all"` (the
+  default). Before, it scored 0, the same as a coded event that shares
+  no code with any configuration, so uncoded events, such as the `NA`
+  bins that
+  [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
+  gives for stretches no event covers, pulled down averages of scores
+  across events. With `output = "closest"` or `"exact"`, an `NA` coding
+  still gets an empty vector. Scores for coded events are the same.
+
 - Errors from
   [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md),
   [`bins_to_events()`](https://jmgirard.github.io/facs/reference/events_to_bins.md),

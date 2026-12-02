@@ -247,6 +247,18 @@ returns nothing for a coding whose best score is 0, since it shares no
 code with any configuration. With <code>output = "exact"</code>, each
 element keeps only the configurations that score 1, and none of these
 four codings has one.</p>
+<p>An <code>NA</code> coding, for an event that was not coded, scores
+<code>NA</code> for every configuration, so <code>"closest"</code> and
+<code>"exact"</code> return nothing for it:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/compare_to_prototypes.html">compare_to_prototypes</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6+12+25"</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span>, <span class="va">scheme_all_o</span>, proto <span class="op">=</span> <span class="va">du</span>,</span>
+<span>  output <span class="op">=</span> <span class="st">"closest"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [[1]]</span></span>
+<span><span class="co">#&gt; happy_1 </span></span>
+<span><span class="co">#&gt;     0.8 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; [[2]]</span></span>
+<span><span class="co">#&gt; named numeric(0)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="mixing-sources">Mixing sources<a class="anchor" aria-label="anchor" href="#mixing-sources"></a>
@@ -254,7 +266,7 @@ four codings has one.</p>
 <p>When <code>proto</code> holds rows from more than one source, the
 source goes in front of each name. Here are the du2014 happy
 configurations and the keltner2019 happiness configuration:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">two</span> <span class="op">&lt;-</span> <span class="va">prototypes</span><span class="op">[</span></span>
 <span>  <span class="va">prototypes</span><span class="op">$</span><span class="va">emotion</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"happy"</span>, <span class="st">"happiness"</span><span class="op">)</span> <span class="op">&amp;</span></span>
 <span>    <span class="va">prototypes</span><span class="op">$</span><span class="va">source</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"du2014"</span>, <span class="st">"keltner2019"</span><span class="op">)</span>,</span>
@@ -282,7 +294,7 @@ that nobody looked.</p>
 vector to find these configurations. du2014 and matsumoto2008 use only
 AUs, but three sources also use other codes. Most are head and eye
 positions:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">other</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">19</span>, <span class="fl">52</span><span class="op">:</span><span class="fl">57</span>, <span class="fl">61</span>, <span class="fl">64</span>, <span class="fl">85</span><span class="op">)</span></span>
 <span><span class="va">facs_codes</span><span class="op">[</span><span class="va">facs_codes</span><span class="op">$</span><span class="va">number</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">other</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"number"</span>, <span class="st">"name"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    number                 name</span></span>
@@ -300,7 +312,7 @@ positions:</p>
 keltner2019 uses all of them except 85. Take three keltner2019
 configurations, and compare a coding to them with
 <code>scheme_aus_o</code>, which covers the 33 AUs:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">k</span> <span class="op">&lt;-</span> <span class="va">prototypes</span><span class="op">[</span></span>
 <span>  <span class="va">prototypes</span><span class="op">$</span><span class="va">source</span> <span class="op">==</span> <span class="st">"keltner2019"</span> <span class="op">&amp;</span></span>
 <span>    <span class="va">prototypes</span><span class="op">$</span><span class="va">emotion</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"amusement"</span>, <span class="st">"happiness"</span>, <span class="st">"pride"</span><span class="op">)</span>,</span>
@@ -322,7 +334,7 @@ function stops instead, with the same list of codes.</p>
 <p>With <code>uncoded = "omit"</code>, the codes outside the scheme are
 dropped from the configurations before scoring, and a configuration left
 with no codes is dropped with a message:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/compare_to_prototypes.html">compare_to_prototypes</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6+12+25"</span>, <span class="st">"6+7+12+25+26"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="va">scheme_aus_o</span>,</span>
@@ -364,13 +376,13 @@ than one source. <code><a href="../reference/expand_optional.html">expand_option
 of some required codes and some optional ones, from none of the optional
 codes to all of them, so there are 2<sup>n</sup> combinations for n
 optional codes:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/expand_optional.html">expand_optional</a></span><span class="op">(</span>required <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">12</span><span class="op">)</span>, optional <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">25</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "6+12"      "6+7+12"    "6+12+25"   "6+7+12+25"</span></span></code></pre></div>
 <p>One way to build the data frame is to make one data frame per
 emotion, with <code>config_num = seq_along(code)</code>, and combine
 them with <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code>:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">happy_codes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/expand_optional.html">expand_optional</a></span><span class="op">(</span>required <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">12</span><span class="op">)</span>, optional <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">25</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">surprise_codes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1+2+5+26"</span>, <span class="st">"1+2+5+27"</span><span class="op">)</span></span>
 <span><span class="va">my</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
@@ -414,7 +426,7 @@ They are one of the pairs in <code>facs_exclusives</code>.
 <code>expand_optional(c(1, 2, 5), c(26, 27))</code> would include
 1+2+5+26+27, and <code><a href="../reference/compare_to_prototypes.html">compare_to_prototypes()</a></code> stops with an
 error that names that string:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bad</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/expand_optional.html">expand_optional</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">26</span>, <span class="fl">27</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">bad</span></span>
 <span><span class="co">#&gt; [1] "1+2+5"       "1+2+5+26"    "1+2+5+27"    "1+2+5+26+27"</span></span>
@@ -436,7 +448,7 @@ Take the columns <code>source</code>, <code>emotion</code>,
 <code>config_num</code>, and <code>code</code> from the rows of
 <code>prototypes</code> you want, give your data frame a
 <code>source</code> of its own, and bind them:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mine</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  source <span class="op">=</span> <span class="st">"mine"</span>,</span>
 <span>  emotion <span class="op">=</span> <span class="st">"happy"</span>,</span>

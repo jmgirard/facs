@@ -116,7 +116,9 @@ configuration's score, <code>"exact"</code> for only the configurations that sco
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list the same length as <code>x</code>. Each element is a named numeric
 vector of scores, one per configuration kept by <code>output</code>, named as
-described under <code>proto</code>.</p>
+described under <code>proto</code>. An <code>NA</code> coding, for an event that was not
+coded, scores <code>NA</code> for every configuration, so <code>"exact"</code> and
+<code>"closest"</code> keep none for it.</p>
     </div>
 
     <div class="section level2">

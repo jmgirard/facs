@@ -210,6 +210,21 @@ coding whose best score is 0, since it shares no code with any
 configuration. With `output = "exact"`, each element keeps only the
 configurations that score 1, and none of these four codings has one.
 
+An `NA` coding, for an event that was not coded, scores `NA` for every
+configuration, so `"closest"` and `"exact"` return nothing for it:
+
+``` r
+
+compare_to_prototypes(coding(c("6+12+25", NA)), scheme_all_o, proto = du,
+  output = "closest")
+#> [[1]]
+#> happy_1 
+#>     0.8 
+#> 
+#> [[2]]
+#> named numeric(0)
+```
+
 ## Mixing sources
 
 When `proto` holds rows from more than one source, the source goes in

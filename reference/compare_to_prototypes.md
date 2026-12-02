@@ -70,7 +70,8 @@ compare_to_prototypes(
 
 A list the same length as `x`. Each element is a named numeric vector of
 scores, one per configuration kept by `output`, named as described under
-`proto`.
+`proto`. An `NA` coding, for an event that was not coded, scores `NA`
+for every configuration, so `"exact"` and `"closest"` keep none for it.
 
 ## Examples
 
