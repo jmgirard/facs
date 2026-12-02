@@ -142,3 +142,22 @@ testthat::test_that("columns_to_coding() reads columns that are all NA", {
     as.character(columns_to_coding(occ, asymmetry = asym)), c("6+L12", "12")
   )
 })
+
+testthat::test_that("columns_to_coding() reads all-NA columns of any type", {
+  testthat::expect_equal(
+    as.character(columns_to_coding(
+      data.frame(AU12 = 1), asymmetry = data.frame(A12 = NA_real_)
+    )),
+    "12"
+  )
+})
+
+testthat::test_that("columns_to_coding() checks code numbers and fill", {
+  testthat::expect_error(
+    columns_to_coding(data.frame(AU2147483648 = 1)), "0 to 99"
+  )
+  testthat::expect_error(columns_to_coding(data.frame(AU100 = 1)), "0 to 99")
+  testthat::expect_error(
+    columns_to_coding(data.frame(AU12 = 1), fill = NaN), "fill"
+  )
+})

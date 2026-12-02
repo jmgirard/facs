@@ -60,7 +60,7 @@ A code is in a row's coding when its \code{occurrence} cell is 1. A code with no
 and a code with neither column when its \code{asymmetry} cell holds a letter.
 The \code{intensity} cell then gives the code's intensity letter, and the
 \code{asymmetry} cell its prefix letter. Cells that contradict each other are an
-error that names their rows:
+error that names the first code with such cells and up to five of its rows:
 \itemize{
 \item an \code{intensity} above 0 where \code{occurrence} is 0 or \code{NA},
 \item an \code{intensity} of 0 where \code{occurrence} is 1, or
@@ -85,8 +85,9 @@ string.
 A round trip gives back the codings. For a \code{facs_coding} object \code{x} and
 \code{s <- scheme_full},
 \code{columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))}
-returns \code{x}, except that a code written with an S prefix comes back
-without it, and a code not in \link{facs_codes} has no column and is lost.
+returns the same codings as \code{x}, without its names, except that a code
+written with an S prefix comes back without it, and a code not in
+\link{facs_codes} has no column and is lost.
 }
 \examples{
 # The matrices from occurrence() and its siblings give back the codings

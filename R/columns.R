@@ -16,7 +16,7 @@
 #' and a code with neither column when its `asymmetry` cell holds a letter.
 #' The `intensity` cell then gives the code's intensity letter, and the
 #' `asymmetry` cell its prefix letter. Cells that contradict each other are an
-#' error that names their rows:
+#' error that names the first code with such cells and up to five of its rows:
 #'
 #' * an `intensity` above 0 where `occurrence` is 0 or `NA`,
 #' * an `intensity` of 0 where `occurrence` is 1, or
@@ -40,8 +40,9 @@
 #' A round trip gives back the codings. For a `facs_coding` object `x` and
 #' `s <- scheme_full`,
 #' `columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))`
-#' returns `x`, except that a code written with an S prefix comes back
-#' without it, and a code not in [facs_codes] has no column and is lost.
+#' returns the same codings as `x`, without its names, except that a code
+#' written with an S prefix comes back without it, and a code not in
+#' [facs_codes] has no column and is lost.
 #'
 #' @param occurrence,intensity,asymmetry Matrices or data frames with one row
 #'   per event and one column per code, all with the same number of rows. Any
@@ -90,7 +91,8 @@ columns_to_coding <- function(occurrence = NULL, intensity = NULL,
     )
   }
   if (!identical(fill, "0") &&
-      !(is.atomic(fill) && length(fill) == 1 && is.na(fill))) {
+      !(is.atomic(fill) && length(fill) == 1 && is.na(fill) &&
+        !is.nan(fill))) {
     cli::cli_abort("{.arg fill} must be {.code \"0\"} or {.code NA}.")
   }
   call <- rlang::current_env()
@@ -162,7 +164,17 @@ table_columns <- function(x, arg, call = rlang::caller_env()) {
       call = call
     )
   }
-  codes <- as.integer(digits)
+  codes <- suppressWarnings(as.numeric(digits))
+  if (any(codes > 99)) {
+    bad <- nms[codes > 99]
+    cli::cli_abort(
+      c(
+        "Code numbers in the column names of {.arg {arg}} must be from 0 to 99.",
+        "x" = "These are not: {.val {bad}}."
+      ),
+      call = call
+    )
+  }
   if (anyDuplicated(codes)) {
     bad <- nms[codes %in% codes[duplicated(codes)]]
     cli::cli_abort(
@@ -176,9 +188,9 @@ table_columns <- function(x, arg, call = rlang::caller_env()) {
   values <- lapply(seq_len(ncol(x)), function(j) {
     v <- if (is.data.frame(x)) x[[j]] else x[, j]
     if (is.factor(v)) v <- as.character(v)
-    # An empty column, such as read.csv() gives for an empty spreadsheet
-    # column, is logical
-    if (is.logical(v) && all(is.na(v))) v <- rep(NA_character_, length(v))
+    # An empty column, such as read.csv() gives as logical for an empty
+    # spreadsheet column, holds only NA cells, whatever its type
+    if (all(is.na(v))) v <- rep(NA_character_, length(v))
     v
   })
   list(

@@ -5,16 +5,16 @@
   `intensity()`, and `asymmetry()`, and reads their matrices or a spreadsheet
   with columns such as AU01 and AU02, taking each column's code number from
   its name. So `columns_to_coding(intensity = data.frame(AU06 = c(0, 2), AU12
-  = c(0, 3)))` gives "0" and "6B+12C". Intensities must be whole numbers from
-  0 to 5; continuous intensities are an error and need to be rounded or
-  thresholded first, and columns that mark presence with 0 and 1 belong in
-  `occurrence`, since in `intensity` a 1 means intensity A. For codings `x`
-  and `s <- scheme_full`, `columns_to_coding(occurrence(x, s), intensity(x,
-  s), asymmetry(x, s))` gives back `x`, except that an S (symmetrical) prefix
-  is dropped and a code not in `facs_codes` is lost. On 100,000 rows with all
-  73 codes in each of the three tables, it takes about 3 seconds.
-  `?columns_to_coding` describes how cells are read, including `NA` cells and
-  cells that contradict each other.
+  = c(0, 3)))` gives "0" and "6B+12C". Intensities may be whole numbers from 0
+  to 5 or the letters A to E; continuous intensities are an error and need to
+  be rounded or thresholded first, and columns that mark presence with 0 and 1
+  belong in `occurrence`, since in `intensity` a 1 means intensity A. For
+  codings `x` and `s <- scheme_full`, `columns_to_coding(occurrence(x, s),
+  intensity(x, s), asymmetry(x, s))` gives back the codings in `x`, without
+  their names, except that an S (symmetrical) prefix is dropped and a code not
+  in `facs_codes` is lost. On 100,000 rows with all 73 codes in each of the
+  three tables, it takes about 3 seconds. `?columns_to_coding` describes how
+  cells are read, including `NA` cells and cells that contradict each other.
 
 * `coding()` now drops an "AU" or "AD" label before a code number, and a
   leading zero from a code number, so "AU06+AU12B+AD19" reads as "6+12B+19",
@@ -24,12 +24,13 @@
 
 * `coding()`, `tidy()`, `occurrence()`, `intensity()`, `asymmetry()`,
   `agree_description()`, and `compare_to_prototypes()` are faster, because
-  they now work on all codings at once instead of one at a time. Times on
-  100,000 codings of one to three codes each, before and after (times depend
-  on the computer and the codings): `coding()` 3.6 s and 0.4 s; `tidy()` 12.5
-  s and 0.4 s; `occurrence()` 13.9 s and 0.2 s; `intensity()` 14.8 s and 0.1
-  s; `asymmetry()` 14.0 s and 0.1 s; `agree_description()` with two coders 379
-  s and 0.5 s. `compare_to_prototypes()` with all 586 prototypes took 66 s for
+  they now parse all codings together and do their counting with vector and
+  matrix operations instead of a loop over codings. Times on 100,000 codings
+  of one to three codes each, before and after (times depend on the computer
+  and the codings): `coding()` 3.6 s and 0.4 s; `tidy()` 12.5 s and 0.4 s;
+  `occurrence()` 13.9 s and 0.2 s; `intensity()` 14.8 s and 0.1 s;
+  `asymmetry()` 14.0 s and 0.1 s; `agree_description()` with two coders 379 s
+  and 0.5 s. `compare_to_prototypes()` with all 586 prototypes took 66 s for
   10,000 codings and now takes 2.7 s for 100,000. For scale, one hour of video
   at 30 frames per second is 108,000 frames. Tests compare the new code with
   copies of the old on 3,000 random codings (400 for `agree_description()` and

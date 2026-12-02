@@ -14,7 +14,7 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
   # Drop an AU or AD label before a code, as in "AU12" or "AUL12C"
   x <- gsub("(^|\\+)A[UD](?=[A-Z]?[0-9])", "\\1", x, perl = TRUE)
   # Drop a leading zero from a two-digit code number, as in "06" or "L01B"
-  x <- gsub("(^|\\+)([A-Z]?)0(?=[0-9])", "\\1\\2", x, perl = TRUE)
+  x <- gsub("(^|\\+)([A-Z]?)0(?=[0-9](?![0-9]))", "\\1\\2", x, perl = TRUE)
   # Check for unallowed characters
   ccx <- check_coding(x)
   if (!all(ccx)) {

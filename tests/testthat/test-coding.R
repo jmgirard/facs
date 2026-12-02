@@ -128,3 +128,8 @@ testthat::test_that("coding() drops leading zeros from code numbers", {
     c("6+12", "1+L2B", "0")
   )
 })
+
+testthat::test_that("coding() still refuses three-digit numbers", {
+  testthat::expect_error(coding("001"), "not valid")
+  testthat::expect_error(coding("L012"), "not valid")
+})
