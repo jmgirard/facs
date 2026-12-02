@@ -44,7 +44,27 @@ so `" 4 + 1b"` is read as `"4+1B"`. A string is invalid if
 rejects it, if it repeats a code number, or if it contains a pair of
 codes listed in
 [facs_exclusives](https://jmgirard.github.io/facs/reference/facs_exclusives.md).
-The codes in each valid string are sorted by number.
+Pairs are matched by code number, so letters in the string do not matter
+unless the table's entry has a letter itself (as in `7E`; see
+[facs_exclusives](https://jmgirard.github.io/facs/reference/facs_exclusives.md)):
+`"5C+43"` and `"R5+L43"` are invalid, like `"5+43"`, while `"5+7D"` is
+valid. A string is also invalid if it scores 0 (neutral) with any action
+unit or action descriptor, as in `"0+12"`, or gives 0 or 74 (unscorable)
+a prefix letter, as in `"L0"` or `"R74"`, since the FACS Manual scores
+neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral
+may go with supplementary codes, as in `"0+50"`. The codes in each valid
+string are sorted by number.
+
+A code number that is not in
+[facs_codes](https://jmgirard.github.io/facs/reference/facs_codes.md),
+such as 99 or the 1978 codes 41, 42, and 44, gives a warning that lists
+those numbers, and the strings that hold them are kept unless they are
+invalid for another reason.
+
+## References
+
+Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial action coding
+system: The manual. Research Nexus.
 
 ## Examples
 
@@ -52,8 +72,9 @@ The codes in each valid string are sorted by number.
 coding(c("1+2+L12C", "12", NA, " 4 + 1b"))
 #> [1] "1+2+L12C" "12"       NA         "1B+4"    
 #> FACS Coding
-coding(c("12", "12+12"), error = FALSE)
+coding(c("12", "12+12", "0+12"), error = FALSE)
 #> ✖ The following elements of `x` contain repeated FACS codes: (2) "12+12"
-#> [1] "12" NA  
+#> ✖ The following elements of `x` score 0 (neutral) with an AU or AD, or give 0 or 74 (unscorable) a prefix letter: (3) "0+12".
+#> [1] "12" NA   NA  
 #> FACS Coding
 ```

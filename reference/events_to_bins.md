@@ -146,9 +146,10 @@ on the frame after the first one's offset.
 A bin whose codes include a pair listed in
 [facs_exclusives](https://jmgirard.github.io/facs/reference/facs_exclusives.md)
 is also an error, which lists each such bin (with its ID when `x` has an
-`id` column). As in
-[`coding()`](https://jmgirard.github.io/facs/reference/coding.md), these
-codes are matched as written, so `"7E"` matches only that exact code.
+`id` column). These pairs are matched as in
+[`coding()`](https://jmgirard.github.io/facs/reference/coding.md), by
+code number, with the letter conditions described in
+[facs_exclusives](https://jmgirard.github.io/facs/reference/facs_exclusives.md).
 
 In `bins_to_events()`, each event is one code, with its prefix and
 intensity letters (as in `"L12C"`), over a run of consecutive bins that

@@ -93,7 +93,10 @@ the code and <code>NA</code> if the code was given without an intensity letter.<
 with an <code>A</code>. A cell holds the code's prefix letter, <code>"S"</code> (symmetrical)
 if the code was given without one, or <code>NA</code> if the coding does not contain
 the code.</p></li>
-</ul><p>A row is all <code>NA</code> where the coding is <code>NA</code>.</p>
+</ul><p>A row is all <code>NA</code> where the coding is <code>NA</code>. A code that a coding holds but
+the scheme's element does not list gets no column, without a message, so a
+scheme that lists only some codes gives a matrix of just those codes. A
+visibility code outside the scheme still hides codes, as described below.</p>
 <p>A coding that holds a visibility code says that part of the face could not
 be seen or scored, so in <code>occurrence()</code> and <code>intensity()</code> the codes in that
 part are <code>NA</code> unless the coding contains them. Each visibility code hides

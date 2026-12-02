@@ -7,11 +7,11 @@ an optional prefix letter from
 and an optional suffix letter from
 [facs_suffixes](https://jmgirard.github.io/facs/reference/facs_prefixes.md).
 The check does not remove whitespace or change case, and does not check
-for repeated or mutually exclusive codes;
+for repeated or mutually exclusive codes, or that a number is an
+official FACS code (see
+[facs_codes](https://jmgirard.github.io/facs/reference/facs_codes.md));
 [`coding()`](https://jmgirard.github.io/facs/reference/coding.md) does
-these. Neither function checks that a number is an official FACS code
-(see
-[facs_codes](https://jmgirard.github.io/facs/reference/facs_codes.md)).
+these.
 
 ## Usage
 

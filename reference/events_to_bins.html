@@ -165,8 +165,8 @@ events back to back, start the second on the frame after the first one's
 offset.</p>
 <p>A bin whose codes include a pair listed in <a href="facs_exclusives.html">facs_exclusives</a> is also an
 error, which lists each such bin (with its ID when <code>x</code> has an <code>id</code> column).
-As in <code><a href="coding.html">coding()</a></code>, these codes are matched as written, so <code>"7E"</code> matches
-only that exact code.</p>
+These pairs are matched as in <code><a href="coding.html">coding()</a></code>, by code number, with the letter
+conditions described in <a href="facs_exclusives.html">facs_exclusives</a>.</p>
 <p>In <code>bins_to_events()</code>, each event is one code, with its prefix and
 intensity letters (as in <code>"L12C"</code>), over a run of consecutive bins that
 hold that exact code. A run ends at a bin without the code, at a gap

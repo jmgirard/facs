@@ -56,11 +56,13 @@ x
 
 [`coding()`](https://jmgirard.github.io/facs/reference/coding.md) also
 checks each string. A string is invalid if it does not have the form of
-a coding, if it repeats a code number, or if it holds one of the 48
+a coding, if it repeats a code number, or if it holds one of the 46
 pairs of codes listed in `facs_exclusives`, which cannot occur together,
-such as 5 (upper lid raiser) and 43 (eyes closed). By default, an
-invalid string is an error. With `error = FALSE`, invalid strings are
-reported and set to `NA` instead:
+such as 5 (upper lid raiser) and 43 (eyes closed). It is also invalid if
+it scores 0 (neutral) with an action unit or action descriptor, as in
+“0+12”, or gives 0 or 74 (unscorable) a prefix letter, as in “L0”. By
+default, an invalid string is an error. With `error = FALSE`, invalid
+strings are reported and set to `NA` instead:
 
 ``` r
 
