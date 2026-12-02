@@ -21,44 +21,54 @@
 #' @method tidy facs_coding
 #' @export
 tidy.facs_coding <- function(x, ...) {
-  lapply(x, parse_coding)
+  p <- parse_codes(x)
+  rows <- split(seq_along(p$event), factor(p$event, levels = seq_along(x)))
+  out <- lapply(rows, function(r) {
+    if (length(r) == 0) {
+      return(fast_df(NA_character_, NA_character_, NA_character_))
+    }
+    fast_df(p$number[r], p$suffix[r], p$prefix[r])
+  })
+  names(out) <- names(x)
+  out
 }
 
-parse_coding <- function(x) {
-  stopifnot(rlang::is_character(x, n = 1))
-  # Split on pluses
-  y <- strsplit(x, split = "+", fixed = TRUE)[[1]]
-  # Extract each part
-  prefixes <- extract_prefixes(y)
-  numcodes <- extract_numcodes(y)
-  suffixes <- extract_suffixes(y)
-  # Return
-  data.frame(
-    occurrence = numcodes,
-    intensity = suffixes,
-    asymmetry = prefixes
+# A data frame with the columns tidy() gives, built without data.frame()'s
+# checks, which are slow over many codings
+fast_df <- function(occurrence, intensity, asymmetry) {
+  structure(
+    list(occurrence = occurrence, intensity = intensity, asymmetry = asymmetry),
+    class = "data.frame",
+    row.names = c(NA_integer_, -length(occurrence))
   )
 }
 
-extract_prefixes <- function(x) {
-  find_matches(
-    x,
-    pattern = paste0(
-      "^[",
-      paste(facs::facs_prefixes, collapse = ""),
-      "](?=\\d{1,2})"
-    )
+# Splits codings into one element per code, all at once: `event` is the
+# position of the coding in `x`, `number` the code number as written,
+# `value` the code number as a number, and `prefix` and `suffix` the prefix
+# and intensity letters or NA. NA codings have no codes.
+parse_codes <- function(x) {
+  x <- as.character(x)
+  keep <- which(!is.na(x))
+  pieces <- strsplit(x[keep], "+", fixed = TRUE)
+  code <- unlist(pieces, use.names = FALSE)
+  pattern <- "^([A-Z]?)([0-9]{1,2})([A-Z]?)$"
+  prefix <- sub(pattern, "\\1", code)
+  number <- sub(pattern, "\\2", code)
+  suffix <- sub(pattern, "\\3", code)
+  prefix[prefix == ""] <- NA_character_
+  suffix[suffix == ""] <- NA_character_
+  list(
+    event = rep(keep, lengths(pieces)),
+    number = number,
+    value = as.numeric(number),
+    prefix = prefix,
+    suffix = suffix
   )
 }
 
 extract_numcodes <- function(x) {
   find_matches(x, pattern = "\\d{1,2}")
-}
-
-extract_suffixes <- function(x) {
-  pattern <- paste0("\\d{1,2}([", paste(facs::facs_suffixes, collapse = ""), "])$")
-  full_matches <- find_matches(x, pattern)
-  sub("^\\d{1,2}", "", full_matches)
 }
 
 find_matches <- function(x, pattern) {
@@ -138,22 +148,13 @@ occurrence <- function(x, scheme) {
   stopifnot(class(x) == "facs_coding")
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$occurrence) > 0)
-  # Initialize the output matrix
-  out <- matrix(0, nrow = length(x), ncol = length(scheme$occurrence))
-  colnames(out) <- autopad(scheme$occurrence, prefix = "O")
-  rownames(out) <- seq_along(x)
-  # Populate the matrix
-  tidy_x <- tidy(x)
-  for (i in seq_along(tidy_x)) {
-    df <- tidy_x[[i]]
-    if (all(is.na(df$occurrence))) {
-      out[i, ] <- rep(NA_integer_, times = length(scheme$occurrence))
-    } else {
-      out[i, ] <- as.integer(scheme$occurrence %in% df$occurrence)
-      out[i, scheme$occurrence %in% hidden_codes(df$occurrence)] <- NA
-    }
-  }
-  # Return
+  codes <- scheme$occurrence
+  p <- parse_codes(x)
+  present <- code_matrix(p, codes, length(x))
+  out <- present + 0
+  dimnames(out) <- list(seq_along(x), autopad(codes, prefix = "O"))
+  out[is.na(x), ] <- NA
+  out[hidden_matrix(p, codes, length(x)) & !present] <- NA
   out
 }
 
@@ -165,36 +166,19 @@ intensity <- function(x, scheme, type = "numerical") {
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$intensity) > 0)
   type <- match.arg(type, choices = c("numerical", "character"))
-  # Initialize the output matrix
-  out <- matrix(0, nrow = length(x), ncol = length(scheme$intensity))
-  colnames(out) <- autopad(scheme$intensity, prefix = "I")
-  rownames(out) <- seq_along(x)
-  # Populate the matrix
-  tidy_x <- tidy(x)
-  for (i in seq_along(tidy_x)) {
-    df <- tidy_x[[i]]
-    # Match occurrences and intensities
-    for (j in seq_len(nrow(df))) {
-      coded_occ <- df$occurrence[[j]]
-      coded_int <- df$intensity[[j]]
-      if (all(is.na(coded_occ))) {
-        out[i, ] <- rep(
-          ifelse(type == "numerical", NA_integer_, NA_character_),
-          times = length(scheme$intensity)
-        )
-      } else {
-        # Find the column index in the output matrix
-        if (coded_occ %in% scheme$intensity) {
-          if (type == "numerical") {
-            coded_int <- match(coded_int, c("A", "B", "C", "D", "E"))
-          }
-          out[i, which(scheme$intensity == coded_occ)] <- coded_int
-        }
-      }
-    }
-    out[i, scheme$intensity %in% hidden_codes(df$occurrence)] <- NA
+  codes <- scheme$intensity
+  p <- parse_codes(x)
+  value <- if (type == "numerical") {
+    as.numeric(match(p$suffix, c("A", "B", "C", "D", "E")))
+  } else {
+    p$suffix
   }
-  # Return
+  out <- code_matrix(p, codes, length(x), value = value,
+                     absent = if (type == "numerical") 0 else "0")
+  present <- code_matrix(p, codes, length(x))
+  dimnames(out) <- list(seq_along(x), autopad(codes, prefix = "I"))
+  out[is.na(x), ] <- NA
+  out[hidden_matrix(p, codes, length(x)) & !present] <- NA
   out
 }
 
@@ -205,34 +189,39 @@ asymmetry <- function(x, scheme) {
   stopifnot(class(x) == "facs_coding")
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$asymmetry) > 0)
-  # Initialize the output matrix
-  out <- matrix(
-    NA_character_,
-    nrow = length(x),
-    ncol = length(scheme$asymmetry)
-  )
-  colnames(out) <- autopad(scheme$asymmetry, prefix = "A")
-  rownames(out) <- seq_along(x)
-  # Populate the matrix
-  tidy_x <- tidy(x)
-  for (i in seq_along(tidy_x)) {
-    df <- tidy_x[[i]]
-    # Match occurrences and asymmetries
-    for (j in seq_len(nrow(df))) {
-      coded_occ <- df$occurrence[[j]]
-      coded_sym <- df$asymmetry[[j]]
-      if (all(is.na(coded_occ))) {
-        out[i, ] <- rep(NA_character_, times = length(scheme$asymmetry))
-      } else {
-        # Find the column index in the output matrix
-        if (coded_occ %in% scheme$asymmetry) {
-          coded_sym <- ifelse(is.na(coded_sym), "S", coded_sym)
-          out[i, which(scheme$asymmetry == coded_occ)] <- coded_sym
-        }
-      }
+  codes <- scheme$asymmetry
+  p <- parse_codes(x)
+  value <- ifelse(is.na(p$prefix), "S", p$prefix)
+  out <- code_matrix(p, codes, length(x), value = value,
+                     absent = NA_character_)
+  dimnames(out) <- list(seq_along(x), autopad(codes, prefix = "A"))
+  out
+}
+
+# A matrix with one row per coding and one column per code in `codes`. A cell
+# is `value` for that code in that coding (TRUE by default) where the coding
+# holds the code, and `absent` where it does not.
+code_matrix <- function(p, codes, n, value = TRUE, absent = FALSE) {
+  value <- rep_len(value, length(p$event))
+  out <- matrix(absent, nrow = n, ncol = length(codes))
+  storage.mode(out) <- typeof(c(absent, value[0]))
+  for (j in seq_along(codes)) {
+    hit <- p$value == codes[[j]]
+    out[p$event[hit], j] <- value[hit]
+  }
+  out
+}
+
+# TRUE where a visibility code in the coding hides the column's code, by the
+# areas in `visibility_areas`
+hidden_matrix <- function(p, codes, n) {
+  out <- matrix(FALSE, nrow = n, ncol = length(codes))
+  for (v in names(visibility_areas)) {
+    events <- unique(p$event[p$value == as.numeric(v)])
+    if (length(events) > 0) {
+      out[events, codes %in% visibility_areas[[v]]] <- TRUE
     }
   }
-  # Return
   out
 }
 
@@ -245,14 +234,6 @@ visibility_areas <- local({
   face <- c(brows, eyes, lower)
   list("70" = brows, "71" = eyes, "72" = lower, "73" = face, "74" = face)
 })
-
-# The codes that the visibility codes among `numcodes` hide, leaving out the
-# codes that `numcodes` holds itself
-hidden_codes <- function(numcodes) {
-  numcodes <- as.numeric(numcodes[!is.na(numcodes)])
-  areas <- visibility_areas[names(visibility_areas) %in% numcodes]
-  setdiff(unlist(areas, use.names = FALSE), numcodes)
-}
 
 #' Pull the code numbers from a FACS coding string
 #'
