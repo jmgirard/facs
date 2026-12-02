@@ -1,5 +1,20 @@
 # facs (development version)
 
+* A new article, "Describing codes", at
+  <https://jmgirard.github.io/facs/articles/describing-codes.html>, shows how
+  to describe codings and bins with `describe_codes()`, `cooccur_codes()`,
+  `describe_intensity()`, and `describe_asymmetry()`, starting with one coding
+  per photo or clip and then turning to bins from several videos. Its bins
+  material moved out of the "Timed events and bins" article, which now links
+  to it. "Get started" adds a `tidy()` example to its section on reading coding
+  strings, a new section on describing codes with one `describe_codes()`
+  example that links to the new article, and a note in its section on
+  agreement that names `agree_intensity()`, `agree_timing()`, and the
+  `match_intensity` argument of `agree_description()`. The overview in the
+  README and in DESCRIPTION now says that the package describes how often codes
+  occur and occur together, and the README adds that it measures agreement on
+  intensity and timing as well as occurrence. No function changed.
+
 * `tidy()` on codings now returns one data frame with one row per code, in
   the order of the codings and of the codes within each coding. Its columns
   are `event` (the position of the coding in `x`), `number` (the code number,

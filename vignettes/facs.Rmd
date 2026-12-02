@@ -24,8 +24,9 @@ way, following the 2002 edition of FACS.
 This article goes through the steps in the order you would take them with
 your own data. First you read your coding strings into R, then you say which
 codes your study coded, and then you turn the codings into matrices you can
-analyze. After that come three short examples: timed events, agreement
-between coders, and comparing codings to emotion prototypes.
+analyze. After that come four short examples: timed events, describing
+codes, agreement between coders, and comparing codings to emotion
+prototypes.
 
 The package is not on CRAN yet. You can install the development version from
 GitHub with:
@@ -76,6 +77,15 @@ coding(c("12+12", "5+43", "6+12"), error = FALSE)
 `coding()` checks the form of each code, not whether its number is an
 official FACS code. To look up a code's name, use `facs_codes`, which lists
 the 73 official codes.
+
+`tidy()` turns codings into one data frame with one row per code. `event` is
+the position of the coding, `number` is the code number, and `prefix` and
+`intensity` hold the code's letters, or `NA` if it has none. An `NA` coding
+gets one row that is `NA` in all but `event`, so every event appears:
+
+```{r}
+tidy(x)
+```
 
 ## Saying what was coded
 
@@ -220,6 +230,27 @@ lines up several coders' bins by ID and time. The
 functions, frames, and neutral, not visible, and uncoded stretches in more
 detail.
 
+## Describing codes
+
+`describe_codes()` gives, for each code in the scheme's occurrence vector
+that is present at least once, the number of codings or bins where it could be scored (`n`), the number
+that hold it (`present`), and its base rate (`rate`). For bins, it also
+counts the code's events, the runs of bins that hold it, and how long they
+last. Here it describes the bins from the last section:
+
+```{r}
+describe_codes(bins, my_scheme)
+```
+
+The uncoded bin from 1.5 to 2 seconds is left out, so `n` is 5. AUs 6 and
+12 are present in 3 of the 5 bins, in one event from 0 to 1.5 seconds.
+`cooccur_codes()` counts how often
+codes occur together, and `describe_intensity()` and `describe_asymmetry()`
+count each code's intensity letters and prefix letters. The
+[Describing codes](https://jmgirard.github.io/facs/articles/describing-codes.html)
+article covers these functions for codings and for bins, including one set
+of rows per video.
+
 ## Agreement between coders
 
 `agree_description()` measures how well two or more coders agree on which
@@ -252,7 +283,13 @@ here). For timed events, you can give each coder's
 specific agreement on a matrix of your own. The
 [Agreement between coders](https://jmgirard.github.io/facs/articles/coder-agreement.html)
 article explains specific agreement and each part of the summary in more
-detail, with three coders, missing codings, and bins.
+detail, with three coders, missing codings, and bins. It also covers
+`agree_intensity()`, which measures agreement on intensity letters,
+`agree_timing()`, which measures agreement on when events start and stop,
+and the `match_intensity` argument of `agree_description()`. For a code in
+both the scheme's occurrence and intensity vectors, `match_intensity = TRUE`
+counts a disagreement when the coders give it different intensity letters,
+or when only one of them gives it a letter.
 
 ## Comparing codings to emotion prototypes
 
