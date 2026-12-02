@@ -36,7 +36,7 @@ compare_to_prototypes <- function(
 ) {
   stopifnot(class(x) == "facs_coding")
   stopifnot(class(scheme) == "facs_scheme")
-  if (!is.data.frame(proto) ||
+  if (!is.list(proto) ||
       !all(c("code", "emotion", "config_num") %in% names(proto))) {
     cli::cli_abort(
       "{.arg proto} must be a data frame with the columns {.field code}, {.field emotion}, and {.field config_num}."

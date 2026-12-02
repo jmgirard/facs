@@ -35,6 +35,8 @@ testthat::test_that("compare_to_prototypes() scores a proto with only the needed
   p <- data.frame(emotion = "joy", config_num = 1:2, code = c("6+12", "12"))
   out <- compare_to_prototypes(coding("6+12"), scheme_full, proto = p)
   testthat::expect_equal(out[[1]], c(joy_1 = 1, joy_2 = 2 / 3))
+  out <- compare_to_prototypes(coding("6+12"), scheme_full, proto = as.list(p))
+  testthat::expect_equal(out[[1]], c(joy_1 = 1, joy_2 = 2 / 3))
 })
 
 testthat::test_that("compare_to_prototypes() checks proto", {
