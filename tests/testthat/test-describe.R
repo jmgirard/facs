@@ -147,3 +147,85 @@ testthat::test_that("describe_codes() and cooccur_codes() refuse a repeated code
   testthat::expect_error(describe_codes(coding("1+12"), s), "twice")
   testthat::expect_error(cooccur_codes(coding("1+12"), s), "twice")
 })
+
+# describe_intensity() and describe_asymmetry() --------------------------------
+s_lett <- scheme(list(occurrence = c(1, 12), intensity = c(1, 12),
+  asymmetry = c(1, 12)))
+
+testthat::test_that("describe_intensity() counts letters where the code is present", {
+  x <- coding(c("12C", "L12B", "12", "1", NA, "73", "R12C", "6"))
+  d <- describe_intensity(x, s_lett)
+  # Every code gets A to E; an NA row only where the code went without a
+  # letter
+  testthat::expect_equal(d$code, c(rep(1L, 6), rep(12L, 6)))
+  testthat::expect_equal(d$intensity, rep(c(LETTERS[1:5], NA), 2))
+  testthat::expect_equal(d$present, c(rep(1L, 6), rep(4L, 6)))
+  testthat::expect_equal(d$count, c(0, 0, 0, 0, 0, 1, 0, 1, 2, 0, 0, 1))
+  testthat::expect_equal(d$share, d$count / d$present)
+  d <- describe_intensity(coding(c("12B", "12A")), s_lett)
+  testthat::expect_equal(d$intensity, LETTERS[1:5])
+})
+
+testthat::test_that("describe_asymmetry() counts prefixes, with no prefix as S", {
+  x <- coding(c("12C", "L12B", "12", "1", "R12C", "S12"))
+  d <- describe_asymmetry(x, s_lett)
+  testthat::expect_equal(d$code, c(1L, 12L, 12L, 12L))
+  testthat::expect_equal(d$prefix, c("S", "L", "R", "S"))
+  testthat::expect_equal(d$count, c(1L, 1L, 1L, 3L))
+  testthat::expect_equal(d$share, c(1, 1 / 5, 1 / 5, 3 / 5))
+})
+
+testthat::test_that("letter counts in bins sum to present and split by ID", {
+  b <- data.frame(
+    id = c("a", "a", "a", "b", "b"),
+    frame = c(1, 2, 3, 1, 2),
+    coding = c("12B", "L12C", "1", "12B", NA)
+  )
+  codes <- describe_codes(b, s_lett)
+  int <- describe_intensity(b, s_lett)
+  asy <- describe_asymmetry(b, s_lett)
+  testthat::expect_equal(
+    as.vector(tapply(int$count, int$code, sum)), codes$present
+  )
+  testthat::expect_equal(
+    as.vector(tapply(asy$count, asy$code, sum)), codes$present
+  )
+  per_id <- describe_asymmetry(b, s_lett, by_id = TRUE)
+  # b never has code 1 or the L prefix, but gets their rows
+  testthat::expect_equal(per_id$id, c("a", "a", "a", "b", "b", "b"))
+  testthat::expect_equal(per_id$prefix, c("S", "L", "S", "S", "L", "S"))
+  testthat::expect_equal(per_id$count, c(1L, 1L, 1L, 0L, 0L, 1L))
+  testthat::expect_equal(per_id$share, c(1, 0.5, 0.5, NA, 0, 1))
+  pooled <- describe_asymmetry(b, s_lett)
+  testthat::expect_equal(
+    as.vector(tapply(per_id$count, paste(per_id$code, per_id$prefix), sum)),
+    as.vector(tapply(pooled$count, paste(pooled$code, pooled$prefix), sum))
+  )
+})
+
+testthat::test_that("letter summaries give no rows when no code is present", {
+  d <- describe_intensity(coding(c("0", NA)), s_lett)
+  testthat::expect_equal(nrow(d), 0)
+  testthat::expect_named(d, c("code", "intensity", "present", "count",
+    "share"))
+  b <- data.frame(id = character(), frame = numeric(), coding = character())
+  d <- describe_asymmetry(b, s_lett, by_id = TRUE)
+  testthat::expect_named(d, c("id", "code", "prefix", "present", "count",
+    "share"))
+})
+
+testthat::test_that("letter summaries refuse schemes they cannot read", {
+  s_none <- scheme(list(occurrence = 12, intensity = numeric(),
+    asymmetry = numeric()))
+  testthat::expect_error(describe_intensity(coding("12"), s_none),
+    "intensity")
+  testthat::expect_error(describe_asymmetry(coding("12"), s_none),
+    "asymmetry")
+  s_twice <- scheme(list(occurrence = 12, intensity = c(12, 12),
+    asymmetry = c(12, 12)))
+  testthat::expect_error(describe_intensity(coding("12"), s_twice), "twice")
+  testthat::expect_error(describe_asymmetry(coding("12"), s_twice), "twice")
+  testthat::expect_error(
+    describe_intensity(coding("12"), s_lett, by_id = TRUE), "id"
+  )
+})

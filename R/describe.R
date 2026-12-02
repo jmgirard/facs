@@ -282,16 +282,17 @@ describe_group <- function(occ, continues, duration) {
 # and time; each event's group (its ID, with `by_id`) and the IDs; for bins,
 # which events follow on from the one before with no gap, and each one's
 # length
-describe_inputs <- function(x, scheme, by_id, call = rlang::caller_env()) {
-  if (!inherits(scheme, "facs_scheme") || length(scheme$occurrence) == 0) {
+describe_inputs <- function(x, scheme, by_id, element = "occurrence",
+                            call = rlang::caller_env()) {
+  if (!inherits(scheme, "facs_scheme") || length(scheme[[element]]) == 0) {
     cli::cli_abort(
-      "{.arg scheme} must be a scheme with at least one code in {.field occurrence}.",
+      "{.arg scheme} must be a scheme with at least one code in {.field {element}}.",
       call = call
     )
   }
-  if (anyDuplicated(scheme$occurrence) > 0) {
+  if (anyDuplicated(scheme[[element]]) > 0) {
     cli::cli_abort(
-      "{.field occurrence} in {.arg scheme} must not list a code twice.",
+      "{.field {element}} in {.arg scheme} must not list a code twice.",
       call = call
     )
   }
@@ -379,6 +380,14 @@ describe_inputs <- function(x, scheme, by_id, call = rlang::caller_env()) {
       call = call
     )
   }
+  out <- list(
+    coded = coded,
+    group = group,
+    ids = ids,
+    continues = continues,
+    duration = duration
+  )
+  if (element != "occurrence") return(out)
   occ <- occurrence(coded, scheme)
   codes <- scheme$occurrence
   keep <- colSums(occ == 1, na.rm = TRUE) > 0
@@ -391,4 +400,77 @@ describe_inputs <- function(x, scheme, by_id, call = rlang::caller_env()) {
     continues = continues,
     duration = duration
   )
+}
+
+#' Describe the intensity letters of each FACS code
+#'
+#' @inheritParams describe_codes
+#' @return A data frame with one row per code and intensity letter.
+#' @export
+describe_intensity <- function(x, scheme, by_id = FALSE) {
+  d <- describe_inputs(x, scheme, by_id, element = "intensity")
+  describe_letters(d, scheme$intensity, by_id, "intensity",
+    levels = c("A", "B", "C", "D", "E"), unlettered = NA_character_)
+}
+
+#' Describe the prefix letters of each FACS code
+#'
+#' @inheritParams describe_codes
+#' @return A data frame with one row per code and prefix letter.
+#' @export
+describe_asymmetry <- function(x, scheme, by_id = FALSE) {
+  d <- describe_inputs(x, scheme, by_id, element = "asymmetry")
+  describe_letters(d, scheme$asymmetry, by_id, "prefix",
+    levels = character(), unlettered = "S")
+}
+
+# Counts each code's letters (intensity suffixes or prefixes, as `part`
+# says) among the codings or bins where the code is present. Every code gets
+# a row for each of `levels`, and for each other letter, or `unlettered` for
+# no letter, that it has anywhere in `x`, ordered as in `levels` and then
+# facs_prefixes, with NA last.
+describe_letters <- function(d, codes, by_id, part, levels, unlettered) {
+  p <- parse_codes(d$coded)
+  letter <- if (part == "intensity") p$suffix else p$prefix
+  letter[is.na(letter)] <- unlettered
+  n <- length(d$coded)
+  present <- code_matrix(p, codes, n)
+  value <- code_matrix(p, codes, n, value = letter, absent = NA_character_)
+  keep <- which(colSums(present) > 0)
+  order_letters <- function(v) {
+    v[order(match(v, c(levels, facs::facs_prefixes)), na.last = TRUE)]
+  }
+  rows <- lapply(keep, function(j) {
+    used <- unique(value[present[, j], j])
+    lets <- order_letters(unique(c(levels, used)))
+    out <- lapply(seq_along(d$ids), function(g) {
+      in_g <- d$group == g & present[, j]
+      v <- value[in_g, j]
+      count <- vapply(lets, function(l) sum(v %in% l), integer(1))
+      total <- sum(in_g)
+      data.frame(
+        group = g,
+        code = as.integer(codes[[j]]),
+        letter = unname(lets),
+        present = as.integer(total),
+        count = unname(count),
+        share = if (total == 0) NA_real_ else unname(count) / total
+      )
+    })
+    do.call(rbind, out)
+  })
+  out <- do.call(rbind, rows)
+  if (is.null(out)) {
+    out <- data.frame(group = integer(), code = integer(),
+      letter = character(), present = integer(), count = integer(),
+      share = numeric())
+  }
+  out <- out[order(out$group), , drop = FALSE]
+  names(out)[names(out) == "letter"] <- part
+  if (by_id) {
+    out <- cbind(data.frame(id = d$ids[out$group]), out)
+  }
+  out$group <- NULL
+  rownames(out) <- NULL
+  out
 }
