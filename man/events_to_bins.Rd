@@ -122,8 +122,8 @@ offset.
 
 A bin whose codes include a pair listed in \link{facs_exclusives} is also an
 error, which lists each such bin (with its ID when \code{x} has an \code{id} column).
-As in \code{\link[=coding]{coding()}}, these codes are matched as written, so \code{"7E"} matches
-only that exact code.
+These pairs are matched as in \code{\link[=coding]{coding()}}, by code number, with the letter
+conditions described in \link{facs_exclusives}.
 
 In \code{bins_to_events()}, each event is one code, with its prefix and
 intensity letters (as in \code{"L12C"}), over a run of consecutive bins that

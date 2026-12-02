@@ -126,3 +126,9 @@ testthat::test_that("data help pages give each data set's true shape", {
   }
   testthat::expect_gt(checked, 0)
 })
+
+testthat::test_that("facs_exclusives lists each pair once", {
+  pairs <- apply(facs_exclusives, 1, function(r) paste(sort(r), collapse = "@"))
+  testthat::expect_false(any(duplicated(pairs)))
+  testthat::expect_equal(nrow(facs_exclusives), 46)
+})

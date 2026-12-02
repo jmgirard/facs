@@ -64,8 +64,8 @@
 #'
 #' A bin whose codes include a pair listed in [facs_exclusives] is also an
 #' error, which lists each such bin (with its ID when `x` has an `id` column).
-#' As in [coding()], these codes are matched as written, so `"7E"` matches
-#' only that exact code.
+#' These pairs are matched as in [coding()], by code number, with the letter
+#' conditions described in [facs_exclusives].
 #'
 #' In `bins_to_events()`, each event is one code, with its prefix and
 #' intensity letters (as in `"L12C"`), over a run of consecutive bins that
@@ -250,7 +250,7 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames"),
   }
   coded <- validate_coding(vapply(codes, function(z) {
     if (anyNA(z)) NA_character_ else paste(z, collapse = "+")
-  }, ""))
+  }, ""), warn_unofficial = FALSE)
 
   out <- if (time == "frames") {
     data.frame(frame = k)
@@ -522,9 +522,18 @@ align_bins <- function(..., coder_names = NULL) {
   if (has_id) {
     out <- cbind(data.frame(id = ids[bins$i]), out)
   }
+  coded <- vector("list", n)
   for (j in seq_len(n)) {
-    coded <- as.character(validate_coding(as.character(inputs[[j]]$coding)))
-    out[[coder_names[[j]]]] <- coding(coded[match(bin_keys, keys[[j]])])
+    coded[[j]] <- as.character(
+      validate_coding(as.character(inputs[[j]]$coding), warn_unofficial = FALSE)
+    )
+  }
+  warn_unofficial_codes(strsplit(unlist(coded), "+", fixed = TRUE))
+  for (j in seq_len(n)) {
+    out[[coder_names[[j]]]] <- validate_coding(
+      coded[[j]][match(bin_keys, keys[[j]])],
+      warn_unofficial = FALSE
+    )
   }
   rownames(out) <- NULL
   out

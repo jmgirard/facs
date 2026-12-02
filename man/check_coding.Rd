@@ -18,9 +18,8 @@ Checks whether each string has the form of a FACS coding: one or more
 codes joined by \code{+}, where each code is a one- or two-digit number with an
 optional prefix letter from \link{facs_prefixes} and an optional suffix letter
 from \link{facs_suffixes}. The check does not remove whitespace or change case,
-and does not check for repeated or mutually exclusive codes; \code{\link[=coding]{coding()}}
-does these. Neither function checks that a number is an official FACS code
-(see \link{facs_codes}).
+and does not check for repeated or mutually exclusive codes, or that a
+number is an official FACS code (see \link{facs_codes}); \code{\link[=coding]{coding()}} does these.
 }
 \examples{
 check_coding(c("1+2+L12C", "1 + 2", "12a", "AU12", NA))

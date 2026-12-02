@@ -44,7 +44,10 @@ if the code was given without one, or \code{NA} if the coding does not contain
 the code.
 }
 
-A row is all \code{NA} where the coding is \code{NA}.
+A row is all \code{NA} where the coding is \code{NA}. A code that a coding holds but
+the scheme's element does not list gets no column, without a message, so a
+scheme that lists only some codes gives a matrix of just those codes. A
+visibility code outside the scheme still hides codes, as described below.
 
 A coding that holds a visibility code says that part of the face could not
 be seen or scored, so in \code{occurrence()} and \code{intensity()} the codes in that

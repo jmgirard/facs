@@ -87,7 +87,10 @@ find_matches <- function(x, pattern) {
 #'   if the code was given without one, or `NA` if the coding does not contain
 #'   the code.
 #'
-#' A row is all `NA` where the coding is `NA`.
+#' A row is all `NA` where the coding is `NA`. A code that a coding holds but
+#' the scheme's element does not list gets no column, without a message, so a
+#' scheme that lists only some codes gives a matrix of just those codes. A
+#' visibility code outside the scheme still hides codes, as described below.
 #'
 #' A coding that holds a visibility code says that part of the face could not
 #' be seen or scored, so in `occurrence()` and `intensity()` the codes in that

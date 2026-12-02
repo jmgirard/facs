@@ -5,7 +5,8 @@ new_coding <- function(x = character()) {
   out
 }
 
-validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
+validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
+                            call = rlang::caller_env()) {
   # Remove all whitespace characters
   x <- gsub("\\s+", "", x)
   # Capitalize all letters
@@ -33,7 +34,9 @@ validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
       "The following elements of `x` contain repeated FACS codes: ",
       paste(
         paste0(
-          '(', which(!cdx), ') "', paste(x[!cdx][[1]], collapse = "+"), '"'
+          '(', which(!cdx), ') "',
+          vapply(x[!cdx], paste, character(1), collapse = "+"),
+          '"'
         ),
         collapse = ", "
       )
@@ -67,6 +70,31 @@ validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
       x[!cex] <- NA_character_
     }
   }
+  # Check the rules for 0 (neutral) and 74 (unscorable)
+  cnx <- check_neutral(x)
+  if (!all(cnx)) {
+    msg <- paste0(
+      "The following elements of `x` score 0 (neutral) with an AU or AD, ",
+      "or give 0 or 74 (unscorable) a prefix letter: ",
+      paste(
+        paste0(
+          '(', which(!cnx), ') "',
+          vapply(x[!cnx], paste, character(1), collapse = "+"),
+          '"'
+        ),
+        collapse = ", "
+      ),
+      "."
+    )
+    if (error) {
+      cli::cli_abort(msg, call = call)
+    } else {
+      cli::cli_alert_danger(msg)
+      x[!cnx] <- NA_character_
+    }
+  }
+  # Warn about code numbers that are not official FACS codes
+  if (warn_unofficial) warn_unofficial_codes(x, call = call)
   # Sort by numeric components
   x <- lapply(x, sort_by_numeric)
   # Recombine into string
@@ -86,8 +114,19 @@ validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
 #' Each string is cleaned by removing whitespace and capitalizing letters, so
 #' `" 4 + 1b"` is read as `"4+1B"`. A string is invalid if [check_coding()]
 #' rejects it, if it repeats a code number, or if it contains a pair of codes
-#' listed in [facs_exclusives]. The codes in each valid string are sorted by
-#' number.
+#' listed in [facs_exclusives]. Pairs are matched by code number, so letters
+#' in the string do not matter unless the table's entry has a letter itself
+#' (as in `7E`; see [facs_exclusives]): `"5C+43"` and `"R5+L43"` are invalid,
+#' like `"5+43"`, while `"5+7D"` is valid. A string is also invalid if it scores 0 (neutral) with any action
+#' unit or action descriptor, as in `"0+12"`, or gives 0 or 74 (unscorable) a
+#' prefix letter, as in `"L0"` or `"R74"`, since the FACS Manual scores
+#' neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral may go
+#' with supplementary codes, as in `"0+50"`. The codes in each valid string
+#' are sorted by number.
+#'
+#' A code number that is not in [facs_codes], such as 99 or the 1978 codes
+#' 41, 42, and 44, gives a warning that lists those numbers, and the strings
+#' that hold them are kept unless they are invalid for another reason.
 #'
 #' @param x A character vector of FACS coding strings, one per event. Codes
 #'   are joined by `+`, and each code is a number with an optional prefix
@@ -96,9 +135,11 @@ validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
 #' @param error If `TRUE` (the default), an invalid string is an error. If
 #'   `FALSE`, invalid strings are reported in a message and set to `NA`.
 #' @return A character vector of class `facs_coding`, the same length as `x`.
+#' @references Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
+#'   action coding system: The manual. Research Nexus.
 #' @examples
 #' coding(c("1+2+L12C", "12", NA, " 4 + 1b"))
-#' coding(c("12", "12+12"), error = FALSE)
+#' coding(c("12", "12+12", "0+12"), error = FALSE)
 #' @export
 coding <- function(x, error = TRUE) {
   validate_coding(x, error = error)
@@ -110,9 +151,8 @@ coding <- function(x, error = TRUE) {
 #' codes joined by `+`, where each code is a one- or two-digit number with an
 #' optional prefix letter from [facs_prefixes] and an optional suffix letter
 #' from [facs_suffixes]. The check does not remove whitespace or change case,
-#' and does not check for repeated or mutually exclusive codes; [coding()]
-#' does these. Neither function checks that a number is an official FACS code
-#' (see [facs_codes]).
+#' and does not check for repeated or mutually exclusive codes, or that a
+#' number is an official FACS code (see [facs_codes]); [coding()] does these.
 #'
 #' @param x A character vector.
 #' @return A logical vector the same length as `x`, `TRUE` where the string
@@ -144,10 +184,87 @@ check_duplicates <- function(x) {
   })
 }
 
+# TRUE for each element of `x` (a list of character vectors of codes) that
+# holds no pair from facs_exclusives. A code matches an entry of the table when
+# its number is the entry's number, its intensity letter is the entry's when
+# the entry has one (7E), and it involves the entry's lip when the entry has a
+# T or B prefix (B28): a code with no T or B prefix involves both lips. Other
+# letters, such as L and R, do not matter.
 check_exclusives <- function(x) {
-  sapply(x, function(vec) {
-    !any(apply(facs::facs_exclusives, MARGIN = 1, function(row) all(row %in% vec)))
-  })
+  out <- rep(TRUE, length(x))
+  idx <- rep(seq_along(x), lengths(x))
+  codes <- unlist(x, use.names = FALSE)
+  keep <- !is.na(codes)
+  idx <- idx[keep]
+  codes <- split_codes(codes[keep])
+  if (length(idx) == 0) return(out)
+  e1 <- split_codes(facs::facs_exclusives$code1)
+  e2 <- split_codes(facs::facs_exclusives$code2)
+  for (r in seq_len(nrow(facs::facs_exclusives))) {
+    has1 <- idx[matches_entry(codes, e1, r)]
+    if (length(has1) == 0) next
+    has2 <- idx[matches_entry(codes, e2, r)]
+    out[intersect(has1, has2)] <- FALSE
+  }
+  out
+}
+
+# TRUE for each element of `x` (a list of character vectors of codes) that
+# follows the FACS Manual's rules for 0 and 74 (Ekman, Friesen, & Hager, 2002,
+# p. 350): neutral is not scored with any AU or AD, and neither 0 nor 74 is
+# scored for one side, so neither takes a prefix letter
+check_neutral <- function(x) {
+  au_ad <- facs::facs_codes$number[facs::facs_codes$type %in% c("AU", "AD")]
+  idx <- factor(rep(seq_along(x), lengths(x)), levels = seq_along(x))
+  parts <- split_codes(unlist(x, use.names = FALSE))
+  per_coding <- function(v) {
+    out <- tapply(v, idx, any, default = FALSE)
+    !is.na(out) & out
+  }
+  has_neutral <- per_coding(parts$number %in% 0)
+  with_action <- per_coding(parts$number %in% setdiff(au_ad, 0))
+  prefixed <- per_coding(parts$number %in% c(0, 74) & !is.na(parts$prefix))
+  unname(!(has_neutral & with_action) & !prefixed)
+}
+
+# Warns once about the code numbers in `x` (codes, or a list of vectors of
+# codes) that are not in facs_codes
+warn_unofficial_codes <- function(x, call = rlang::caller_env()) {
+  numbers <- split_codes(unlist(x, use.names = FALSE))$number
+  unofficial <- sort(unique(setdiff(numbers, c(facs::facs_codes$number, NA))))
+  if (length(unofficial) > 0) {
+    cli::cli_warn(
+      paste(
+        "The following codes are not part of the official FACS:",
+        paste(unofficial, collapse = ", ")
+      ),
+      call = call
+    )
+  }
+  invisible(unofficial)
+}
+
+# The prefix letter, number, and intensity letter of each code
+split_codes <- function(x) {
+  x <- as.character(x)
+  list(
+    prefix = ifelse(grepl("^[A-Z]", x), substr(x, 1, 1), NA_character_),
+    number = as.integer(gsub("[^0-9]", "", x)),
+    suffix = ifelse(grepl("[A-Z]$", x), substring(x, nchar(x)), NA_character_)
+  )
+}
+
+matches_entry <- function(codes, entries, r) {
+  prefix <- entries$prefix[[r]]
+  suffix <- entries$suffix[[r]]
+  ok <- codes$number == entries$number[[r]]
+  if (!is.na(suffix)) {
+    ok <- ok & codes$suffix %in% suffix
+  }
+  if (!is.na(prefix)) {
+    ok <- ok & (codes$prefix %in% prefix | !codes$prefix %in% c("T", "B"))
+  }
+  ok
 }
 
 #' @method print facs_coding

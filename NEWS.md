@@ -1,5 +1,57 @@
 # facs (development version)
 
+* `coding()` now matches mutually exclusive codes (the pairs in
+  `facs_exclusives`) by code number, so a prefix or intensity letter in the
+  string no longer lets a pair through, unless the table's entry carries a
+  letter itself (see the next item). Before, codes were matched as written:
+  "5C+43", "L5+43", and "R5+L43" were accepted. Now they are refused like
+  "5+43", with an error, or `NA` with `error = FALSE`. Opposite side prefixes
+  do not lift the exclusion, because the FACS Manual's table gives no such
+  exception. `events_to_bins()` uses the same check for its bins. Code that
+  passed such strings to `coding()`, `events_to_bins()`, `bins_to_events()`,
+  `align_bins()`, or `compare_to_prototypes()` (which reads prototype codes
+  with `coding()`) may now get an error. Results for codings that are valid
+  under the new rules do not change.
+
+* Letters in the entries of `facs_exclusives` set which codes a pair matches,
+  following the FACS Manual's Master Table of Alternative AUs (Ekman, Friesen,
+  & Hager, 2002, pp. 455–456). An intensity letter in the table matches only
+  that intensity: the table lists 7E, so "5+7D" is accepted, as it was before.
+  A T (top lip) or B (bottom lip) prefix in the table matches a code in the
+  string that has the same prefix or no T or B prefix, because a code with
+  neither counts as both lips. So "16+28" is now refused (before, only
+  "16+B28" was), while "16+T28" is accepted; "22+28" and "22+T28" are now
+  refused, while "T22+B28" is accepted. For those who read `facs_exclusives`
+  directly, it now has 46 rows instead of 48: a duplicate 26/27 row is
+  removed, and so is an S22/S28 row (S means symmetrical, not both lips),
+  whose case T22/T28 and B22/B28 now cover. `?facs_exclusives` explains the
+  matching and cites the Manual.
+
+* `coding()` now refuses a string that scores 0 (neutral) with any action unit
+  (AU) or action descriptor (AD), as in "0+12", and a 0 or 74 (unscorable)
+  with any prefix letter, as in "L0" or "R74". These strings get an error, or
+  `NA` from `coding()` with `error = FALSE`, and an error from
+  `events_to_bins()`, `bins_to_events()`, and `align_bins()`. The FACS Manual
+  (p. 350) says neutral cannot be scored with any AU or AD, and that neither 0
+  nor 74 is scored for one side. 0 with supplementary codes (those with type
+  "SC" in `facs_codes`) is still accepted, as in "0+50" (speech) or "0+70"
+  (brows and forehead not visible).
+
+* `coding()` now gives a warning that lists code numbers not in `facs_codes`,
+  such as 99 or the 1978-edition codes 41, 42, and 44. It only warns, and
+  keeps those strings unless they are invalid for another reason; before, it
+  accepted them without a message. This matches what `scheme()` already does
+  for unofficial codes. `events_to_bins()` gives the warning once, naming
+  `events_to_bins()` rather than `coding()`; `align_bins()` does the same,
+  naming `align_bins()`; and `bins_to_events()` warns as well.
+
+* The `coding()` error for repeated codes now names the right string:
+  `coding(c("1+1", "2+4", "6+6"))` reported element 3 as "1+1" and now reports
+  it as "6+6".
+
+* The `occurrence()` help page now says that a code a coding holds but the
+  scheme does not list is left out without a message.
+
 * In `prototypes`, matsumoto2008 surprise was three identical configurations
   of 1+2+5+26. It is now 1+2+5+25, 1+2+5+26, and 1+2+5+25+26, following
   Table 13.1 of Matsumoto et al. (2008, p. 213), which gives surprise as 1,
