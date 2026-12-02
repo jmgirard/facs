@@ -44,3 +44,5 @@ Depends:
     R (>= 3.5)
 LazyData: true
 Config/roxygen2/version: 8.1.2
+URL: https://jmgirard.github.io/facs/, https://github.com/jmgirard/facs
+BugReports: https://github.com/jmgirard/facs/issues
