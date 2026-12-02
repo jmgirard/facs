@@ -16,13 +16,15 @@ A data frame with 586 rows and 7 columns:
 the other sources.}
 \item{config_num}{A number that tells apart the configurations of one
 emotion within one source.}
-\item{config_type}{\code{"prototype"} or \code{"variant"}, as the source presents
-the configuration (\code{du2014} and \code{fig2002} give variants, and
-\code{keltner2019} and \code{matsumoto2008} give only prototypes), or \code{"ICP"} for
-every \code{cordaro2018} configuration.}
+\item{config_type}{\code{"prototype"} or \code{"variant"}. In \code{du2014}, the first
+configuration of each emotion is its prototype, and the others, which
+add optional codes to it, are variants. \code{fig2002} uses the labels of its
+table, and \code{keltner2019} and \code{matsumoto2008} give only prototypes.
+Every \code{cordaro2018} configuration is \code{"ICP"}.}
 \item{code}{The configuration as a FACS coding string.}
-\item{special}{Behavior that goes with the configuration but has no FACS
-code, such as \code{"deep breath"}; \code{NA} where there is none.}
+\item{special}{Other information the source gives with the
+configuration, such as behavior with no FACS code (\code{"deep breath"}) or
+a code's intensity or side (\code{"5B"}); \code{NA} where there is none.}
 }
 }
 }

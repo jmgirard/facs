@@ -49,7 +49,8 @@ Each coding string describes one event. `coding()` cleans up the strings
 (removing spaces, capitalizing letters, and sorting codes by number) and checks
 that they are valid, and a scheme lists which codes were coded for
 occurrence, intensity, and asymmetry. `occurrence()` then gives one row per
-event and one column per code, with 1 if the code is present and 0 if not.
+event and one column per code, with 1 if the code is present, 0 if not, and
+`NA` where that cannot be known.
 
 ```{r}
 library("facs")

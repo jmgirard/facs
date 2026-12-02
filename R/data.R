@@ -44,13 +44,15 @@
 #'     the other sources.}
 #'   \item{config_num}{A number that tells apart the configurations of one
 #'     emotion within one source.}
-#'   \item{config_type}{`"prototype"` or `"variant"`, as the source presents
-#'     the configuration (`du2014` and `fig2002` give variants, and
-#'     `keltner2019` and `matsumoto2008` give only prototypes), or `"ICP"` for
-#'     every `cordaro2018` configuration.}
+#'   \item{config_type}{`"prototype"` or `"variant"`. In `du2014`, the first
+#'     configuration of each emotion is its prototype, and the others, which
+#'     add optional codes to it, are variants. `fig2002` uses the labels of its
+#'     table, and `keltner2019` and `matsumoto2008` give only prototypes.
+#'     Every `cordaro2018` configuration is `"ICP"`.}
 #'   \item{code}{The configuration as a FACS coding string.}
-#'   \item{special}{Behavior that goes with the configuration but has no FACS
-#'     code, such as `"deep breath"`; `NA` where there is none.}
+#'   \item{special}{Other information the source gives with the
+#'     configuration, such as behavior with no FACS code (`"deep breath"`) or
+#'     a code's intensity or side (`"5B"`); `NA` where there is none.}
 #' }
 #' @details The `fig2002` configurations come from Table 10-1 of the FACS
 #'   Investigator's Guide (Ekman, Friesen, & Hager, 2002, p. 174). The table

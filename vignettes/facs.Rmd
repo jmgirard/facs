@@ -61,9 +61,9 @@ x
 ```
 
 `coding()` also checks each string. A string is invalid if it does not have
-the form of a coding, if it repeats a code number, or if it holds two codes
-that cannot occur together, such as 5 (upper lid raiser) and 43 (eyes
-closed). The 48 pairs of such codes are listed in `facs_exclusives`. By
+the form of a coding, if it repeats a code number, or if it holds one of the
+48 pairs of codes listed in `facs_exclusives`, which cannot occur together,
+such as 5 (upper lid raiser) and 43 (eyes closed). By
 default, an invalid string is an error. With `error = FALSE`, invalid strings
 are reported and set to `NA` instead:
 
@@ -113,8 +113,9 @@ asymmetry. `scheme_all_oi` covers them for occurrence and intensity, and
 
 With a coding and a scheme, you can make a matrix with one row per coding and
 one column per code. `occurrence()` gives 1 if the coding contains the code
-and 0 if not. Its columns are named with an O and the code number, padded to
-the same width, as in `O01` and `O12`.
+and 0 if not, with `NA` in the cases described at the end of this section.
+Its columns are named with an O and the code number, padded to the same
+width, as in `O01` and `O12`.
 
 ```{r}
 occurrence(x, my_scheme)
@@ -165,7 +166,8 @@ bins
 A bin holds an event's code when the event covers the bin's midpoint. A bin
 that no event covers, like the one from 1.5 to 2, is `NA` (uncoded), so a
 stretch where the face was coded as neutral needs an event coded `"0"`, the
-FACS code for a neutral face. If
+FACS code for a neutral face. A bin keeps code 0 only when it holds no other
+code. If
 your data leave neutral stretches out instead, use `fill = "0"`. For video at
 30 frames per second with times in seconds, use `width = 1/30`, or use
 `time = "frames"` when your times are frame numbers.
@@ -197,7 +199,8 @@ ad
 ```
 
 Printing the result shows a single number, the overall agreement: the mean
-of the agreement on each event. The result also holds agreement on each code. Here the coders
+of the agreement on each event, leaving out events where it cannot be
+computed, such as events where no coder marked any code. The result also holds agreement on each code. Here the coders
 agreed on every code except 25 and 26, which only one coder marked:
 
 ```{r}
