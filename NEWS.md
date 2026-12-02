@@ -1,5 +1,12 @@
 # facs (development version)
 
+* Errors from `events_to_bins()`, `bins_to_events()`, `align_bins()`,
+  `coding()`, and `scheme()` now name the function you called, as in
+  "Error in `events_to_bins()`", not an internal one such as
+  `validate_coding()`. `scheme(1)` and other input that is not a list now
+  give "`x` must be a list." in place of "is.list(x) is not TRUE". Results
+  are the same; only the messages change (#21).
+
 * A new article, "Timed events and bins", at
   <https://jmgirard.github.io/facs/articles/events-and-bins.html>, shows
   `events_to_bins()` with continuous times and frames, events that touch or
