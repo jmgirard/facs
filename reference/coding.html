@@ -77,18 +77,20 @@ letter from <a href="facs_prefixes.html">facs_prefixes</a> and an optional suffi
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Each string is cleaned by removing whitespace and capitalizing letters, so
-<code>" 4 + 1b"</code> is read as <code>"4+1B"</code>. A string is invalid if <code><a href="check_coding.html">check_coding()</a></code>
-rejects it, if it repeats a code number, or if it contains a pair of codes
-listed in <a href="facs_exclusives.html">facs_exclusives</a>. Pairs are matched by code number, so letters
-in the string do not matter unless the table's entry has a letter itself
-(as in <code>7E</code>; see <a href="facs_exclusives.html">facs_exclusives</a>): <code>"5C+43"</code> and <code>"R5+L43"</code> are invalid,
-like <code>"5+43"</code>, while <code>"5+7D"</code> is valid. A string is also invalid if it scores 0 (neutral) with any action
-unit or action descriptor, as in <code>"0+12"</code>, or gives 0 or 74 (unscorable) a
-prefix letter, as in <code>"L0"</code> or <code>"R74"</code>, since the FACS Manual scores
-neither for one side (Ekman, Friesen, &amp; Hager, 2002, p. 350). Neutral may go
-with supplementary codes, as in <code>"0+50"</code>. The codes in each valid string
-are sorted by number.</p>
+    <p>Each string is cleaned by removing whitespace, capitalizing letters, dropping
+an <code>AU</code> or <code>AD</code> label before a code, and dropping a leading zero from a code
+number, so <code>" 4 + 1b"</code> is read as <code>"4+1B"</code> and <code>"AU06+AU12B+AD19"</code> as
+<code>"6+12B+19"</code>. A string is invalid if <code><a href="check_coding.html">check_coding()</a></code> rejects it, if it
+repeats a code number, or if it contains a pair of codes listed in
+<a href="facs_exclusives.html">facs_exclusives</a>. Pairs are matched by code number, so letters in the string
+do not matter unless the table's entry has a letter itself (as in <code>7E</code>; see
+<a href="facs_exclusives.html">facs_exclusives</a>): <code>"5C+43"</code> and <code>"R5+L43"</code> are invalid, like <code>"5+43"</code>,
+while <code>"5+7D"</code> is valid. A string is also invalid if it scores 0 (neutral)
+with any action unit or action descriptor, as in <code>"0+12"</code>, or gives 0 or 74
+(unscorable) a prefix letter, as in <code>"L0"</code> or <code>"R74"</code>, since the FACS Manual
+scores neither for one side (Ekman, Friesen, &amp; Hager, 2002, p. 350). Neutral
+may go with supplementary codes, as in <code>"0+50"</code>. The codes in each valid
+string are sorted by number.</p>
 <p>A code number that is not in <a href="facs_codes.html">facs_codes</a>, such as 99 or the 1978 codes
 41, 42, and 44, gives a warning that lists those numbers, and the strings
 that hold them are kept unless they are invalid for another reason.</p>
@@ -101,8 +103,8 @@ action coding system: The manual. Research Nexus.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">coding</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1+2+L12C"</span>, <span class="st">"12"</span>, <span class="cn">NA</span>, <span class="st">" 4 + 1b"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1+2+L12C" "12"       NA         "1B+4"    </span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">coding</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1+2+L12C"</span>, <span class="st">"12"</span>, <span class="cn">NA</span>, <span class="st">" 4 + 1b"</span>, <span class="st">"AU1+AU12B"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1+2+L12C" "12"       NA         "1B+4"     "1+12B"   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> FACS Coding</span>
 <span class="r-in"><span><span class="fu">coding</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"12"</span>, <span class="st">"12+12"</span>, <span class="st">"0+12"</span><span class="op">)</span>, error <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">✖</span> The following elements of `x` contain repeated FACS codes: (2) "12+12"</span>

@@ -29,12 +29,14 @@ Say which codes were coded for occurrence, intensity, and asymmetry.
 
 ## Coding matrices
 
-Turn codings into one column per code.
+Turn codings into one column per code, and back.
 
 - [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
   [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md)
   [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md)
   : Turn FACS codings into matrices
+- [`columns_to_coding()`](https://jmgirard.github.io/facs/reference/columns_to_coding.md)
+  : Turn tables with one column per code into FACS codings
 
 ## Timed events and bins
 

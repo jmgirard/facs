@@ -191,6 +191,47 @@ coding also contains them.
 [`?occurrence`](https://jmgirard.github.io/facs/reference/occurrence.md)
 lists which codes each visibility code hides.
 
+[`columns_to_coding()`](https://jmgirard.github.io/facs/reference/columns_to_coding.md)
+goes the other way. It reads tables with one row per event and one
+column per code and returns one coding per row. Given the three matrices
+above, it gives back `x`:
+
+``` r
+
+columns_to_coding(
+  occurrence(x, my_scheme),
+  intensity(x, my_scheme),
+  asymmetry(x, my_scheme)
+)
+#> [1] "1+2+5+26" "L2+6+12B" "12C+25"   NA        
+#> FACS Coding
+```
+
+It also reads tables made elsewhere, such as a spreadsheet with one
+column per AU. It takes each column’s code number from its name, so
+`AU06` is code 6, and it reads intensities as whole numbers from 0 to 5.
+With only an intensity table, a code is in the coding when its cell is
+above 0. Give it only the code columns, leaving out columns such as
+`frame`:
+
+``` r
+
+au <- data.frame(
+  frame = 1:4,
+  AU06  = c(0, 2, 3, NA),
+  AU12  = c(0, 3, 4, NA)
+)
+columns_to_coding(intensity = au[-1])
+#> [1] "0"      "6B+12C" "6C+12D" NA      
+#> FACS Coding
+```
+
+The first row has no code, so it gets `fill`, which is `"0"` (neutral)
+by default. Use `fill = NA` if such rows were not coded. The last row is
+`NA` in every column, so its coding is `NA`. Continuous intensities,
+which some software estimates, are an error, because the package does
+not choose a threshold for you: round or threshold them first.
+
 ## Timed events and bins
 
 If your coders marked when each code started and stopped, your data are

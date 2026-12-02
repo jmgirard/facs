@@ -38,8 +38,10 @@ A character vector of class `facs_coding`, the same length as `x`.
 
 ## Details
 
-Each string is cleaned by removing whitespace and capitalizing letters,
-so `" 4 + 1b"` is read as `"4+1B"`. A string is invalid if
+Each string is cleaned by removing whitespace, capitalizing letters,
+dropping an `AU` or `AD` label before a code, and dropping a leading
+zero from a code number, so `" 4 + 1b"` is read as `"4+1B"` and
+`"AU06+AU12B+AD19"` as `"6+12B+19"`. A string is invalid if
 [`check_coding()`](https://jmgirard.github.io/facs/reference/check_coding.md)
 rejects it, if it repeats a code number, or if it contains a pair of
 codes listed in
@@ -69,8 +71,8 @@ system: The manual. Research Nexus.
 ## Examples
 
 ``` r
-coding(c("1+2+L12C", "12", NA, " 4 + 1b"))
-#> [1] "1+2+L12C" "12"       NA         "1B+4"    
+coding(c("1+2+L12C", "12", NA, " 4 + 1b", "AU1+AU12B"))
+#> [1] "1+2+L12C" "12"       NA         "1B+4"     "1+12B"   
 #> FACS Coding
 coding(c("12", "12+12", "0+12"), error = FALSE)
 #> ✖ The following elements of `x` contain repeated FACS codes: (2) "12+12"

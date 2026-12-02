@@ -89,6 +89,12 @@ the visibility codes' own columns are 1 or 0 like any other code.
 Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial action coding
 system: The manual. Research Nexus.
 
+## See also
+
+[`columns_to_coding()`](https://jmgirard.github.io/facs/reference/columns_to_coding.md)
+to turn these matrices, or other tables with one column per code, back
+into codings.
+
 ## Examples
 
 ``` r
