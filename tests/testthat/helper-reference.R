@@ -504,3 +504,26 @@ ref_hidden_codes <- function(numcodes) {
   setdiff(unlist(areas, use.names = FALSE), numcodes)
 }
 
+
+# The reference compare_to_prototypes() list as one long data frame, the shape
+# compare_to_prototypes() now gives, matching each score's name to its row
+# of proto
+ref_compare_long <- function(out, proto) {
+  key <- if (length(unique(proto[["source"]])) > 1) {
+    paste(proto[["source"]], proto[["emotion"]], proto[["config_num"]], sep = "_")
+  } else {
+    paste(proto[["emotion"]], proto[["config_num"]], sep = "_")
+  }
+  out <- unname(out)
+  rows <- match(unlist(lapply(out, names)), key)
+  source <- proto[["source"]]
+  if (is.null(source)) source <- rep(NA_character_, length(key))
+  data.frame(
+    event = rep(seq_along(out), lengths(out)),
+    source = source[rows],
+    emotion = proto[["emotion"]][rows],
+    config_num = proto[["config_num"]][rows],
+    score = unname(unlist(out)),
+    stringsAsFactors = FALSE
+  )
+}

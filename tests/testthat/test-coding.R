@@ -192,6 +192,13 @@ testthat::test_that("functions accept codings that were combined", {
   testthat::expect_equal(unname(occurrence(x, s)[2, ]), c(0, 0, 1))
   testthat::expect_equal(unname(intensity(x, s)[2, ]), 2)
   testthat::expect_equal(unname(asymmetry(x, s)[2, ]), "S")
+  out <- compare_to_prototypes(x, scheme_all_o,
+    proto = prototypes[prototypes$source == "du2014", ])
+  testthat::expect_equal(unique(out$event), 1:2)
+  testthat::skip_if_not_installed("dplyr")
+  d <- dplyr::mutate(data.frame(c = x), c = dplyr::coalesce(c, "0"))
+  d <- dplyr::filter(d, c != "0")
+  testthat::expect_equal(unname(occurrence(d$c, s)[, "O12"]), c(0, 1))
 })
 
 testthat::test_that("lapply() over codings keeps their names", {

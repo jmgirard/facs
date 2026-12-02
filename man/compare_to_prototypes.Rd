@@ -21,12 +21,10 @@ says which codes were coded, which \code{uncoded} uses.}
 \item{proto}{A data frame of prototypes, one row per configuration, with the
 columns \code{code} (a FACS coding string, as in \code{"6+12"}), \code{emotion}, and
 \code{config_num} (a number that tells apart the configurations of one
-emotion). Each result is named by emotion and \code{config_num}, as in
-\code{"joy_1"}; an optional \code{source} column, when it holds more than one
-source, puts the source in front, as in \code{"du2014_joy_1"}. Defaults to
-\link{prototypes}; to use some of them, give rows of it, as in
-\code{prototypes[prototypes$source == "du2014", ]}. To make your own, build a
-data frame with these columns; \code{\link[=expand_optional]{expand_optional()}} lists the
+emotion), and optionally \code{source}. These columns are copied into the
+result. Defaults to \link{prototypes}; to use some of them, give rows of it,
+as in \code{prototypes[prototypes$source == "du2014", ]}. To make your own,
+build a data frame with these columns; \code{\link[=expand_optional]{expand_optional()}} lists the
 combinations of a configuration with optional codes.}
 
 \item{uncoded}{What to do when a configuration contains a code that is
@@ -36,17 +34,22 @@ configuration, \code{"error"} stops with an error, and \code{"omit"} drops those
 codes from the configurations before scoring, and drops a configuration
 left with no codes, with a message.}
 
-\item{output}{What to return: \code{"all"} (the default) for every
+\item{output}{Which rows to return: \code{"all"} (the default) for every
 configuration's score, \code{"exact"} for only the configurations that score
-1, or \code{"closest"} for only the configurations with the highest score
-(none when the highest score is 0).}
+1, or \code{"closest"} for only the configurations with each coding's highest
+score (none when the highest score is 0). Ties keep every tied
+configuration.}
 }
 \value{
-A list the same length as \code{x}. Each element is a named numeric
-vector of scores, one per configuration kept by \code{output}, named as
-described under \code{proto}. An \code{NA} coding, for an event that was not
-coded, scores \code{NA} for every configuration, so \code{"exact"} and
-\code{"closest"} keep none for it.
+A data frame with one row per coding and configuration, in the
+order of the codings and then of the rows of \code{proto}, keeping the rows
+that \code{output} asks for. It has five columns: \code{event} (integer) is the
+position of the coding in \code{x}; \code{source}, \code{emotion}, and \code{config_num}
+come from the configuration's row of \code{proto}, with \code{source} \code{NA} when
+\code{proto} has no \code{source} column; and \code{score} is the Dice coefficient. An
+\code{NA} coding, for an event that was not coded, scores \code{NA} for every
+configuration, so \code{"exact"} and \code{"closest"} keep no rows for it. Names
+on \code{x} are not kept.
 }
 \description{
 Scores how closely each coding matches each emotion configuration, such
