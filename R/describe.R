@@ -28,6 +28,53 @@ describe_codes <- function(x, scheme, by_id = FALSE) {
   out
 }
 
+#' Count how often FACS codes occur together
+#'
+#' @inheritParams describe_codes
+#' @return A data frame with one row per ordered pair of codes.
+#' @export
+cooccur_codes <- function(x, scheme, by_id = FALSE) {
+  d <- describe_inputs(x, scheme, by_id)
+  rows <- lapply(seq_along(d$ids), function(g) {
+    out <- cooccur_group(d$occ[d$group == g, , drop = FALSE])
+    if (by_id) out <- cbind(data.frame(id = d$ids[rep(g, nrow(out))]), out)
+    out
+  })
+  out <- do.call(rbind, rows)
+  if (is.null(out)) {
+    out <- cooccur_group(d$occ[0, , drop = FALSE])
+    if (by_id) out <- cbind(data.frame(id = d$ids[integer()]), out)
+  }
+  rownames(out) <- NULL
+  out
+}
+
+# Counts, for one group of events, each ordered pair of different codes:
+# the events where both are observed (not NA), where both are present, and
+# where the first is present and the second observed
+cooccur_group <- function(occ) {
+  codes <- as.integer(colnames(occ))
+  seen <- !is.na(occ)
+  on <- seen & occ == 1
+  on[is.na(on)] <- FALSE
+  n <- crossprod(seen)
+  both <- crossprod(on)
+  given <- crossprod(on, seen)
+  pairs <- which(row(n) != col(n), arr.ind = TRUE)
+  pairs <- pairs[order(pairs[, 1], pairs[, 2]), , drop = FALSE]
+  n <- n[pairs]
+  both <- both[pairs]
+  given <- given[pairs]
+  data.frame(
+    code1 = codes[pairs[, 1]],
+    code2 = codes[pairs[, 2]],
+    n = as.integer(n),
+    both = as.integer(both),
+    rate = ifelse(n == 0, NA_real_, both / n),
+    conditional = ifelse(given == 0, NA_real_, both / given)
+  )
+}
+
 # Counts, for one group of events, each code's events and their durations.
 # `continues` is TRUE for an event that follows on from the one before it
 # with no gap, and `duration` is each event's length, or NA for codings.

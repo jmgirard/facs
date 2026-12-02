@@ -100,3 +100,44 @@ testthat::test_that("describe_codes() refuses inputs it cannot read", {
   testthat::expect_error(describe_codes(b, s_desc, by_id = TRUE), "id")
   testthat::expect_error(describe_codes(b["coding"], s_desc), "frame")
 })
+
+# cooccur_codes() --------------------------------------------------------------
+testthat::test_that("cooccur_codes() counts pairs, leaving out NA cells", {
+  x <- coding(c("6+12", "12", "6+12", "1", NA, "73", "70+6+12"))
+  d <- cooccur_codes(x, s_desc)
+  # Ordered pairs of the codes present at least once, in the scheme's order
+  testthat::expect_equal(d$code1, c(1L, 1L, 6L, 6L, 12L, 12L))
+  testthat::expect_equal(d$code2, c(6L, 12L, 1L, 12L, 1L, 6L))
+  # The NA coding and 73 are left out of every pair; 70 hides 1 only
+  testthat::expect_equal(d$n, c(4L, 4L, 4L, 5L, 4L, 5L))
+  testthat::expect_equal(d$both, c(0L, 0L, 0L, 3L, 0L, 3L))
+  testthat::expect_equal(d$rate, c(0, 0, 0, 3 / 5, 0, 3 / 5))
+  # 6 is present in 3 events, all with 12; 12 in 4, three with 6; 1 is
+  # observed in only two of 6's events
+  testthat::expect_equal(d$conditional, c(0, 0, 0, 1, 0, 3 / 4))
+})
+
+testthat::test_that("cooccur_codes() counts bins and splits them with by_id", {
+  b <- data.frame(
+    id = c(1, 1, 2, 2),
+    frame = c(1, 2, 1, 2),
+    coding = c("6+12", "12", "6", "0")
+  )
+  pooled <- cooccur_codes(b, s_desc)
+  testthat::expect_equal(pooled$n, c(4L, 4L))
+  testthat::expect_equal(pooled$both, c(1L, 1L))
+  testthat::expect_equal(pooled$conditional, c(1 / 2, 1 / 2))
+  per_id <- cooccur_codes(b, s_desc, by_id = TRUE)
+  testthat::expect_equal(per_id$id, c(1, 1, 2, 2))
+  testthat::expect_equal(per_id$both, c(1L, 1L, 0L, 0L))
+  # 12 is never present for ID 2, so P(6 | 12) is NA there
+  testthat::expect_equal(per_id$conditional, c(1, 1 / 2, 0, NA))
+})
+
+testthat::test_that("cooccur_codes() gives no rows with fewer than two codes", {
+  d <- cooccur_codes(coding(c("12", NA)), s_desc)
+  testthat::expect_equal(nrow(d), 0)
+  testthat::expect_named(d,
+    c("code1", "code2", "n", "both", "rate", "conditional"))
+  testthat::expect_type(d$code1, "integer")
+})
