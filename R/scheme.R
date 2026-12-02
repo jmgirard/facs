@@ -66,7 +66,10 @@ validate_scheme <- function(x, call = rlang::caller_env()) {
 #' summary(my_scheme)
 #' @export
 scheme <- function(x = list()) {
-  new_scheme(validate_scheme(x))
+  if (!is.list(x)) {
+    cli::cli_abort("`x` must be a list.")
+  }
+  validate_scheme(new_scheme(x))
 }
 
 #' @method print facs_scheme

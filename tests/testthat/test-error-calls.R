@@ -47,6 +47,35 @@ testthat::test_that("bins_to_events() and align_bins() errors name them", {
   b2 <- b
   b2$id <- list(1)
   expect_call_name(align_bins(b2, b2), "align_bins")
+  f <- data.frame(frame = 1, coding = "1")
+  expect_call_name(align_bins(transform(f, frame = 1.5), f), "align_bins")
+  expect_call_name(
+    align_bins(b, data.frame(coding = "1+1", start = 0, stop = 1)),
+    "align_bins"
+  )
+  expect_call_name(
+    bins_to_events(data.frame(coding = "1+1", start = 0, stop = 1)),
+    "bins_to_events"
+  )
+  expect_call_name(bins_to_events(data.frame(), time = "bad"), "bins_to_events")
+})
+
+testthat::test_that("events_to_bins() names itself for bad codes and time", {
+  expect_call_name(
+    events_to_bins(data.frame(code = "1+1", start = 0, stop = 1), width = 1),
+    "events_to_bins"
+  )
+  expect_call_name(events_to_bins(data.frame(), time = "bad"), "events_to_bins")
+})
+
+testthat::test_that("scheme() still accepts a list with its own class", {
+  `[[.custom_scheme` <- function(x, i, ...) as.character(NextMethod())
+  registerS3method("[[", "custom_scheme", `[[.custom_scheme`)
+  s <- structure(
+    list(occurrence = 1, intensity = 1, asymmetry = 1),
+    class = "custom_scheme"
+  )
+  testthat::expect_s3_class(scheme(s), "facs_scheme")
 })
 
 testthat::test_that("coding() and scheme() messages name them", {

@@ -165,7 +165,7 @@
 #' @export
 events_to_bins <- function(x, width = NULL, time = c("continuous", "frames"),
                            fill = NA) {
-  time <- match.arg(time)
+  time <- rlang::arg_match(time)
   check_data_frame(x)
   check_columns(x, c("code", "start", "stop"))
   check_id(x)
@@ -267,7 +267,7 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames"),
 #' @rdname events_to_bins
 #' @export
 bins_to_events <- function(x, time = c("continuous", "frames")) {
-  time <- match.arg(time)
+  time <- rlang::arg_match(time)
   check_data_frame(x)
   if (time == "frames") {
     check_columns(x, c("frame", "coding"))
@@ -285,7 +285,7 @@ bins_to_events <- function(x, time = c("continuous", "frames")) {
     }
   }
   check_id(x)
-  coded <- coding(as.character(x$coding))
+  coded <- validate_coding(as.character(x$coding))
   id <- if ("id" %in% names(x)) x$id else rep(NA, nrow(x))
 
   ids <- unique(id)
@@ -448,8 +448,9 @@ align_bins <- function(..., coder_names = NULL) {
 
   # Each bin's index: its frame, or its start in widths from 0
   if (frames) {
+    env <- rlang::current_env()
     k <- lapply(inputs, function(b) {
-      check_times(b, "frame", whole = TRUE)
+      check_times(b, "frame", whole = TRUE, call = env)
       b$frame
     })
     width <- 1
@@ -522,7 +523,7 @@ align_bins <- function(..., coder_names = NULL) {
     out <- cbind(data.frame(id = ids[bins$i]), out)
   }
   for (j in seq_len(n)) {
-    coded <- as.character(coding(as.character(inputs[[j]]$coding)))
+    coded <- as.character(validate_coding(as.character(inputs[[j]]$coding)))
     out[[coder_names[[j]]]] <- coding(coded[match(bin_keys, keys[[j]])])
   }
   rownames(out) <- NULL
@@ -557,7 +558,9 @@ prep_events <- function(x, time, call = rlang::caller_env()) {
       call = call
     )
   }
-  codes <- strsplit(as.character(coding(x$code)), "+", fixed = TRUE)
+  codes <- strsplit(
+    as.character(validate_coding(x$code, call = call)), "+", fixed = TRUE
+  )
   n <- lengths(codes)
   id <- if ("id" %in% names(x)) x$id else rep(NA, nrow(x))
   code <- unlist(codes)
