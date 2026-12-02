@@ -23,9 +23,10 @@ has one.}
 
 \item{tolerance}{One or more tolerances, each a finite number of 0 or
 more, in the same unit as \code{start} and \code{stop}. There is no default, since
-that unit may be seconds or frames. For video at 30 frames per second
-with times in seconds, \code{tolerance = c(1/10, 1/2)} gives the Guide's
-windows.}
+that unit may be seconds or frames. With times in seconds,
+\code{tolerance = c(1/10, 1/2)} gives the Guide's windows for onsets and
+offsets; with \code{time = "frames"} in video at 30 frames per second,
+\code{tolerance = c(3, 15)} gives the same windows.}
 
 \item{time}{Either \code{"continuous"} (the default), for times that are
 numbers in any unit, or \code{"frames"}, for times that are whole frame
@@ -59,8 +60,9 @@ Only codes in \code{scheme$occurrence} are compared. For each pair of coders,
 events are first paired one to one: two events can be paired when they
 have the same ID (when there is an \code{id} column) and code number, ignoring
 prefix and intensity letters, and overlap in time. Among the events that
-can be paired, those that overlap the longest are paired first. An event
-left unpaired is one that the other coder missed.
+can be paired, those that overlap the longest are paired first, and among
+equal overlaps, those whose starts are closest. An event left unpaired is
+one that the other coder missed.
 
 The onset of a pair agrees within a tolerance when the two events' starts
 differ by no more than it, and the offset likewise for their stops. The

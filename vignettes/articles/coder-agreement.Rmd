@@ -15,10 +15,12 @@ with specific agreement, the same ratio the FACS Investigator's Guide used in
 its reliability study (Ekman, Friesen, & Hager, 2002). This article explains
 what specific agreement is, how `agree_description()` applies it to several
 events, to three or more coders, to missing codings, and to bins, and how to
-read each part of its result. It covers agreement on occurrence only, not
-on intensity, asymmetry, or when an action starts and stops. It expands on the "Agreement between coders"
-section of the [Get started](facs.html) article, and it assumes you know
-coding strings, schemes, and `occurrence()` from there.
+read each part of its result. Later sections cover agreement on intensity,
+with `agree_intensity()`, and on when an action starts and stops, with
+`agree_timing()`. The article does not cover agreement on asymmetry. It
+expands on the "Agreement between coders" section of the
+[Get started](facs.html) article, and it assumes you know coding strings,
+schemes, and `occurrence()` from there.
 
 ```{r setup}
 library(facs)
@@ -338,6 +340,216 @@ events, and the overall agreement is the mean over all of them, so a video
 with more bins that give a value counts for more. To get agreement for each video,
 call `agree_description()` on each video's bins in turn.
 
+## Matching intensity letters
+
+FACS scores the intensity of some codes with a letter from A to E, as in
+12B. By default, `agree_description()` compares occurrence only, so a coder
+who scored 12B and one who scored 12C agree on 12. To count a difference in
+intensity letter as a disagreement, set `match_intensity = TRUE`. This works
+on the codes in both the scheme's occurrence and intensity vectors, and the
+intensity vector is empty in `my_scheme`. This scheme adds 6, 12, and 25
+for intensity:
+
+```{r}
+int_scheme <- scheme(
+  list(
+    occurrence = c(1, 2, 4, 5, 6, 7, 12, 15, 16, 17, 22, 25, 26),
+    intensity  = c(6, 12, 25),
+    asymmetry  = numeric()
+  )
+)
+```
+
+Here two coders coded six events:
+
+```{r}
+i1 <- coding(c("6B+12C", "6C+12D", "12B", "12A+25", "6+12B", "12C"))
+i2 <- coding(c("6B+12B", "6C+12D", "12B", "12A+25B", "12B", "12E"))
+ad_occ <- agree_description(i1, i2, scheme = int_scheme)
+ad_int <- agree_description(
+  i1, i2,
+  scheme = int_scheme,
+  match_intensity = TRUE
+)
+ad_occ$per_event
+ad_int$per_event
+```
+
+With `match_intensity = TRUE`, a code in both the occurrence and the
+intensity vectors counts as agreed only when both coders marked it present
+with the same letter. A code scored without a letter matches only another
+without one. So 12C against 12B, or 25 against 25B, counts as one coder
+scoring the code and the other not. In E1, the coders agree on 6B but not on
+12, so they agree on 1 code out of 2 + 2 = 4, and E1 is 2 × 1 / 4 = 0.5 in
+place of 1. E4 is 0.5 for the same reason, with 25 in place of 12. In E6,
+the only code is 12, scored C by one coder and E by the other, so E6 is
+2 × 0 / 2 = 0. E5 does not change: the first coder scored 6 and the second
+did not, which is a disagreement either way. Codes outside the intensity
+vector are compared on occurrence alone. `per_code`, `per_pair`, and
+`drop_one` change in the same way, so code 12's agreement falls from 1 to
+0.667 and code 25's from 1 to 0.
+
+The overall agreement falls from (1 + 1 + 1 + 1 + 0.667 + 1) / 6 = 0.944
+to (0.5 + 1 + 1 + 0.5 + 0.667 + 0) / 6 = 0.611:
+
+```{r}
+ad_occ$overall
+ad_int$overall
+```
+
+The Investigator's Guide recalculated its agreement ratios in this way, with
+a difference in intensity counted as a total disagreement. Comparing each of
+six coders with the experts' scoring across 34 events, the mean ratio was
+0.778, against 0.822 when intensity was ignored (Ekman, Friesen, & Hager,
+2002, p. 21).
+
+With three or more coders, the checks from the section on three or more
+coders work the same way: a check is matched only when the other coder
+marked the code with the same letter.
+
+## Agreement on intensity
+
+`match_intensity` puts occurrence and intensity into one number.
+`agree_intensity()` measures agreement on the letters alone. For each code
+in the scheme's intensity vector, it looks at the events where two or more
+coders scored the code with a letter, and it compares only those coders'
+letters. A coder is left out of an event for a code when they did not
+score the code, scored it without a letter, have an `NA` coding, or hide the
+code with a visibility code. So coders who disagree on whether a code occurred
+do not lower agreement on its intensity. Here are the same two coders:
+
+```{r}
+agree_intensity(i1, i2, scheme = int_scheme)
+```
+
+The result has one row per code and statistic, for each code in the
+intensity vector that at least one coder scored. `events` is the number of
+events compared. Both coders gave 12 a letter in all six events. Code 6 has
+2 events, E1 and E2: in E5 the first coder scored 6 without a letter and
+the second did not score it. Code 25 has none, since only the second coder
+gave it a letter, in E4, so its estimates are `NA`.
+
+`exact` is the share of events where the letters match. For code 12, the
+letters match in E2 to E5 and differ in E1 (C and B) and E6 (C and E), so
+`exact` is 4 / 6 = 0.667. This is the measure the Guide reported for
+intensity, where coders gave the same letter 55% of the time (p. 21).
+`within_one` is the share of events where the letters are at most one level
+apart, as C and B are. Only E6 is further apart, so `within_one` is
+5 / 6 = 0.833. With three or more coders, each event gives the share of its
+pairs of coders who gave the same letter, or letters at most one level
+apart, and `exact` and `within_one` are the means of these over the events.
+
+The other four statistics adjust for the agreement coders would reach by
+chance: Bennett's S, Scott's pi (which is Fleiss' kappa), Krippendorff's
+alpha, and Gwet's AC1. Each is (observed − chance) / (1 − chance), and they
+differ in how they estimate chance agreement. Bennett's S counts each of the
+five letters as equally likely, so chance agreement is 1 / 5 = 0.2, and for
+code 12 it is (0.667 − 0.2) / (1 − 0.2) = 0.583. The other three estimate
+chance agreement from how often the coders used each letter.
+`?agree_intensity` gives the formulas. All six statistics use Gwet's
+formulas for any number of coders with missing ratings, and they match the
+values his irrCAC package gives (Gwet, 2026).
+
+By default, the chance-adjusted statistics give credit only when the
+letters match. `weights = "linear"` or `"quadratic"` also gives partial
+credit when they are close. With A to E numbered 1 to 5, linear weights give
+1 − |k − l| / 4 for letters k and l, so C against B earns 0.75 and C against
+E earns 0.5. Quadratic weights give 1 − (k − l)² / 16. The five letters are
+always the five levels, whichever ones the coders used.
+
+```{r}
+agree_intensity(i1, i2, scheme = int_scheme, weights = "linear")
+```
+
+`exact` and `within_one` do not change. For code 12, observed agreement is
+now (0.75 + 1 + 1 + 1 + 1 + 0.5) / 6 = 0.875. Chance agreement for
+Bennett's S rises too, to 0.6, since close letters also earn credit by
+chance, so S is (0.875 − 0.6) / (1 − 0.6) = 0.688. With weights other than
+identity, `gwet_ac` is Gwet's AC2, his name for the statistic with weights.
+
+A chance-adjusted statistic is `NaN` when its chance agreement is 1, as
+when every coder gave every event the same letter. The result gives each
+code on its own and has no row that pools the codes. `agree_intensity()`
+also takes each coder's data frame of bins, as `agree_description()` does,
+and then each bin is an event.
+
+## Agreement on timing
+
+`agree_description()` on bins measures whether coders agree on which codes
+are present at each moment. `agree_timing()` asks how often two coders
+placed an event's start (onset) and end (offset) at the same time, within a
+tolerance you choose, and counts an event that only one of them scored as a
+disagreement. Give it each coder's timed events as data frames with the
+columns `code`, `start`, and `stop`, and optionally `id`, as
+`events_to_bins()` takes them. Here the first coder scored 6+12 from 1 to 3
+seconds and 12 from 5 to 6. The second scored 12 from 1.05 to 3.4, 6 from
+1.3 to 2.95, 12 from 5.6 to 6.05, and 12 again from 8 to 8.5:
+
+```{r}
+t1 <- data.frame(code = c("6+12", "12"), start = c(1, 5), stop = c(3, 6))
+t2 <- data.frame(
+  code  = c("12", "6", "12", "12"),
+  start = c(1.05, 1.3, 5.6, 8),
+  stop  = c(3.4, 2.95, 6.05, 8.5)
+)
+at <- agree_timing(t1, t2, scheme = my_scheme, tolerance = c(0.1, 0.5))
+at
+```
+
+A row coded 6+12 is an event of 6 and an event of 12 with the same times,
+so the first coder has one event of 6 and two of 12. Only codes in the
+scheme's occurrence vector are compared. For each pair of coders,
+`agree_timing()` pairs each event with at most one event of the other
+coder: one with the same code number, ignoring a prefix such as L and any
+intensity letter, and the same ID, that overlaps it in time. When an event
+could pair with more than one, the events that overlap the longest are
+paired first. An event left unpaired is one the other coder missed.
+
+Here the two events of 6 pair, and so do the coders' first 12s and their
+second 12s. The second coder's 12 from 8 to 8.5 overlaps nothing, so it is
+unpaired. `events` counts a pair once and each unpaired event once, so code
+12 has 3 events, and `paired` counts the 2 pairs.
+
+The onset of a pair agrees within a tolerance when the two starts differ by
+no more than it, and the offset agrees when the two stops do. `onset`,
+`offset`, and `both` are shares of `events`. For code 12 with a tolerance of
+0.5, the first pair's starts differ by 0.05 and their stops by 0.4, so both
+agree. The second pair's starts differ by 0.6 and their stops by 0.05, so
+only the offset agrees. The unpaired event agrees on nothing. So `onset` is
+1 / 3 = 0.333, `offset` is 2 / 3 = 0.667, and `both` is 1 / 3 = 0.333. With
+a tolerance of 0.1, the first pair's offset no longer agrees, so `offset`
+falls to 1 / 3 and `both` to 0. For code 6, the starts differ by 0.3 and the
+stops by 0.05, so only the offset agrees within 0.1, and both agree within
+0.5.
+
+Because an event only one coder scored counts against agreement, these
+shares follow the way the Guide reported agreement on locating events
+(pp. 23–24, Table 2-4). It gave the percent of events whose start agreed
+within 1/10 and 1/2 second, whose end agreed within 1/10 and 1/2 second,
+and whose start and end both agreed within 1 and 2 seconds, out of all the
+events the coders scored, including events only one of them saw. With times
+in seconds, `tolerance = c(0.1, 0.5, 1, 2)` gives all four windows.
+
+`tolerance` has no default, since it is in the same unit as `start` and
+`stop`. With `time = "continuous"`, the default, times are numbers in any
+unit, an event covers its start up to but not including its stop, and
+events that only touch do not overlap. With `time = "frames"`, times are
+whole frame numbers, the start and stop frames are both part of the event,
+and events that share a frame overlap. In frames of video at 30 frames per
+second, a tolerance of 3 is 1/10 second. With three or more coders, each
+pair of coders gets its own rows, named in `coder1` and `coder2`.
+
+The result gives each code on its own. To get one share across codes,
+weight each code's share by its number of events:
+
+```{r}
+at05 <- at[at$tolerance == 0.5, ]
+sum(at05$both * at05$events) / sum(at05$events)
+```
+
+Code 6 has 1 event with `both` at 1, and code 12 has 3 events with `both` at
+0.333, so the pooled share is (1 × 1 + 0.333 × 3) / 4 = 0.5.
+
 ## Specific agreement on your own matrix
 
 `agree_description()` computes each of its values with
@@ -365,3 +577,7 @@ absent and Ben left 10, and they agree on 8, so 2 × 8 / (9 + 10) = 0.842.
 
 Ekman, P., Friesen, W. V., & Hager, J. C. (2002). *Facial action coding
 system: Investigator's guide*. Research Nexus.
+
+Gwet, K. L. (2026). *irrCAC: Computing chance-corrected agreement
+coefficients (CAC)* (R package version 1.4).
+https://CRAN.R-project.org/package=irrCAC

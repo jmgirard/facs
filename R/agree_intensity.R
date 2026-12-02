@@ -12,12 +12,13 @@
 #'
 #' Six statistics are given for each code:
 #'
-#' * `exact`: the proportion of pairs of coders who gave the same letter. With
-#'   two coders, this is the share of events where the letters match, the
+#' * `exact`: for each event, the share of its pairs of coders who gave the
+#'   same letter, averaged over events. With two coders, this is the share
+#'   of events where the letters match, the
 #'   measure the FACS Investigator's Guide reported for intensity (Ekman,
 #'   Friesen, & Hager, 2002, p. 21).
-#' * `within_one`: the proportion of pairs of coders whose letters are at most
-#'   one level apart, as A and B are.
+#' * `within_one`: the same, for letters at most one level apart, as A and B
+#'   are.
 #' * `bennett_s`, `scott_pi`, `krippendorff_alpha`, and `gwet_ac`: Bennett's
 #'   S, Scott's pi (Fleiss' kappa), Krippendorff's alpha, and Gwet's AC (AC1
 #'   with identity weights, AC2 with others), which adjust agreement for the

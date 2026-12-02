@@ -88,6 +88,54 @@
   three tables, it takes about 3 seconds. `?columns_to_coding` describes how
   cells are read, including `NA` cells and cells that contradict each other.
 
+* New `agree_intensity()` measures agreement between two or more coders on
+  the intensity letters (A to E) of each code in `scheme$intensity`. For each
+  code, it compares the letters of the coders who scored the code with a
+  letter in an event. A coder who did not score the code, scored it without
+  a letter, has an `NA` coding, or hides it with a visibility code is left
+  out of that event, so intensity agreement is kept apart from agreement on
+  occurrence. It returns a data frame with one row per code and statistic,
+  with the columns `code`, `statistic`, `estimate`, and `events`, the number
+  of events compared. The statistics are `exact`, the share of pairs of
+  coders in an event who gave the same letter, averaged over events, which
+  with two coders is the measure the FACS Investigator's Guide reported for
+  intensity; `within_one`, the same for letters at most one level apart;
+  and four that adjust for chance: `bennett_s`, `scott_pi` (Fleiss' kappa),
+  `krippendorff_alpha`, and `gwet_ac`. All six
+  use Gwet's formulas for any number of coders with missing ratings and
+  match the values of the irrCAC package, version 1.4. `weights = "linear"`
+  or `"quadratic"` gives the four chance-adjusted statistics partial credit
+  for close letters. So for one coder's "12C", "12D", and "12B" and
+  another's "12B", "12D", and "12B", code 12 has `exact` 0.667 and
+  `within_one` 1. Like `agree_description()`, it also takes each coder's
+  data frame of bins.
+
+* New `agree_timing()` measures agreement on when events start and stop. It
+  takes two or more coders' timed events, as data frames with the columns
+  `code`, `start`, and `stop`, and optionally `id`, as `events_to_bins()`
+  takes them. For each pair of coders, it pairs events of the same code that
+  overlap in time, and for each code and tolerance it gives the share of
+  events whose starts (`onset`), stops (`offset`), or both agree within the
+  tolerance. An event only one coder scored counts against agreement, as in
+  the FACS Investigator's Guide's agreement on locating events. `tolerance`
+  has no default and is in the unit of `start` and `stop`, and `time =
+  "frames"` reads times as whole frame numbers. So if one coder scored 12
+  from 1 to 3 seconds and the other from 1.05 to 3.4, `tolerance = 0.1`
+  gives `onset` 1, `offset` 0, and `both` 0. The result has one row per pair
+  of coders, code, and tolerance, and `?agree_timing` shows how to pool
+  codes.
+
+* `agree_description()` has a new argument, `match_intensity`. With
+  `match_intensity = TRUE`, a code in both `scheme$occurrence` and
+  `scheme$intensity` counts as agreed only when the coders gave it the same
+  intensity letter, so "12B" against "12C", or "12" against "12C", counts as
+  one coder scoring 12 and the other not. This is how the FACS
+  Investigator's Guide recalculated its agreement ratios with a difference
+  in intensity counted as a disagreement. So with a scheme that has 1 and 12
+  for occurrence and 12 for intensity, "1+12B" against "1+12C" gives
+  agreement 1 by default and 0.5 with `match_intensity = TRUE`. The default,
+  `FALSE`, compares occurrence only.
+
 * `coding()` now drops an "AU" or "AD" label before a code number, and a
   leading zero from a code number, so "AU06+AU12B+AD19" reads as "6+12B+19",
   "au 6 + au12" as "6+12", and "L01B" as "L1B". Before, labeled strings were

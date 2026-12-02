@@ -31,6 +31,6 @@ Read: on 2026-12-01, the Manual's contents (pp. i–iii), its AU 16 section (pp.
 - The table gives no exception for actions on opposite sides of the face (Manual, pp. 455–456).
 - The Guide's reliability study treats description (which AUs) and location (when an action starts and stops, to the video frame) as two separate reliability questions (Investigator's Guide, p. 15).
 - In the study, exact agreement on intensity was reached on 55% of the scores of the intensity-scored AUs, and about half the disagreements were one-level differences (Investigator's Guide, p. 21).
-- Recomputing the agreement ratios with a difference in intensity counted as a total disagreement gave a mean of .778 across coders and events, against .822 when intensity was ignored (Investigator's Guide, p. 21).
+- Recomputing the six coders' agreement ratios against the experts' scoring with a difference in intensity counted as a total disagreement gave a mean of .778 across all six coders and all 34 events, against .822 when intensity was ignored (Investigator's Guide, p. 21).
 - Location agreement was reported as the percent of events whose beginning agreed within 1/10 and 1/2 second, whose end agreed within 1/10 and 1/2 second, and whose beginning and end both agreed within 1 and 2 seconds (Investigator's Guide, p. 24, Table 2-4).
 - That percent used as its denominator the total events scored by both coders, including events seen by only one (Investigator's Guide, p. 24).
