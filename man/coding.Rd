@@ -27,8 +27,9 @@ them as a \code{facs_coding} object for use with \code{\link[=occurrence]{occurr
 Each string is cleaned by removing whitespace and capitalizing letters, so
 \code{" 4 + 1b"} is read as \code{"4+1B"}. A string is invalid if \code{\link[=check_coding]{check_coding()}}
 rejects it, if it repeats a code number, or if it contains a pair of codes
-listed in \link{facs_exclusives}. The codes in each valid string are sorted by
-number.
+listed in \link{facs_exclusives}, matched by code number whatever the prefix or
+intensity letters (so \code{"5C+43"} and \code{"R5+L43"} are invalid, like
+\code{"5+43"}). The codes in each valid string are sorted by number.
 }
 \examples{
 coding(c("1+2+L12C", "12", NA, " 4 + 1b"))

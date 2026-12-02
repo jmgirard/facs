@@ -88,8 +88,9 @@ validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
 #' Each string is cleaned by removing whitespace and capitalizing letters, so
 #' `" 4 + 1b"` is read as `"4+1B"`. A string is invalid if [check_coding()]
 #' rejects it, if it repeats a code number, or if it contains a pair of codes
-#' listed in [facs_exclusives]. The codes in each valid string are sorted by
-#' number.
+#' listed in [facs_exclusives], matched by code number whatever the prefix or
+#' intensity letters (so `"5C+43"` and `"R5+L43"` are invalid, like
+#' `"5+43"`). The codes in each valid string are sorted by number.
 #'
 #' @param x A character vector of FACS coding strings, one per event. Codes
 #'   are joined by `+`, and each code is a number with an optional prefix
@@ -146,10 +147,52 @@ check_duplicates <- function(x) {
   })
 }
 
+# TRUE for each element of `x` (a list of character vectors of codes) that
+# holds no pair from facs_exclusives. A code matches an entry of the table when
+# its number is the entry's number, its intensity letter is the entry's when
+# the entry has one (7E), and it involves the entry's lip when the entry has a
+# T or B prefix (B28): a code with no T or B prefix involves both lips. Other
+# letters, such as L and R, do not matter.
 check_exclusives <- function(x) {
-  sapply(x, function(vec) {
-    !any(apply(facs::facs_exclusives, MARGIN = 1, function(row) all(row %in% vec)))
-  })
+  out <- rep(TRUE, length(x))
+  idx <- rep(seq_along(x), lengths(x))
+  codes <- unlist(x, use.names = FALSE)
+  keep <- !is.na(codes)
+  idx <- idx[keep]
+  codes <- split_codes(codes[keep])
+  if (length(idx) == 0) return(out)
+  e1 <- split_codes(facs::facs_exclusives$code1)
+  e2 <- split_codes(facs::facs_exclusives$code2)
+  for (r in seq_len(nrow(facs::facs_exclusives))) {
+    has1 <- idx[matches_entry(codes, e1, r)]
+    if (length(has1) == 0) next
+    has2 <- idx[matches_entry(codes, e2, r)]
+    out[intersect(has1, has2)] <- FALSE
+  }
+  out
+}
+
+# The prefix letter, number, and intensity letter of each code
+split_codes <- function(x) {
+  x <- as.character(x)
+  list(
+    prefix = ifelse(grepl("^[A-Z]", x), substr(x, 1, 1), NA_character_),
+    number = as.integer(gsub("[^0-9]", "", x)),
+    suffix = ifelse(grepl("[A-Z]$", x), substring(x, nchar(x)), NA_character_)
+  )
+}
+
+matches_entry <- function(codes, entries, r) {
+  prefix <- entries$prefix[[r]]
+  suffix <- entries$suffix[[r]]
+  ok <- codes$number == entries$number[[r]]
+  if (!is.na(suffix)) {
+    ok <- ok & codes$suffix %in% suffix
+  }
+  if (!is.na(prefix)) {
+    ok <- ok & (codes$prefix %in% prefix | !codes$prefix %in% c("T", "B"))
+  }
+  ok
 }
 
 #' @method print facs_coding

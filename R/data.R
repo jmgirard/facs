@@ -150,18 +150,32 @@
 
 #' Pairs of mutually exclusive FACS codes
 #'
-#' Pairs of codes that cannot both appear in one coding. [coding()] refuses a
-#' coding that contains both codes in a row, or sets it to `NA` when
-#' `error = FALSE`. Codes are matched as written, so a code given with a letter
-#' (such as `7E`) matches only that exact code.
+#' Pairs of codes that cannot both appear in one coding, from the table of
+#' alternative AUs in the FACS Manual (Ekman, Friesen, & Hager, 2002,
+#' pp. 455-456). [coding()] refuses a coding that contains both codes in a
+#' row, or sets it to `NA` when `error = FALSE`.
+#'
+#' Codes are matched by number, so a prefix or intensity letter in the coding
+#' does not matter: `"5C+43"` and `"R5+L43"` are refused like `"5+43"`. A
+#' letter in the table narrows the match:
+#'
+#' * An intensity letter, as in `7E`, matches only that intensity, so 5 is an
+#'   alternative to 7 at intensity E but not at A to D.
+#' * A `T` (top) or `B` (bottom) prefix matches a code in that lip, which is a
+#'   code with the same prefix or with no `T` or `B` prefix, since such a code
+#'   involves both lips. So 16 is an alternative to `28` and `B28` but not to
+#'   `T28`, and the rows `T22`/`T28` and `B22`/`B28` refuse 22 and 28 in the
+#'   same lip (as in `"22+28"` or `"22+T28"`) but allow `"T22+B28"`.
 #'
 #' @format ## `facs_exclusives`
-#' A data frame with 48 rows and 2 columns:
+#' A data frame with 46 rows and 2 columns:
 #' \describe{
 #'   \item{code1}{One code of the pair.}
 #'   \item{code2}{The other code of the pair.}
 #' }
+#' @source Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial action
+#'   coding system: The manual. Research Nexus.
 #' @examples
 #' head(facs_exclusives)
-#' coding(c("1+2", "5+43"), error = FALSE)
+#' coding(c("1+2", "5+43", "R5+L43", "5+7D", "16+T28"), error = FALSE)
 "facs_exclusives"

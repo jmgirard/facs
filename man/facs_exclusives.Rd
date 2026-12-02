@@ -7,24 +7,42 @@
 \format{
 \subsection{\code{facs_exclusives}}{
 
-A data frame with 48 rows and 2 columns:
+A data frame with 46 rows and 2 columns:
 \describe{
 \item{code1}{One code of the pair.}
 \item{code2}{The other code of the pair.}
 }
 }
 }
+\source{
+Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial action
+coding system: The manual. Research Nexus.
+}
 \usage{
 facs_exclusives
 }
 \description{
-Pairs of codes that cannot both appear in one coding. \code{\link[=coding]{coding()}} refuses a
-coding that contains both codes in a row, or sets it to \code{NA} when
-\code{error = FALSE}. Codes are matched as written, so a code given with a letter
-(such as \verb{7E}) matches only that exact code.
+Pairs of codes that cannot both appear in one coding, from the table of
+alternative AUs in the FACS Manual (Ekman, Friesen, & Hager, 2002,
+pp. 455-456). \code{\link[=coding]{coding()}} refuses a coding that contains both codes in a
+row, or sets it to \code{NA} when \code{error = FALSE}.
+}
+\details{
+Codes are matched by number, so a prefix or intensity letter in the coding
+does not matter: \code{"5C+43"} and \code{"R5+L43"} are refused like \code{"5+43"}. A
+letter in the table narrows the match:
+\itemize{
+\item An intensity letter, as in \verb{7E}, matches only that intensity, so 5 is an
+alternative to 7 at intensity E but not at A to D.
+\item A \code{T} (top) or \code{B} (bottom) prefix matches a code in that lip, which is a
+code with the same prefix or with no \code{T} or \code{B} prefix, since such a code
+involves both lips. So 16 is an alternative to \code{28} and \code{B28} but not to
+\code{T28}, and the rows \code{T22}/\code{T28} and \code{B22}/\code{B28} refuse 22 and 28 in the
+same lip (as in \code{"22+28"} or \code{"22+T28"}) but allow \code{"T22+B28"}.
+}
 }
 \examples{
 head(facs_exclusives)
-coding(c("1+2", "5+43"), error = FALSE)
+coding(c("1+2", "5+43", "R5+L43", "5+7D", "16+T28"), error = FALSE)
 }
 \keyword{datasets}

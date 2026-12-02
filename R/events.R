@@ -64,8 +64,8 @@
 #'
 #' A bin whose codes include a pair listed in [facs_exclusives] is also an
 #' error, which lists each such bin (with its ID when `x` has an `id` column).
-#' As in [coding()], these codes are matched as written, so `"7E"` matches
-#' only that exact code.
+#' These pairs are matched as in [coding()], by code number, with the letter
+#' conditions described in [facs_exclusives].
 #'
 #' In `bins_to_events()`, each event is one code, with its prefix and
 #' intensity letters (as in `"L12C"`), over a run of consecutive bins that

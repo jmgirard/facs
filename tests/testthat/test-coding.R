@@ -22,3 +22,28 @@ testthat::test_that("the repeated-code error names each string", {
   testthat::expect_match(conditionMessage(cnd), '(1) "1+1"', fixed = TRUE)
   testthat::expect_match(conditionMessage(cnd), '(3) "6+6"', fixed = TRUE)
 })
+
+testthat::test_that("exclusive pairs are matched by code number", {
+  # Letters no longer let a pair from facs_exclusives through
+  refused <- c("5C+43", "L5+43", "R5+L43", "5+L7E", "51B+52", "L26+27C")
+  for (r in refused) {
+    testthat::expect_error(coding(r), "mutually-exclusive", info = r)
+  }
+  testthat::expect_true(all(is.na(suppressMessages(
+    coding(refused, error = FALSE)
+  ))))
+})
+
+testthat::test_that("exclusive pairs follow the letters in facs_exclusives", {
+  # 5 is an alternative to 7 only at intensity E
+  testthat::expect_no_error(coding("5+7D"))
+  # 16 is an alternative to 28 unless 28 is in the upper lip only
+  testthat::expect_error(coding("16+28"), "mutually-exclusive")
+  testthat::expect_error(coding("16+B28"), "mutually-exclusive")
+  testthat::expect_no_error(coding("16+25+T28"))
+  # 22 is an alternative to 28 when the two share a lip
+  for (r in c("22+28", "22+T28", "B22+28", "T22+T28", "B22+B28")) {
+    testthat::expect_error(coding(r), "mutually-exclusive", info = r)
+  }
+  testthat::expect_no_error(coding(c("T22+B28", "B22+T28")))
+})
