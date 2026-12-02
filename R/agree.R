@@ -8,13 +8,23 @@
 #' for a code in an event leaves that coder out of the agreement on that code
 #' in that event.
 #'
-#' @param ... Two or more objects created by [coding()], one per coder. Each
-#'   holds the same events in the same order.
+#' To compare binned codings, such as the output of [events_to_bins()], give
+#' each coder's data frame of bins instead of a coding. The bins are matched by
+#' ID and time with [align_bins()], so the coders' events need not span the
+#' same bins. Each bin any coder has becomes one event, and a coder without
+#' that bin is left out of it, as with an `NA` coding.
+#'
+#' @param ... Two or more objects created by [coding()], one per coder, each
+#'   holding the same events in the same order. Or two or more data frames of
+#'   bins, one per coder, in the form [align_bins()] takes, such as the output
+#'   of [events_to_bins()].
 #' @param scheme An object created by [scheme()]. Only the codes in
 #'   `scheme$occurrence` are compared.
-#' @param event_names Optional names for the events. Defaults to `E1`, `E2`,
-#'   and so on, with zeros added to keep the numbers the same width (`E01` to
-#'   `E10` for ten events).
+#' @param event_names Optional names for the events. For codings, defaults to
+#'   `E1`, `E2`, and so on, with zeros added to keep the numbers the same
+#'   width (`E01` to `E10` for ten events). For bins, defaults to each bin's
+#'   time, as in `"[0, 0.5)"` or `"frame 10"`, after its ID and a space when
+#'   the bins have an `id` column.
 #' @param coder_names Optional names for the coders. Defaults to `C1`, `C2`,
 #'   and so on, padded the same way.
 #' @return An object of class `facs_agree`: a list holding
@@ -43,6 +53,17 @@
 #' ad <- agree_description(coder1, coder2, coder3, scheme = s)
 #' ad
 #' summary(ad)
+#'
+#' # Bins from coders whose events span different stretches
+#' bins1 <- events_to_bins(
+#'   data.frame(code = c("1+2", "12"), start = c(0, 1), stop = c(1, 2)),
+#'   width = 0.5
+#' )
+#' bins2 <- events_to_bins(
+#'   data.frame(code = c("1", "12"), start = c(0.5, 1), stop = c(1, 2.5)),
+#'   width = 0.5
+#' )
+#' summary(agree_description(bins1, bins2, scheme = s))
 #' @export
 agree_description <- function(
   ...,
@@ -50,8 +71,26 @@ agree_description <- function(
   event_names = NULL,
   coder_names = NULL
 ) {
+  inputs <- list(...)
+  is_bins <- vapply(inputs, is.data.frame, logical(1))
+  if (any(is_bins)) {
+    if (!all(is_bins)) {
+      cli::cli_abort(
+        "Give {.fn agree_description} data frames of bins or codings, not both."
+      )
+    }
+    bins <- align_bins(..., coder_names = coder_names)
+    coder_names <- utils::tail(names(bins), length(inputs))
+    if (is.null(event_names)) event_names <- bin_names(bins)
+    inputs <- unname(as.list(bins[coder_names]))
+  }
+  if (length(unique(lengths(inputs))) > 1) {
+    cli::cli_abort(
+      "Each coding must have the same length, one element per event."
+    )
+  }
   occ_rel <- prep_occ_reliability(
-    ...,
+    inputs,
     scheme = scheme,
     event_names = event_names,
     coder_names = coder_names
@@ -67,12 +106,11 @@ agree_description <- function(
 }
 
 prep_occ_reliability <- function(
-  ...,
+  inputs,
   scheme,
   event_names = NULL,
   coder_names = NULL
 ) {
-  inputs <- list(...)
   if (is.null(event_names)) {
     event_names <- autopad(seq_along(inputs[[1]]), prefix = "E")
   }
@@ -83,6 +121,16 @@ prep_occ_reliability <- function(
   out <- simplify2array(allocc)
   dimnames(out)[c(1, 3)] <- list(event_names, coder_names)
   out
+}
+
+# Names each bin by its time, after its ID when there is one
+bin_names <- function(bins) {
+  time <- if ("frame" %in% names(bins)) {
+    paste("frame", bins$frame)
+  } else {
+    paste0("[", signif(bins$start, 10), ", ", signif(bins$stop, 10), ")")
+  }
+  if ("id" %in% names(bins)) paste(bins$id, time) else time
 }
 
 agree_per_event <- function(occ_rel) {

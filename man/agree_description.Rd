@@ -7,15 +7,19 @@
 agree_description(..., scheme, event_names = NULL, coder_names = NULL)
 }
 \arguments{
-\item{...}{Two or more objects created by \code{\link[=coding]{coding()}}, one per coder. Each
-holds the same events in the same order.}
+\item{...}{Two or more objects created by \code{\link[=coding]{coding()}}, one per coder, each
+holding the same events in the same order. Or two or more data frames of
+bins, one per coder, in the form \code{\link[=align_bins]{align_bins()}} takes, such as the output
+of \code{\link[=events_to_bins]{events_to_bins()}}.}
 
 \item{scheme}{An object created by \code{\link[=scheme]{scheme()}}. Only the codes in
 \code{scheme$occurrence} are compared.}
 
-\item{event_names}{Optional names for the events. Defaults to \code{E1}, \code{E2},
-and so on, with zeros added to keep the numbers the same width (\code{E01} to
-\code{E10} for ten events).}
+\item{event_names}{Optional names for the events. For codings, defaults to
+\code{E1}, \code{E2}, and so on, with zeros added to keep the numbers the same
+width (\code{E01} to \code{E10} for ten events). For bins, defaults to each bin's
+time, as in \code{"[0, 0.5)"} or \code{"frame 10"}, after its ID and a space when
+the bins have an \code{id} column.}
 
 \item{coder_names}{Optional names for the coders. Defaults to \code{C1}, \code{C2},
 and so on, padded the same way.}
@@ -48,6 +52,13 @@ a code counts as agreed when coders both mark it present. A coder's \code{NA}
 for a code in an event leaves that coder out of the agreement on that code
 in that event.
 }
+\details{
+To compare binned codings, such as the output of \code{\link[=events_to_bins]{events_to_bins()}}, give
+each coder's data frame of bins instead of a coding. The bins are matched by
+ID and time with \code{\link[=align_bins]{align_bins()}}, so the coders' events need not span the
+same bins. Each bin any coder has becomes one event, and a coder without
+that bin is left out of it, as with an \code{NA} coding.
+}
 \examples{
 s <- scheme(list(occurrence = c(1, 2, 4, 5, 6, 12), intensity = numeric(),
   asymmetry = numeric()))
@@ -57,4 +68,15 @@ coder3 <- coding(c("1", "4", "6+12"))
 ad <- agree_description(coder1, coder2, coder3, scheme = s)
 ad
 summary(ad)
+
+# Bins from coders whose events span different stretches
+bins1 <- events_to_bins(
+  data.frame(code = c("1+2", "12"), start = c(0, 1), stop = c(1, 2)),
+  width = 0.5
+)
+bins2 <- events_to_bins(
+  data.frame(code = c("1", "12"), start = c(0.5, 1), stop = c(1, 2.5)),
+  width = 0.5
+)
+summary(agree_description(bins1, bins2, scheme = s))
 }
