@@ -3,9 +3,10 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   articles/coder-agreement: coder-agreement.html
+  articles/emotion-prototypes: emotion-prototypes.html
   articles/events-and-bins: events-and-bins.html
   facs: facs.html
-last_built: 2026-12-02T04:01Z
+last_built: 2026-12-02T04:15Z
 urls:
   reference: https://jmgirard.github.io/facs/reference
   article: https://jmgirard.github.io/facs/articles

@@ -343,9 +343,12 @@ The scheme matters here because a coding cannot show a code that was not
 coded. By default, a configuration that holds a code outside the
 scheme’s occurrence vector gets an `NA` score and a warning. See
 [`?compare_to_prototypes`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
-for other ways to handle this, and
-[`expand_optional()`](https://jmgirard.github.io/facs/reference/expand_optional.md)
-for building your own configurations.
+for other ways to handle this. The [Emotion
+prototypes](https://jmgirard.github.io/facs/articles/emotion-prototypes.html)
+article covers the five sources, choosing which configurations to
+compare to, codes your study did not code, and building your own
+configurations with
+[`expand_optional()`](https://jmgirard.github.io/facs/reference/expand_optional.md).
 
 ## Where to go next
 
