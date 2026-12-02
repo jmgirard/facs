@@ -56,10 +56,21 @@ testthat::test_that("columns_to_coding() takes presence from any argument", {
   )
 })
 
-testthat::test_that("columns_to_coding() leaves NA cells out", {
-  occ <- data.frame(O01 = c(NA, NA, 1), O12 = c(1, NA, NA), O70 = c(0, NA, 1))
+testthat::test_that("columns_to_coding() needs asymmetry for a one-sided visibility code", {
+  x <- coding("L73+R12")
+  s <- scheme_full
   testthat::expect_equal(
-    as.character(columns_to_coding(occ)), c("12", NA, "1+70")
+    columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s)), x
+  )
+  testthat::expect_error(
+    columns_to_coding(occurrence(x, s)), "not visible or unscorable"
+  )
+})
+
+testthat::test_that("columns_to_coding() leaves NA cells out", {
+  occ <- data.frame(O06 = c(NA, NA, 1), O12 = c(1, NA, NA), O70 = c(0, NA, 1))
+  testthat::expect_equal(
+    as.character(columns_to_coding(occ)), c("12", NA, "6+70")
   )
 })
 

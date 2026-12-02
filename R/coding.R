@@ -96,6 +96,29 @@ validate_coding <- function(x, error = TRUE, warn = TRUE,
       x[!cnx] <- NA_character_
     }
   }
+  # Check that no visibility code is scored with a code from its area
+  cvx <- check_visibility(x)
+  if (!all(cvx)) {
+    msg <- paste0(
+      "The following elements of `x` score a visibility code (70 to 74) ",
+      "with a code from the area it marks as not visible or unscorable: ",
+      paste(
+        paste0(
+          '(', which(!cvx), ') "',
+          vapply(x[!cvx], paste, character(1), collapse = "+"),
+          '"'
+        ),
+        collapse = ", "
+      ),
+      "."
+    )
+    if (error) {
+      cli::cli_abort(msg, call = call)
+    } else {
+      cli::cli_alert_danger(msg)
+      x[!cvx] <- NA_character_
+    }
+  }
   # Check that 0 and the visibility codes have no intensity letter
   cix <- check_no_action_intensity(x)
   if (!all(cix)) {
@@ -144,6 +167,13 @@ validate_coding <- function(x, error = TRUE, warn = TRUE,
 #' (unscorable) a prefix letter, as in `"L0"` or `"R74"`, since the FACS Manual
 #' scores neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral
 #' may go with supplementary codes, as in `"0+50"`. A string is also invalid
+#' if it scores a visibility code (70 to 74) with a code from the part of the
+#' face that the visibility code marks as not visible or unscorable, as in
+#' `"70+1"` or `"74+12"`, since an area is not scored as not visible if any
+#' action that affects it can be scored (Ekman, Friesen, & Hager, 2002,
+#' p. 350); [occurrence()] lists each visibility code's area. A visibility
+#' code for one side may go with a code for the other side, as in
+#' `"L73+R12"` (p. 331). A string is also invalid
 #' if it gives an intensity letter to 0 or to the visibility codes 70 to 74,
 #' as in `"0C"` or `"L70B"`, since these mark that no action was seen or that
 #' the face could not be seen, not an action with a strength. The codes in
@@ -281,6 +311,51 @@ check_neutral <- function(x) {
   with_action <- per_coding(parts$number %in% setdiff(au_ad, 0))
   prefixed <- per_coding(parts$number %in% c(0, 74) & !is.na(parts$prefix))
   unname(!(has_neutral & with_action) & !prefixed)
+}
+
+# TRUE for each element of `x` (a list of character vectors of codes) with no
+# visibility code (70 to 74) scored with a code from the area it marks as not
+# visible or unscorable, since an area is not scored as not visible if any AU
+# that affects it can be scored (Ekman, Friesen, & Hager, 2002, p. 350)
+check_visibility <- function(x) {
+  idx <- rep(seq_along(x), lengths(x))
+  !seq_along(x) %in% idx[hidden_codes(x)]
+}
+
+# TRUE for each code of `x` (a list of character vectors of codes), in the
+# order unlist() gives, that a visibility code of the same element hides
+hidden_codes <- function(x) {
+  idx <- rep(seq_along(x), lengths(x))
+  parts <- split_codes(unlist(x, use.names = FALSE))
+  out <- logical(length(idx))
+  vis <- which(parts$number %in% 70:74)
+  if (length(vis) == 0) return(out)
+  # Pair each visibility code with every code of its element
+  pos <- split(seq_along(idx), factor(idx, levels = seq_along(x)))
+  others <- pos[idx[vis]]
+  v <- rep(vis, lengths(others))
+  o <- unlist(others, use.names = FALSE)
+  hit <- hides_code(
+    parts$number[v], parts$prefix[v], parts$number[o], parts$prefix[o]
+  )
+  out[o[hit]] <- TRUE
+  out
+}
+
+# TRUE where the visibility code with number `v` and prefix letter `vp` marks
+# the code with number `n` and prefix letter `p` as not visible or unscorable:
+# `n` is in the area of `v` (see visibility_areas), unless `v` is for one side
+# (L or R) and the code is for the other side, as in L73 with R12, which the
+# FACS Manual scores when one side of the face cannot be seen (Ekman, Friesen,
+# & Hager, 2002, p. 331)
+hides_code <- function(v, vp, n, p) {
+  in_area <- logical(length(n))
+  for (a in names(visibility_areas)) {
+    k <- v %in% as.numeric(a)
+    in_area[k] <- n[k] %in% visibility_areas[[a]]
+  }
+  other_side <- (vp %in% "L" & p %in% "R") | (vp %in% "R" & p %in% "L")
+  in_area & !other_side
 }
 
 # TRUE for each element of `x` (a list of character vectors of codes) that

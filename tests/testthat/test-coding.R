@@ -62,6 +62,36 @@ testthat::test_that("neutral is not scored with an AU or AD, nor 0 or 74 for a s
   )
 })
 
+testthat::test_that("a visibility code is not scored with a code from its area", {
+  bad <- c(
+    "70+1", "71+5", "71+M61", "72+12", "72+T22", "73+12", "74+12",
+    "L73+12", "L73+L12", "L73+U12", "R72+A12", "R72+H25", "70+L1"
+  )
+  for (r in bad) {
+    testthat::expect_error(coding(r), "not visible or unscorable", info = r)
+  }
+  testthat::expect_error(
+    coding(c("12", "1+70", "74+12")),
+    '\\(2\\) "1\\+70", \\(3\\) "74\\+12"'
+  )
+  testthat::expect_message(
+    out <- coding(c("70+1", "12"), error = FALSE),
+    "not visible or unscorable"
+  )
+  testthat::expect_equal(as.character(out), c(NA, "12"))
+  # Codes outside the area, and actions on the side that can be seen, are
+  # allowed (Ekman, Friesen, & Hager, 2002, p. 331)
+  ok <- c(
+    "L73+R12", "R70+L1", "R71+L6", "70+6+12", "73+53", "73+21", "74+50",
+    "0+70", "72+1+2"
+  )
+  testthat::expect_equal(
+    as.character(coding(ok)),
+    c("R12+L73", "L1+R70", "L6+R71", "6+12+70", "53+73", "21+73", "50+74",
+      "0+70", "1+2+72")
+  )
+})
+
 testthat::test_that("neutral and the visibility codes take no intensity letter", {
   testthat::expect_error(
     coding(c("0C", "74B", "L70B", "12")),

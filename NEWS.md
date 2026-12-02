@@ -1,5 +1,47 @@
 # facs (development version)
 
+* `coding()` now refuses a string that scores a visibility code (70 to 74) with
+  a code from the part of the face that it marks as not visible or unscorable,
+  as in "70+1", "1+70", "72+12", or "74+12". Before, these were accepted, so
+  code that read such codings may now stop with an error. `coding()` gives the
+  error, as do `events_to_bins()` (for an event coded "70+1"),
+  `bins_to_events()`, `align_bins()`, `describe_codes()`, `cooccur_codes()`,
+  `describe_intensity()`, and `describe_asymmetry()`. With `error = FALSE`,
+  `coding()` and `columns_to_coding()` give `NA` and a message.
+  `columns_to_coding()` given occurrence columns without asymmetry columns now
+  refuses a coding such as "L73+R12", which it reads as "12+73". The areas are
+  the ones `occurrence()` already used to hide codes (see `?occurrence`): 70
+  hides 1, 2, and 4; 71 hides 5, 6, 7, 43, 45, 46, and 61 to 66; 72 hides 8 to
+  20 and 22 to 39; and 73 and 74 hide all of these. Other codes, such as 21,
+  the head positions 51 to 58, and 50 (speech), may still go with any
+  visibility code, as in "73+53". The FACS Manual (p. 350) says an area is not
+  scored as not visible if any AU that affects it can be scored. The Manual
+  (p. 331) scores a side that cannot be seen as L73 or R73 and the other
+  side's actions as one-sided, so a visibility code with L may go with a code
+  with R, and R with L, as in "L73+R12" or "R70+L1". All other pairs are
+  refused, including a code with no prefix, as in "L73+12", "L73+U12",
+  "L73+L12", and "70+L1". `occurrence()` and `intensity()` did not change, but
+  they no longer get codings such as "70+1", which gave 1 for code 1. A code
+  inside a hidden area now has a value only on the side that can be seen, as
+  "R70+L1" gives 1 for code 1.
+
+* `events_to_bins()` now gives a warning when an event with a visibility code
+  overlaps in time a separate event with a code from the area it hides, and
+  the bins they share now keep the visibility code and drop the hidden one.
+  Check the event times or codes when you see this warning, since the dropped
+  code no longer counts in those bins. Before, the shared bins got both codes
+  with no message, so `occurrence()` said the hidden code was present: a 74
+  event from 0 to 1 and a 12 event from 0.5 to 1.5, with width 0.5, gave
+  "74", "12+74", and "12". Now they give "74", "74", and "12", and
+  `occurrence()` gives `NA` for 12 in the second bin. This is the reverse of
+  events coded 0, where the 0 is the code dropped. The warning lists up to
+  five rows with a visibility code, each with the rows it overlaps. A
+  visibility event with L and an event with R, or R with L, as in "L73" and
+  "R12", give no warning and keep both codes. Overlap follows the same rules
+  as the error for two events with the same code number: events that only
+  touch do not overlap, and with `time = "frames"`, an onset on the other
+  event's offset frame does.
+
 * `coding()` now refuses an intensity letter (A to E) on 0 (neutral), on the
   visibility codes 70 to 73 (brows and forehead, eyes, lower face, or entire
   face not visible) with or without a prefix letter, and on 74 (unscorable),

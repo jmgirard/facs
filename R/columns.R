@@ -44,7 +44,9 @@
 #' written with an S prefix comes back without it, a code not in
 #' [facs_codes] has no column and is lost, and an intensity letter on 45, 46,
 #' 63, 64, 68, 69, or 83 is lost, since `scheme_full` has no `intensity`
-#' column for them.
+#' column for them. Without `asymmetry`, the side letters are lost, so a
+#' coding such as `"L73+R12"` comes back as `"12+73"`, which [coding()]
+#' refuses because 73 with no side letter hides 12.
 #'
 #' @param occurrence,intensity,asymmetry Matrices or data frames with one row
 #'   per event and one column per code, all with the same number of rows. Any

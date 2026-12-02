@@ -37,6 +37,13 @@ with any action unit or action descriptor, as in \code{"0+12"}, or gives 0 or 74
 (unscorable) a prefix letter, as in \code{"L0"} or \code{"R74"}, since the FACS Manual
 scores neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral
 may go with supplementary codes, as in \code{"0+50"}. A string is also invalid
+if it scores a visibility code (70 to 74) with a code from the part of the
+face that the visibility code marks as not visible or unscorable, as in
+\code{"70+1"} or \code{"74+12"}, since an area is not scored as not visible if any
+action that affects it can be scored (Ekman, Friesen, & Hager, 2002,
+p. 350); \code{\link[=occurrence]{occurrence()}} lists each visibility code's area. A visibility
+code for one side may go with a code for the other side, as in
+\code{"L73+R12"} (p. 331). A string is also invalid
 if it gives an intensity letter to 0 or to the visibility codes 70 to 74,
 as in \code{"0C"} or \code{"L70B"}, since these mark that no action was seen or that
 the face could not be seen, not an action with a strength. The codes in

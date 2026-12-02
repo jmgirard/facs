@@ -128,6 +128,15 @@ share drop the 0, as any bin with another code does. Supplementary codes
 (type \code{"SC"} in \link{facs_codes}), such as 50 (speech) and 70 to 74, can
 overlap an event coded 0 without a warning.
 
+Likewise, an area is not scored as not visible if any action that affects
+it can be scored (Ekman, Friesen, & Hager, 2002, p. 350), so an event with
+a visibility code (70 to 74) that overlaps an event with a code from the
+area it hides gives a warning that names the rows in the same way. The bins
+the two events share keep the visibility code and drop the hidden code, so
+\code{\link[=occurrence]{occurrence()}} gives \code{NA} for that code there. A visibility code for one
+side does not hide a code for the other side, as with events \code{"L73"} and
+\code{"R12"}. \code{\link[=occurrence]{occurrence()}} lists the codes each visibility code hides.
+
 A bin whose codes include a pair listed in \link{facs_exclusives} is also an
 error, which lists each such bin (with its ID when \code{x} has an \code{id} column).
 These pairs are matched as in \code{\link[=coding]{coding()}}, by code number, with the letter
@@ -153,6 +162,9 @@ differs from \code{x} in these ways:
 \item Two events with the exact same code that touch (in frames, that sit back
 to back) come back as one event.
 \item Events coded \code{"0"} are dropped.
+\item A code that an overlapping visibility event hides is missing from the
+bins the two events share, so its event comes back shorter or split in
+two.
 \item Codes come back as \code{\link[=coding]{coding()}} writes them, so \code{"12c"} becomes \code{"12C"}.
 \item Rows are ordered by ID, then \code{start}, then code number.
 }
