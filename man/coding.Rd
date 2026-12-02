@@ -27,9 +27,10 @@ them as a \code{facs_coding} object for use with \code{\link[=occurrence]{occurr
 Each string is cleaned by removing whitespace and capitalizing letters, so
 \code{" 4 + 1b"} is read as \code{"4+1B"}. A string is invalid if \code{\link[=check_coding]{check_coding()}}
 rejects it, if it repeats a code number, or if it contains a pair of codes
-listed in \link{facs_exclusives}, matched by code number whatever the prefix or
-intensity letters (so \code{"5C+43"} and \code{"R5+L43"} are invalid, like
-\code{"5+43"}). A string is also invalid if it scores 0 (neutral) with any action
+listed in \link{facs_exclusives}. Pairs are matched by code number, so letters
+in the string do not matter unless the table's entry has a letter itself
+(as in \verb{7E}; see \link{facs_exclusives}): \code{"5C+43"} and \code{"R5+L43"} are invalid,
+like \code{"5+43"}, while \code{"5+7D"} is valid. A string is also invalid if it scores 0 (neutral) with any action
 unit or action descriptor, as in \code{"0+12"}, or gives 0 or 74 (unscorable) a
 prefix letter, as in \code{"L0"} or \code{"R74"}, since the FACS Manual scores
 neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral may go
@@ -38,7 +39,7 @@ are sorted by number.
 
 A code number that is not in \link{facs_codes}, such as 99 or the 1978 codes
 41, 42, and 44, gives a warning that lists those numbers, and the strings
-that hold them are kept.
+that hold them are kept unless they are invalid for another reason.
 }
 \examples{
 coding(c("1+2+L12C", "12", NA, " 4 + 1b"))

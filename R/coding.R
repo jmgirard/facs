@@ -114,9 +114,10 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
 #' Each string is cleaned by removing whitespace and capitalizing letters, so
 #' `" 4 + 1b"` is read as `"4+1B"`. A string is invalid if [check_coding()]
 #' rejects it, if it repeats a code number, or if it contains a pair of codes
-#' listed in [facs_exclusives], matched by code number whatever the prefix or
-#' intensity letters (so `"5C+43"` and `"R5+L43"` are invalid, like
-#' `"5+43"`). A string is also invalid if it scores 0 (neutral) with any action
+#' listed in [facs_exclusives]. Pairs are matched by code number, so letters
+#' in the string do not matter unless the table's entry has a letter itself
+#' (as in `7E`; see [facs_exclusives]): `"5C+43"` and `"R5+L43"` are invalid,
+#' like `"5+43"`, while `"5+7D"` is valid. A string is also invalid if it scores 0 (neutral) with any action
 #' unit or action descriptor, as in `"0+12"`, or gives 0 or 74 (unscorable) a
 #' prefix letter, as in `"L0"` or `"R74"`, since the FACS Manual scores
 #' neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral may go
@@ -125,7 +126,7 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
 #'
 #' A code number that is not in [facs_codes], such as 99 or the 1978 codes
 #' 41, 42, and 44, gives a warning that lists those numbers, and the strings
-#' that hold them are kept.
+#' that hold them are kept unless they are invalid for another reason.
 #'
 #' @param x A character vector of FACS coding strings, one per event. Codes
 #'   are joined by `+`, and each code is a number with an optional prefix

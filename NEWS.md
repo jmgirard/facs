@@ -38,12 +38,12 @@
   (brows and forehead not visible).
 
 * `coding()` now gives a warning that lists code numbers not in `facs_codes`,
-  such as 99 or the 1978-edition codes 41, 42, and 44. It only warns and keeps
-  those strings; before, it accepted them without a message. This matches what
-  `scheme()` already does for unofficial codes. `events_to_bins()` gives the
-  warning once, naming `events_to_bins()` rather than `coding()`;
-  `align_bins()` does the same, naming `align_bins()`; and `bins_to_events()`
-  warns as well.
+  such as 99 or the 1978-edition codes 41, 42, and 44. It only warns, and
+  keeps those strings unless they are invalid for another reason; before, it
+  accepted them without a message. This matches what `scheme()` already does
+  for unofficial codes. `events_to_bins()` gives the warning once, naming
+  `events_to_bins()` rather than `coding()`; `align_bins()` does the same,
+  naming `align_bins()`; and `bins_to_events()` warns as well.
 
 * The `coding()` error for repeated codes now names the right string:
   `coding(c("1+1", "2+4", "6+6"))` reported element 3 as "1+1" and now reports
