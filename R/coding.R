@@ -5,7 +5,8 @@ new_coding <- function(x = character()) {
   out
 }
 
-validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
+validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
+                            call = rlang::caller_env()) {
   # Remove all whitespace characters
   x <- gsub("\\s+", "", x)
   # Capitalize all letters
@@ -92,6 +93,20 @@ validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
       x[!cnx] <- NA_character_
     }
   }
+  # Warn about code numbers that are not official FACS codes
+  if (warn_unofficial) {
+    numbers <- split_codes(unlist(x, use.names = FALSE))$number
+    unofficial <- sort(unique(setdiff(numbers, c(facs::facs_codes$number, NA))))
+    if (length(unofficial) > 0) {
+      cli::cli_warn(
+        paste(
+          "The following codes are not part of the official FACS:",
+          paste(unofficial, collapse = ", ")
+        ),
+        call = call
+      )
+    }
+  }
   # Sort by numeric components
   x <- lapply(x, sort_by_numeric)
   # Recombine into string
@@ -120,6 +135,10 @@ validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
 #' with supplementary codes, as in `"0+50"`. The codes in each valid string
 #' are sorted by number.
 #'
+#' A code number that is not in [facs_codes], such as 99 or the 1978 codes
+#' 41, 42, and 44, gives a warning that lists those numbers, and the strings
+#' that hold them are kept.
+#'
 #' @param x A character vector of FACS coding strings, one per event. Codes
 #'   are joined by `+`, and each code is a number with an optional prefix
 #'   letter from [facs_prefixes] and an optional suffix letter from
@@ -143,9 +162,8 @@ coding <- function(x, error = TRUE) {
 #' codes joined by `+`, where each code is a one- or two-digit number with an
 #' optional prefix letter from [facs_prefixes] and an optional suffix letter
 #' from [facs_suffixes]. The check does not remove whitespace or change case,
-#' and does not check for repeated or mutually exclusive codes; [coding()]
-#' does these. Neither function checks that a number is an official FACS code
-#' (see [facs_codes]).
+#' and does not check for repeated or mutually exclusive codes, or that a
+#' number is an official FACS code (see [facs_codes]); [coding()] does these.
 #'
 #' @param x A character vector.
 #' @return A logical vector the same length as `x`, `TRUE` where the string

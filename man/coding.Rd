@@ -35,6 +35,10 @@ prefix letter, as in \code{"L0"} or \code{"R74"}, since the FACS Manual scores
 neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral may go
 with supplementary codes, as in \code{"0+50"}. The codes in each valid string
 are sorted by number.
+
+A code number that is not in \link{facs_codes}, such as 99 or the 1978 codes
+41, 42, and 44, gives a warning that lists those numbers, and the strings
+that hold them are kept.
 }
 \examples{
 coding(c("1+2+L12C", "12", NA, " 4 + 1b"))

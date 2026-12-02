@@ -61,3 +61,26 @@ testthat::test_that("neutral is not scored with an AU or AD, nor 0 or 74 for a s
     c("0", "74", "0+50", "0+70", "L73")
   )
 })
+
+testthat::test_that("coding() warns about codes outside facs_codes and keeps them", {
+  testthat::expect_warning(
+    out <- coding(c("1+99", "41", "L41B")),
+    "41, 99"
+  )
+  testthat::expect_equal(as.character(out), c("1+99", "41", "L41B"))
+  testthat::expect_no_warning(coding(c("1+2", "L73", "0+50")))
+})
+
+testthat::test_that("events_to_bins() warns once about codes outside facs_codes", {
+  ev <- data.frame(code = c("1", "99"), start = c(0, 0), stop = c(1, 1))
+  warnings <- list()
+  withCallingHandlers(
+    events_to_bins(ev, width = 0.5),
+    warning = function(w) {
+      warnings[[length(warnings) + 1]] <<- w
+      invokeRestart("muffleWarning")
+    }
+  )
+  testthat::expect_length(warnings, 1)
+  testthat::expect_equal(rlang::call_name(warnings[[1]]$call), "events_to_bins")
+})
