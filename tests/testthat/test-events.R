@@ -521,6 +521,14 @@ testthat::test_that("events survive a round trip through bins", {
   testthat::expect_equal(back, frames)
 })
 
+testthat::test_that("a code hidden by a visibility event comes back shorter", {
+  ev <- data.frame(code = c("74", "12"), start = c(0, 0.5), stop = c(1, 1.5))
+  back <- bins_to_events(suppressWarnings(events_to_bins(ev, width = 0.5)))
+  testthat::expect_equal(as.character(back$code), c("74", "12"))
+  testthat::expect_equal(back$start, c(0, 1))
+  testthat::expect_equal(back$stop, c(1, 1.5))
+})
+
 testthat::test_that("events survive a round trip through bins with gaps", {
   ev <- data.frame(
     id = c("a", "a", "a", "b"),

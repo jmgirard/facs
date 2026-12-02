@@ -7,7 +7,9 @@
   error, as do `events_to_bins()` (for an event coded "70+1"),
   `bins_to_events()`, `align_bins()`, `describe_codes()`, `cooccur_codes()`,
   `describe_intensity()`, and `describe_asymmetry()`. With `error = FALSE`,
-  `coding()` and `columns_to_coding()` give `NA` and a message. The areas are
+  `coding()` and `columns_to_coding()` give `NA` and a message.
+  `columns_to_coding()` given occurrence columns without asymmetry columns now
+  refuses a coding such as "L73+R12", which it reads as "12+73". The areas are
   the ones `occurrence()` already used to hide codes (see `?occurrence`): 70
   hides 1, 2, and 4; 71 hides 5, 6, 7, 43, 45, 46, and 61 to 66; 72 hides 8 to
   20 and 22 to 39; and 73 and 74 hide all of these. Other codes, such as 21,

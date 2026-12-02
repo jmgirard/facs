@@ -89,7 +89,9 @@ returns the same codings as \code{x}, without its names, except that a code
 written with an S prefix comes back without it, a code not in
 \link{facs_codes} has no column and is lost, and an intensity letter on 45, 46,
 63, 64, 68, 69, or 83 is lost, since \code{scheme_full} has no \code{intensity}
-column for them.
+column for them. Without \code{asymmetry}, the side letters are lost, so a
+coding such as \code{"L73+R12"} comes back as \code{"12+73"}, which \code{\link[=coding]{coding()}}
+refuses because 73 with no side letter hides 12.
 }
 \examples{
 # The matrices from occurrence() and its siblings give back the codings

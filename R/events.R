@@ -104,6 +104,9 @@
 #' * Two events with the exact same code that touch (in frames, that sit back
 #'   to back) come back as one event.
 #' * Events coded `"0"` are dropped.
+#' * A code that an overlapping visibility event hides is missing from the
+#'   bins the two events share, so its event comes back shorter or split in
+#'   two.
 #' * Codes come back as [coding()] writes them, so `"12c"` becomes `"12C"`.
 #' * Rows are ordered by ID, then `start`, then code number.
 #'

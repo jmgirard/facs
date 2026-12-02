@@ -162,6 +162,9 @@ differs from \code{x} in these ways:
 \item Two events with the exact same code that touch (in frames, that sit back
 to back) come back as one event.
 \item Events coded \code{"0"} are dropped.
+\item A code that an overlapping visibility event hides is missing from the
+bins the two events share, so its event comes back shorter or split in
+two.
 \item Codes come back as \code{\link[=coding]{coding()}} writes them, so \code{"12c"} becomes \code{"12C"}.
 \item Rows are ordered by ID, then \code{start}, then code number.
 }
