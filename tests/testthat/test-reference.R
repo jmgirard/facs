@@ -74,3 +74,42 @@ testthat::test_that("agree_description() matches the reference", {
     ref_agree_description(b1, b2, scheme = small)
   )
 })
+
+testthat::test_that("compare_to_prototypes() matches the reference", {
+  x <- codings[1:300]
+  for (out in c("all", "exact", "closest")) {
+    testthat::expect_identical(
+      suppressWarnings(compare_to_prototypes(x, scheme_full, output = out)),
+      suppressWarnings(ref_compare_to_prototypes(x, scheme_full, output = out))
+    )
+    testthat::expect_identical(
+      suppressWarnings(compare_to_prototypes(x, scheme_aus_o, output = out)),
+      suppressWarnings(ref_compare_to_prototypes(x, scheme_aus_o, output = out))
+    )
+    testthat::expect_identical(
+      suppressMessages(compare_to_prototypes(
+        x, small, uncoded = "omit", output = out
+      )),
+      suppressMessages(ref_compare_to_prototypes(
+        x, small, uncoded = "omit", output = out
+      ))
+    )
+  }
+  du <- prototypes[prototypes$source == "du2014", ]
+  named <- coding(c(a = "6+12", b = NA))
+  testthat::expect_identical(
+    compare_to_prototypes(named, scheme_full, proto = du),
+    ref_compare_to_prototypes(named, scheme_full, proto = du)
+  )
+  none <- suppressWarnings(
+    scheme(list(occurrence = 99, intensity = numeric(), asymmetry = numeric()))
+  )
+  testthat::expect_identical(
+    suppressMessages(suppressWarnings(
+      compare_to_prototypes(named, none, proto = du, uncoded = "omit")
+    )),
+    suppressMessages(suppressWarnings(
+      ref_compare_to_prototypes(named, none, proto = du, uncoded = "omit")
+    ))
+  )
+})
