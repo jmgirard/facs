@@ -126,7 +126,10 @@ compare_to_prototypes <- function(
   }
   # An NA coding was not coded, so it cannot be scored against anything
   not_coded <- is.na(x)
-  out[not_coded] <- lapply(out[not_coded], function(xi) replace(xi, TRUE, NA_real_))
+  out[not_coded] <- lapply(out[not_coded], function(xi) {
+    xi[] <- NA_real_
+    xi
+  })
 
   # Reduce output if requested
   if (output == "exact") {

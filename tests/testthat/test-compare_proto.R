@@ -69,4 +69,11 @@ testthat::test_that("an NA coding scores NA for every configuration", {
     testthat::expect_equal(out[[1]], c(joy_1 = 1))
     testthat::expect_length(out[[2]], 0)
   }
+  # With every configuration dropped, an NA coding gets no scores either
+  s <- scheme(list(occurrence = 12, intensity = numeric(), asymmetry = numeric()))
+  out <- suppressMessages(compare_to_prototypes(coding(c("12", NA)), s,
+    proto = data.frame(emotion = "pride", config_num = 1L, code = "53+64"),
+    uncoded = "omit"))
+  testthat::expect_length(out[[1]], 0)
+  testthat::expect_length(out[[2]], 0)
 })
