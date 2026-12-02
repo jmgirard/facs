@@ -12,7 +12,10 @@ schemes are included. Timed events with start and stop times or frames
 can be converted to and from codings in temporal bins such as video
 frames. Agreement between coders on occurrence is measured as specific
 agreement (agreement on which codes were present), including for binned
-codings whose coders covered different stretches. Codings can also be
+codings whose coders covered different stretches. Agreement on intensity
+letters is measured as exact agreement and with chance-adjusted
+statistics for any number of coders, and agreement on when events start
+and stop is measured within tolerance windows. Codings can also be
 compared on occurrence to 586 emotion configurations (prototypes and
 their variants) from five published sources, and reference data list the
 official FACS codes, mutually exclusive code pairs, and the prefix and

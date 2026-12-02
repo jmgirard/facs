@@ -64,7 +64,13 @@ in that event.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">agree_description</span><span class="op">(</span><span class="va">...</span>, <span class="va">scheme</span>, event_names <span class="op">=</span> <span class="cn">NULL</span>, coder_names <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">agree_description</span><span class="op">(</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  <span class="va">scheme</span>,</span>
+<span>  event_names <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  coder_names <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  match_intensity <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -94,6 +100,12 @@ the bins have an <code>id</code> column.</p></dd>
 <dt id="arg-coder-names">coder_names<a class="anchor" aria-label="anchor" href="#arg-coder-names"></a></dt>
 <dd><p>Optional names for the coders. Defaults to <code>C1</code>, <code>C2</code>,
 and so on, padded the same way.</p></dd>
+
+
+<dt id="arg-match-intensity">match_intensity<a class="anchor" aria-label="anchor" href="#arg-match-intensity"></a></dt>
+<dd><p><code>TRUE</code> to count a code that coders scored at
+different intensity letters as a disagreement, or <code>FALSE</code> (the default)
+to compare occurrence only.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -133,6 +145,23 @@ each coder's data frame of bins instead of a coding. The bins are matched by
 ID and time with <code><a href="align_bins.html">align_bins()</a></code>, so the coders' events need not span the
 same bins. Each bin any coder has becomes one event, and a coder without
 that bin is left out of it, as with an <code>NA</code> coding.</p>
+<p>With <code>match_intensity = TRUE</code>, a code in both <code>scheme$occurrence</code> and
+<code>scheme$intensity</code> counts as agreed only when coders mark it present with
+the same intensity letter, and a code given without a letter matches only
+another without one. So <code>"12B"</code> against <code>"12C"</code>, or <code>"12"</code> against
+<code>"12C"</code>, counts as a disagreement on 12: both coders' marks count toward
+the total, and neither is matched. This is how the
+FACS Investigator's Guide recalculated its agreement ratios with a
+difference in intensity counted as a disagreement (Ekman, Friesen, &amp;
+Hager, 2002, p. 21). Codes outside <code>scheme$intensity</code> are compared on
+occurrence alone. With three or more coders, a code in an event counts
+the pairs of coders who marked it present at the same letter. See
+<code><a href="agree_intensity.html">agree_intensity()</a></code> for agreement on the letters themselves.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Ekman, P., Friesen, W. V., &amp; Hager, J. C. (2002). Facial
+action coding system: Investigator's guide. Research Nexus.</p>
     </div>
 
     <div class="section level2">
@@ -169,6 +198,14 @@ that bin is left out of it, as with an <code>NA</code> coding.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Drop One</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> drop_C1 drop_C2 drop_C3 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   0.667   0.778   0.889 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Count a difference in intensity letter as a disagreement</span></span></span>
+<span class="r-in"><span><span class="va">s12</span> <span class="op">&lt;-</span> <span class="fu"><a href="scheme.html">scheme</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>occurrence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span>, intensity <span class="op">=</span> <span class="fl">12</span>, asymmetry <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">agree_description</span><span class="op">(</span><span class="fu"><a href="coding.html">coding</a></span><span class="op">(</span><span class="st">"1+12B"</span><span class="op">)</span>, <span class="fu"><a href="coding.html">coding</a></span><span class="op">(</span><span class="st">"1+12C"</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="va">s12</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-in"><span><span class="fu">agree_description</span><span class="op">(</span><span class="fu"><a href="coding.html">coding</a></span><span class="op">(</span><span class="st">"1+12B"</span><span class="op">)</span>, <span class="fu"><a href="coding.html">coding</a></span><span class="op">(</span><span class="st">"1+12C"</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="va">s12</span>,</span></span>
+<span class="r-in"><span>  match_intensity <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.5</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Bins from coders whose events span different stretches</span></span></span>
 <span class="r-in"><span><span class="va">bins1</span> <span class="op">&lt;-</span> <span class="fu"><a href="events_to_bins.html">events_to_bins</a></span><span class="op">(</span></span></span>

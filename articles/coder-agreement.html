@@ -74,18 +74,20 @@ the same ratio the FACS Investigator’s Guide used in its reliability
 study (Ekman, Friesen, &amp; Hager, 2002). This article explains what
 specific agreement is, how <code><a href="../reference/agree_description.html">agree_description()</a></code> applies it
 to several events, to three or more coders, to missing codings, and to
-bins, and how to read each part of its result. It covers agreement on
-occurrence only, not on intensity, asymmetry, or when an action starts
-and stops. It expands on the “Agreement between coders” section of the
-<a href="facs.html">Get started</a> article, and it assumes you know
-coding strings, schemes, and <code><a href="../reference/occurrence.html">occurrence()</a></code> from there.</p>
+bins, and how to read each part of its result. Later sections cover
+agreement on intensity, with <code><a href="../reference/agree_intensity.html">agree_intensity()</a></code>, and on when
+an action starts and stops, with <code><a href="../reference/agree_timing.html">agree_timing()</a></code>. The
+article does not cover agreement on asymmetry. It expands on the
+“Agreement between coders” section of the <a href="facs.html">Get
+started</a> article, and it assumes you know coding strings, schemes,
+and <code><a href="../reference/occurrence.html">occurrence()</a></code> from there.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://jmgirard.github.io/facs/">facs</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="specific-agreement">Specific agreement<a class="anchor" aria-label="anchor" href="#specific-agreement"></a>
 </h2>
-<p>Every example in this article uses one scheme, which covers 13 AUs
-for occurrence:</p>
+<p>Every example up to the section on matching intensity letters uses
+one scheme, which covers 13 AUs for occurrence:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">my_scheme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/scheme.html">scheme</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -478,6 +480,261 @@ give a value counts for more. To get agreement for each video, call
 <code><a href="../reference/agree_description.html">agree_description()</a></code> on each video’s bins in turn.</p>
 </div>
 <div class="section level2">
+<h2 id="matching-intensity-letters">Matching intensity letters<a class="anchor" aria-label="anchor" href="#matching-intensity-letters"></a>
+</h2>
+<p>FACS scores the intensity of some codes with a letter from A to E, as
+in 12B. By default, <code><a href="../reference/agree_description.html">agree_description()</a></code> compares occurrence
+only, so a coder who scored 12B and one who scored 12C agree on 12. To
+count a difference in intensity letter as a disagreement, set
+<code>match_intensity = TRUE</code>. This works on the codes in both the
+scheme’s occurrence and intensity vectors, and the intensity vector is
+empty in <code>my_scheme</code>. This scheme adds 6, 12, and 25 for
+intensity:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">int_scheme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/scheme.html">scheme</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    occurrence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">7</span>, <span class="fl">12</span>, <span class="fl">15</span>, <span class="fl">16</span>, <span class="fl">17</span>, <span class="fl">22</span>, <span class="fl">25</span>, <span class="fl">26</span><span class="op">)</span>,</span>
+<span>    intensity  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">12</span>, <span class="fl">25</span><span class="op">)</span>,</span>
+<span>    asymmetry  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Here two coders coded six events:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">i1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6B+12C"</span>, <span class="st">"6C+12D"</span>, <span class="st">"12B"</span>, <span class="st">"12A+25"</span>, <span class="st">"6+12B"</span>, <span class="st">"12C"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">i2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6B+12B"</span>, <span class="st">"6C+12D"</span>, <span class="st">"12B"</span>, <span class="st">"12A+25B"</span>, <span class="st">"12B"</span>, <span class="st">"12E"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ad_occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span><span class="va">i1</span>, <span class="va">i2</span>, scheme <span class="op">=</span> <span class="va">int_scheme</span><span class="op">)</span></span>
+<span><span class="va">ad_int</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span></span>
+<span>  <span class="va">i1</span>, <span class="va">i2</span>,</span>
+<span>  scheme <span class="op">=</span> <span class="va">int_scheme</span>,</span>
+<span>  match_intensity <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">ad_occ</span><span class="op">$</span><span class="va">per_event</span></span>
+<span><span class="co">#&gt;        E1        E2        E3        E4        E5        E6 </span></span>
+<span><span class="co">#&gt; 1.0000000 1.0000000 1.0000000 1.0000000 0.6666667 1.0000000</span></span>
+<span><span class="va">ad_int</span><span class="op">$</span><span class="va">per_event</span></span>
+<span><span class="co">#&gt;        E1        E2        E3        E4        E5        E6 </span></span>
+<span><span class="co">#&gt; 0.5000000 1.0000000 1.0000000 0.5000000 0.6666667 0.0000000</span></span></code></pre></div>
+<p>With <code>match_intensity = TRUE</code>, a code in both the
+occurrence and the intensity vectors counts as agreed only when both
+coders marked it present with the same letter. A code scored without a
+letter matches only another without one. So 12C against 12B, or 25
+against 25B, counts as a disagreement: both coders’ marks count toward
+the total, and neither is matched. In E1, the coders agree on 6B but not
+on 12, so they agree on 1 code out of 2 + 2 = 4, and E1 is 2 × 1 / 4 =
+0.5 in place of 1. E4 is 0.5 for the same reason, with 25 in place of
+12. In E6, the only code is 12, scored C by one coder and E by the
+other, so E6 is 2 × 0 / 2 = 0. E5 does not change: the first coder
+scored 6 and the second did not, which is a disagreement either way.
+Codes outside the intensity vector are compared on occurrence alone.
+<code>per_code</code>, <code>per_pair</code>, and <code>drop_one</code>
+change in the same way, so code 12’s agreement falls from 1 to 0.667 and
+code 25’s from 1 to 0.</p>
+<p>The overall agreement falls from (1 + 1 + 1 + 1 + 0.667 + 1) / 6 =
+0.944 to (0.5 + 1 + 1 + 0.5 + 0.667 + 0) / 6 = 0.611:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ad_occ</span><span class="op">$</span><span class="va">overall</span></span>
+<span><span class="co">#&gt; [1] 0.9444444</span></span>
+<span><span class="va">ad_int</span><span class="op">$</span><span class="va">overall</span></span>
+<span><span class="co">#&gt; [1] 0.6111111</span></span></code></pre></div>
+<p>The Investigator’s Guide recalculated its agreement ratios in this
+way, with a difference in intensity counted as a total disagreement.
+Comparing each of six coders with the experts’ scoring across 34 events,
+the mean ratio was 0.778, against 0.822 when intensity was ignored
+(Ekman, Friesen, &amp; Hager, 2002, p. 21).</p>
+<p>With three or more coders, the checks from the section on three or
+more coders work the same way: a check is matched only when the other
+coder marked the code with the same letter.</p>
+</div>
+<div class="section level2">
+<h2 id="agreement-on-intensity">Agreement on intensity<a class="anchor" aria-label="anchor" href="#agreement-on-intensity"></a>
+</h2>
+<p><code>match_intensity</code> puts occurrence and intensity into one
+number. <code><a href="../reference/agree_intensity.html">agree_intensity()</a></code> measures agreement on the letters
+alone. For each code in the scheme’s intensity vector, it looks at the
+events where two or more coders scored the code with a letter, and it
+compares only those coders’ letters. A coder is left out of an event for
+a code when they did not score the code, scored it without a letter,
+have an <code>NA</code> coding, or hide the code with a visibility code.
+So coders who disagree on whether a code occurred do not lower agreement
+on its intensity. Here are the same two coders:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/agree_intensity.html">agree_intensity</a></span><span class="op">(</span><span class="va">i1</span>, <span class="va">i2</span>, scheme <span class="op">=</span> <span class="va">int_scheme</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    code          statistic  estimate events</span></span>
+<span><span class="co">#&gt; 1     6              exact 1.0000000      2</span></span>
+<span><span class="co">#&gt; 2     6         within_one 1.0000000      2</span></span>
+<span><span class="co">#&gt; 3     6          bennett_s 1.0000000      2</span></span>
+<span><span class="co">#&gt; 4     6           scott_pi 1.0000000      2</span></span>
+<span><span class="co">#&gt; 5     6 krippendorff_alpha 1.0000000      2</span></span>
+<span><span class="co">#&gt; 6     6            gwet_ac 1.0000000      2</span></span>
+<span><span class="co">#&gt; 7    12              exact 0.6666667      6</span></span>
+<span><span class="co">#&gt; 8    12         within_one 0.8333333      6</span></span>
+<span><span class="co">#&gt; 9    12          bennett_s 0.5833333      6</span></span>
+<span><span class="co">#&gt; 10   12           scott_pi 0.5471698      6</span></span>
+<span><span class="co">#&gt; 11   12 krippendorff_alpha 0.5849057      6</span></span>
+<span><span class="co">#&gt; 12   12            gwet_ac 0.5914894      6</span></span>
+<span><span class="co">#&gt; 13   25              exact        NA      0</span></span>
+<span><span class="co">#&gt; 14   25         within_one        NA      0</span></span>
+<span><span class="co">#&gt; 15   25          bennett_s        NA      0</span></span>
+<span><span class="co">#&gt; 16   25           scott_pi        NA      0</span></span>
+<span><span class="co">#&gt; 17   25 krippendorff_alpha        NA      0</span></span>
+<span><span class="co">#&gt; 18   25            gwet_ac        NA      0</span></span></code></pre></div>
+<p>The result has one row per code and statistic, for each code in the
+intensity vector that at least one coder scored. <code>events</code> is
+the number of events compared. Both coders gave 12 a letter in all six
+events. Code 6 has 2 events, E1 and E2: in E5 the first coder scored 6
+without a letter and the second did not score it. Code 25 has none,
+since only the second coder gave it a letter, in E4, so its estimates
+are <code>NA</code>.</p>
+<p><code>exact</code> is the share of events where the letters match.
+For code 12, the letters match in E2 to E5 and differ in E1 (C and B)
+and E6 (C and E), so <code>exact</code> is 4 / 6 = 0.667. This is the
+measure the Guide reported for intensity, where coders gave the same
+letter 55% of the time (p. 21). <code>within_one</code> is the share of
+events where the letters are at most one level apart, as C and B are.
+Only E6 is further apart, so <code>within_one</code> is 5 / 6 = 0.833.
+With three or more coders, each event gives the share of its pairs of
+coders who gave the same letter, or letters at most one level apart, and
+<code>exact</code> and <code>within_one</code> are the means of these
+over the events.</p>
+<p>The other four statistics adjust for the agreement coders would reach
+by chance: Bennett’s S, Scott’s pi (which is Fleiss’ kappa),
+Krippendorff’s alpha, and Gwet’s AC1. Each is (observed − chance) / (1 −
+chance), and they differ in how they estimate chance agreement.
+Bennett’s S counts each of the five letters as equally likely, so chance
+agreement is 1 / 5 = 0.2, and for code 12 it is (0.667 − 0.2) / (1 −
+0.2) = 0.583. The other three estimate chance agreement from how often
+the coders used each letter. Scott’s pi and Gwet’s AC also count the
+letters in events where only one coder gave one, as irrCAC does.
+<code><a href="../reference/agree_intensity.html">?agree_intensity</a></code> gives the formulas. All six statistics use
+Gwet’s formulas for any number of coders with missing ratings, and they
+match the values his irrCAC package gives (Gwet, 2026).</p>
+<p>By default, the chance-adjusted statistics give credit only when the
+letters match. <code>weights = "linear"</code> or
+<code>"quadratic"</code> also gives partial credit when they are close.
+With A to E numbered 1 to 5, linear weights give 1 − |k − l| / 4 for
+letters k and l, so C against B earns 0.75 and C against E earns 0.5.
+Quadratic weights give 1 − (k − l)² / 16. The five letters are always
+the five levels, whichever ones the coders used.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/agree_intensity.html">agree_intensity</a></span><span class="op">(</span><span class="va">i1</span>, <span class="va">i2</span>, scheme <span class="op">=</span> <span class="va">int_scheme</span>, weights <span class="op">=</span> <span class="st">"linear"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    code          statistic  estimate events</span></span>
+<span><span class="co">#&gt; 1     6              exact 1.0000000      2</span></span>
+<span><span class="co">#&gt; 2     6         within_one 1.0000000      2</span></span>
+<span><span class="co">#&gt; 3     6          bennett_s 1.0000000      2</span></span>
+<span><span class="co">#&gt; 4     6           scott_pi 1.0000000      2</span></span>
+<span><span class="co">#&gt; 5     6 krippendorff_alpha 1.0000000      2</span></span>
+<span><span class="co">#&gt; 6     6            gwet_ac 1.0000000      2</span></span>
+<span><span class="co">#&gt; 7    12              exact 0.6666667      6</span></span>
+<span><span class="co">#&gt; 8    12         within_one 0.8333333      6</span></span>
+<span><span class="co">#&gt; 9    12          bennett_s 0.6875000      6</span></span>
+<span><span class="co">#&gt; 10   12           scott_pi 0.6129032      6</span></span>
+<span><span class="co">#&gt; 11   12 krippendorff_alpha 0.6451613      6</span></span>
+<span><span class="co">#&gt; 12   12            gwet_ac 0.7209302      6</span></span>
+<span><span class="co">#&gt; 13   25              exact        NA      0</span></span>
+<span><span class="co">#&gt; 14   25         within_one        NA      0</span></span>
+<span><span class="co">#&gt; 15   25          bennett_s        NA      0</span></span>
+<span><span class="co">#&gt; 16   25           scott_pi        NA      0</span></span>
+<span><span class="co">#&gt; 17   25 krippendorff_alpha        NA      0</span></span>
+<span><span class="co">#&gt; 18   25            gwet_ac        NA      0</span></span></code></pre></div>
+<p><code>exact</code> and <code>within_one</code> do not change. For
+code 12, observed agreement is now (0.75 + 1 + 1 + 1 + 1 + 0.5) / 6 =
+0.875. Chance agreement for Bennett’s S rises too, to 0.6, since close
+letters also earn credit by chance, so S is (0.875 − 0.6) / (1 − 0.6) =
+0.688. With weights other than identity, <code>gwet_ac</code> is Gwet’s
+AC2, his name for the statistic with weights.</p>
+<p>A chance-adjusted statistic is <code>NaN</code> when its chance
+agreement is 1, as when every coder gave every event the same letter.
+The result gives each code on its own and has no row that pools the
+codes. <code><a href="../reference/agree_intensity.html">agree_intensity()</a></code> also takes each coder’s data frame
+of bins, as <code><a href="../reference/agree_description.html">agree_description()</a></code> does, and then each bin is
+an event.</p>
+</div>
+<div class="section level2">
+<h2 id="agreement-on-timing">Agreement on timing<a class="anchor" aria-label="anchor" href="#agreement-on-timing"></a>
+</h2>
+<p><code><a href="../reference/agree_description.html">agree_description()</a></code> on bins measures whether coders
+agree on which codes are present at each moment.
+<code><a href="../reference/agree_timing.html">agree_timing()</a></code> asks how often two coders placed an event’s
+start (onset) and end (offset) at the same time, within a tolerance you
+choose, and counts an event that only one of them scored as a
+disagreement. Give it each coder’s timed events as data frames with the
+columns <code>code</code>, <code>start</code>, and <code>stop</code>,
+and optionally <code>id</code>, as <code><a href="../reference/events_to_bins.html">events_to_bins()</a></code> takes
+them. Here the first coder scored 6+12 from 1 to 3 seconds and 12 from 5
+to 6. The second scored 12 from 1.05 to 3.4, 6 from 1.3 to 2.95, 12 from
+5.6 to 6.05, and 12 again from 8 to 8.5:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">t1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6+12"</span>, <span class="st">"12"</span><span class="op">)</span>, start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>, stop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">t2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  code  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"12"</span>, <span class="st">"6"</span>, <span class="st">"12"</span>, <span class="st">"12"</span><span class="op">)</span>,</span>
+<span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.05</span>, <span class="fl">1.3</span>, <span class="fl">5.6</span>, <span class="fl">8</span><span class="op">)</span>,</span>
+<span>  stop  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.4</span>, <span class="fl">2.95</span>, <span class="fl">6.05</span>, <span class="fl">8.5</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">at</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_timing.html">agree_timing</a></span><span class="op">(</span><span class="va">t1</span>, <span class="va">t2</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span>, tolerance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">at</span></span>
+<span><span class="co">#&gt;   coder1 coder2 code tolerance events paired     onset    offset      both</span></span>
+<span><span class="co">#&gt; 1     C1     C2    6       0.1      1      1 0.0000000 1.0000000 0.0000000</span></span>
+<span><span class="co">#&gt; 2     C1     C2    6       0.5      1      1 1.0000000 1.0000000 1.0000000</span></span>
+<span><span class="co">#&gt; 3     C1     C2   12       0.1      3      2 0.3333333 0.3333333 0.0000000</span></span>
+<span><span class="co">#&gt; 4     C1     C2   12       0.5      3      2 0.3333333 0.6666667 0.3333333</span></span></code></pre></div>
+<p>A row coded 6+12 is an event of 6 and an event of 12 with the same
+times, so the first coder has one event of 6 and two of 12. Only codes
+in the scheme’s occurrence vector are compared. For each pair of coders,
+<code><a href="../reference/agree_timing.html">agree_timing()</a></code> pairs each event with at most one event of
+the other coder: one with the same code number, ignoring a prefix such
+as L and any intensity letter, and the same ID, that overlaps it in
+time. When an event could pair with more than one, the events that
+overlap the longest are paired first. An event left unpaired counts as
+one the other coder missed, even when it overlaps an event the other
+coder scored that was paired with a longer overlap, as when one coder
+scored an action as one event and the other split it in two.</p>
+<p>Here the two events of 6 pair, and so do the coders’ first 12s and
+their second 12s. The second coder’s 12 from 8 to 8.5 overlaps nothing,
+so it is unpaired. <code>events</code> counts a pair once and each
+unpaired event once, so code 12 has 3 events, and <code>paired</code>
+counts the 2 pairs.</p>
+<p>The onset of a pair agrees within a tolerance when the two starts
+differ by no more than it, and the offset agrees when the two stops do.
+<code>onset</code>, <code>offset</code>, and <code>both</code> are
+shares of <code>events</code>. For code 12 with a tolerance of 0.5, the
+first pair’s starts differ by 0.05 and their stops by 0.4, so both
+agree. The second pair’s starts differ by 0.6 and their stops by 0.05,
+so only the offset agrees. The unpaired event agrees on nothing. So
+<code>onset</code> is 1 / 3 = 0.333, <code>offset</code> is 2 / 3 =
+0.667, and <code>both</code> is 1 / 3 = 0.333. With a tolerance of 0.1,
+the first pair’s offset no longer agrees, so <code>offset</code> falls
+to 1 / 3 and <code>both</code> to 0. For code 6, the starts differ by
+0.3 and the stops by 0.05, so only the offset agrees within 0.1, and
+both agree within 0.5.</p>
+<p>Because an event only one coder scored counts against agreement,
+these shares follow the way the Guide reported agreement on locating
+events (pp. 23–24, Table 2-4). It gave the percent of events whose start
+agreed within 1/10 and 1/2 second, whose end agreed within 1/10 and 1/2
+second, and whose start and end both agreed within 1 and 2 seconds, out
+of all the events the coders scored, including events only one of them
+saw. With times in seconds, <code>tolerance = c(0.1, 0.5, 1, 2)</code>
+gives all four windows.</p>
+<p><code>tolerance</code> has no default, since it is in the same unit
+as <code>start</code> and <code>stop</code>. With
+<code>time = "continuous"</code>, the default, times are numbers in any
+unit, an event covers its start up to but not including its stop, and
+events that only touch do not overlap. With
+<code>time = "frames"</code>, times are whole frame numbers, the start
+and stop frames are both part of the event, and events that share a
+frame overlap. In frames of video at 30 frames per second, a tolerance
+of 3 is 1/10 second. With three or more coders, each pair of coders gets
+its own rows, named in <code>coder1</code> and <code>coder2</code>.</p>
+<p>The result gives each code on its own. To get one share across codes,
+weight each code’s share by its number of events:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">at05</span> <span class="op">&lt;-</span> <span class="va">at</span><span class="op">[</span><span class="va">at</span><span class="op">$</span><span class="va">tolerance</span> <span class="op">==</span> <span class="fl">0.5</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">at05</span><span class="op">$</span><span class="va">both</span> <span class="op">*</span> <span class="va">at05</span><span class="op">$</span><span class="va">events</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">at05</span><span class="op">$</span><span class="va">events</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.5</span></span></code></pre></div>
+<p>Code 6 has 1 event with <code>both</code> at 1, and code 12 has 3
+events with <code>both</code> at 0.333, so the pooled share is (1 × 1 +
+0.333 × 3) / 4 = 0.5.</p>
+</div>
+<div class="section level2">
 <h2 id="specific-agreement-on-your-own-matrix">Specific agreement on your own matrix<a class="anchor" aria-label="anchor" href="#specific-agreement-on-your-own-matrix"></a>
 </h2>
 <p><code><a href="../reference/agree_description.html">agree_description()</a></code> computes each of its values with
@@ -487,7 +744,7 @@ per coder, with <code>NA</code> for a thing a coder did not code. By
 default it measures agreement on the value 1, which in an occurrence
 matrix means present. Here the rows are the codes from the
 Investigator’s Guide example:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
 <span>  Ana <span class="op">=</span> <span class="fu"><a href="../reference/occurrence.html">occurrence</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+5+7+22"</span><span class="op">)</span>, <span class="va">my_scheme</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span>,</span>
 <span>  Ben <span class="op">=</span> <span class="fu"><a href="../reference/occurrence.html">occurrence</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+7+16"</span><span class="op">)</span>, <span class="va">my_scheme</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span></span>
@@ -521,6 +778,8 @@ on 8, so 2 × 8 / (9 + 10) = 0.842.</p>
 </h2>
 <p>Ekman, P., Friesen, W. V., &amp; Hager, J. C. (2002). <em>Facial
 action coding system: Investigator’s guide</em>. Research Nexus.</p>
+<p>Gwet, K. L. (2026). <em>irrCAC: Computing chance-corrected agreement
+coefficients (CAC)</em> (R package version 1.4). <a href="https://CRAN.R-project.org/package=irrCAC" class="external-link uri">https://CRAN.R-project.org/package=irrCAC</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

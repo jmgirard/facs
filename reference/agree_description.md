@@ -13,7 +13,13 @@ the agreement on that code in that event.
 ## Usage
 
 ``` r
-agree_description(..., scheme, event_names = NULL, coder_names = NULL)
+agree_description(
+  ...,
+  scheme,
+  event_names = NULL,
+  coder_names = NULL,
+  match_intensity = FALSE
+)
 ```
 
 ## Arguments
@@ -46,6 +52,12 @@ agree_description(..., scheme, event_names = NULL, coder_names = NULL)
 
   Optional names for the coders. Defaults to `C1`, `C2`, and so on,
   padded the same way.
+
+- match_intensity:
+
+  `TRUE` to count a code that coders scored at different intensity
+  letters as a disagreement, or `FALSE` (the default) to compare
+  occurrence only.
 
 ## Value
 
@@ -95,6 +107,25 @@ so the coders' events need not span the same bins. Each bin any coder
 has becomes one event, and a coder without that bin is left out of it,
 as with an `NA` coding.
 
+With `match_intensity = TRUE`, a code in both `scheme$occurrence` and
+`scheme$intensity` counts as agreed only when coders mark it present
+with the same intensity letter, and a code given without a letter
+matches only another without one. So `"12B"` against `"12C"`, or `"12"`
+against `"12C"`, counts as a disagreement on 12: both coders' marks
+count toward the total, and neither is matched. This is how the FACS
+Investigator's Guide recalculated its agreement ratios with a difference
+in intensity counted as a disagreement (Ekman, Friesen, & Hager, 2002,
+p. 21). Codes outside `scheme$intensity` are compared on occurrence
+alone. With three or more coders, a code in an event counts the pairs of
+coders who marked it present at the same letter. See
+[`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md)
+for agreement on the letters themselves.
+
+## References
+
+Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial action coding
+system: Investigator's guide. Research Nexus.
+
 ## Examples
 
 ``` r
@@ -130,6 +161,14 @@ summary(ad)
 #> # Drop One
 #> drop_C1 drop_C2 drop_C3 
 #>   0.667   0.778   0.889 
+
+# Count a difference in intensity letter as a disagreement
+s12 <- scheme(list(occurrence = c(1, 12), intensity = 12, asymmetry = 12))
+agree_description(coding("1+12B"), coding("1+12C"), scheme = s12)
+#> [1] 1
+agree_description(coding("1+12B"), coding("1+12C"), scheme = s12,
+  match_intensity = TRUE)
+#> [1] 0.5
 
 # Bins from coders whose events span different stretches
 bins1 <- events_to_bins(

@@ -129,10 +129,15 @@ frames.
 
 ## Agreement between coders
 
-Measure how well coders agree on which codes were present.
+Measure how well coders agree on which codes were present, on their
+intensity, and on when events start and stop.
 
 - [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
   : Measure agreement between coders on FACS occurrence
+- [`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md)
+  : Measure agreement between coders on FACS intensity
+- [`agree_timing()`](https://jmgirard.github.io/facs/reference/agree_timing.md)
+  : Measure agreement between coders on when FACS events start and stop
 - [`calc_specific_agreement()`](https://jmgirard.github.io/facs/reference/calc_specific_agreement.md)
   : Calculate specific agreement
 
