@@ -532,21 +532,30 @@ align_bins <- function(..., coder_names = NULL) {
 # helpers ----------------------------------------------------------------------
 
 # Splits each event into one row per code, with times as [start, stop)
-prep_events <- function(x, time) {
+prep_events <- function(x, time, call = rlang::caller_env()) {
   if (is.factor(x$code)) x$code <- as.character(x$code)
   if (!is.character(x$code) || anyNA(x$code)) {
-    cli::cli_abort("{.field code} must be a character column with no {.code NA}.")
+    cli::cli_abort(
+      "{.field code} must be a character column with no {.code NA}.",
+      call = call
+    )
   }
-  check_times(x, c("start", "stop"), whole = time == "frames")
+  check_times(x, c("start", "stop"), whole = time == "frames", call = call)
   if (time == "frames") {
     if (any(x$stop < x$start)) {
       rows <- which(x$stop < x$start)
-      cli::cli_abort("{.field stop} must not be before {.field start} (rows {rows}).")
+      cli::cli_abort(
+        "{.field stop} must not be before {.field start} (rows {rows}).",
+        call = call
+      )
     }
     x$stop <- x$stop + 1
   } else if (any(x$stop <= x$start)) {
     rows <- which(x$stop <= x$start)
-    cli::cli_abort("{.field stop} must be after {.field start} (rows {rows}).")
+    cli::cli_abort(
+      "{.field stop} must be after {.field start} (rows {rows}).",
+      call = call
+    )
   }
   codes <- strsplit(as.character(coding(x$code)), "+", fixed = TRUE)
   n <- lengths(codes)
@@ -563,7 +572,8 @@ prep_events <- function(x, time) {
 }
 
 # Two events of one code number cannot be active at the same time in one ID
-check_event_overlaps <- function(ev, exact = FALSE) {
+check_event_overlaps <- function(ev, exact = FALSE,
+                                 call = rlang::caller_env()) {
   key <- paste(match(ev$id, unique(ev$id)), ev$num)
   groups <- split(seq_len(nrow(ev)), key)
   for (g in groups) {
@@ -575,34 +585,44 @@ check_event_overlaps <- function(ev, exact = FALSE) {
     if (length(hit) > 0) {
       rows <- sort(ev$row[g[c(hit[1], hit[1] + 1)]])
       cli::cli_abort(
-        "Rows {rows[1]} and {rows[2]} overlap in time and share code number {ev$num[g[1]]}."
+        "Rows {rows[1]} and {rows[2]} overlap in time and share code number {ev$num[g[1]]}.",
+        call = call
       )
     }
   }
   invisible(TRUE)
 }
 
-check_data_frame <- function(x) {
+check_data_frame <- function(x, call = rlang::caller_env()) {
   if (!is.data.frame(x)) {
-    cli::cli_abort("{.arg x} must be a data frame.")
+    cli::cli_abort("{.arg x} must be a data frame.", call = call)
   }
 }
 
-check_columns <- function(x, cols) {
+check_columns <- function(x, cols, call = rlang::caller_env()) {
   missing <- setdiff(cols, names(x))
   if (length(missing) > 0) {
-    cli::cli_abort("{.arg x} must have the column{?s} {.field {missing}}.")
+    cli::cli_abort(
+      "{.arg x} must have the column{?s} {.field {missing}}.",
+      call = call
+    )
   }
 }
 
-check_times <- function(x, cols, whole = FALSE) {
+check_times <- function(x, cols, whole = FALSE, call = rlang::caller_env()) {
   for (col in cols) {
     v <- x[[col]]
     if (!is.numeric(v) || anyNA(v) || any(!is.finite(v))) {
-      cli::cli_abort("{.field {col}} must be finite numbers with no {.code NA}.")
+      cli::cli_abort(
+        "{.field {col}} must be finite numbers with no {.code NA}.",
+        call = call
+      )
     }
     if (whole && any(v != round(v))) {
-      cli::cli_abort("{.field {col}} must hold whole frame numbers.")
+      cli::cli_abort(
+        "{.field {col}} must hold whole frame numbers.",
+        call = call
+      )
     }
   }
 }
@@ -623,10 +643,11 @@ near <- function(a, b, exact = FALSE) {
   abs(a - b) <= 1e-9 * pmax(1, abs(a), abs(b))
 }
 
-check_id <- function(x) {
+check_id <- function(x, call = rlang::caller_env()) {
   if ("id" %in% names(x) && !is.atomic(x$id)) {
     cli::cli_abort(
-      "{.field id} must be an atomic column, such as character or numeric."
+      "{.field id} must be an atomic column, such as character or numeric.",
+      call = call
     )
   }
 }

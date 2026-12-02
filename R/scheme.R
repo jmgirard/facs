@@ -4,10 +4,10 @@ new_scheme <- function(x = list()) {
   structure(x, class = "facs_scheme")
 }
 
-validate_scheme <- function(x) {
+validate_scheme <- function(x, call = rlang::caller_env()) {
   # Check if x is a list
   if (!is.list(x)) {
-    cli::cli_abort("`x` must be a list.")
+    cli::cli_abort("`x` must be a list.", call = call)
   }
   # Check if the required elements exist in the list
   required_elements <- c("occurrence", "intensity", "asymmetry")
@@ -17,13 +17,17 @@ validate_scheme <- function(x) {
       paste(
         "`x` is missing the following elements:", 
         paste(missing_elements, collapse = ", ")
-      )
+      ),
+      call = call
     )
   }
   # Check if the elements are numeric vectors
   for (element in required_elements) {
     if (!is.numeric(x[[element]]) || !is.vector(x[[element]])) {
-      cli::cli_abort(paste0("`", element, "` must be a numeric vector."))
+      cli::cli_abort(
+        paste0("`", element, "` must be a numeric vector."),
+        call = call
+      )
     }
   }
   # Check for any non-standard codes
@@ -62,7 +66,7 @@ validate_scheme <- function(x) {
 #' summary(my_scheme)
 #' @export
 scheme <- function(x = list()) {
-  validate_scheme(new_scheme(x))
+  new_scheme(validate_scheme(x))
 }
 
 #' @method print facs_scheme

@@ -5,7 +5,7 @@ new_coding <- function(x = character()) {
   out
 }
 
-validate_coding <- function(x, error = TRUE) {
+validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
   # Remove all whitespace characters
   x <- gsub("\\s+", "", x)
   # Capitalize all letters
@@ -18,7 +18,7 @@ validate_coding <- function(x, error = TRUE) {
       paste(paste0('(', which(!ccx), ') "', x[!ccx], '"'), collapse = ", ")
     )
     if (error) {
-      cli::cli_abort(msg)
+      cli::cli_abort(msg, call = call)
     } else {
       cli::cli_alert_danger(msg)
       x[!ccx] <- NA_character_
@@ -39,7 +39,7 @@ validate_coding <- function(x, error = TRUE) {
       )
     )
     if (error) {
-      cli::cli_abort(msg)
+      cli::cli_abort(msg, call = call)
     } else {
       cli::cli_alert_danger(msg)
       x[!cdx] <- NA_character_
@@ -61,7 +61,7 @@ validate_coding <- function(x, error = TRUE) {
       ". Check `facs_exclusives` for the full list of exclusive codes."
     )
     if (error) {
-      cli::cli_abort(msg)
+      cli::cli_abort(msg, call = call)
     } else {
       cli::cli_alert_danger(msg)
       x[!cex] <- NA_character_
