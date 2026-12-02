@@ -20,12 +20,23 @@ knitr::opts_chunk$set(
 [![R-CMD-check](https://github.com/jmgirard/facs/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jmgirard/facs/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-The goal of {facs} is to provide tools in R for storing and manipulating data from
-the Facial Action Coding System (FACS) 2002 edition.
+facs is an R package for data coded with the 2002 edition of the Facial Action
+Coding System (FACS; Ekman, Friesen, & Hager, 2002). FACS coders describe a
+facial expression as a set of numbered codes, such as 12 for the lip corner
+puller, and write them as a coding string such as "1+2+L12C". A letter before a
+code number can mark the side or asymmetry of the action (L, left side only),
+and a letter after it gives the intensity, from A (trace) to E (maximum).
+
+The package reads and checks coding strings, records which codes a study coded
+(a scheme), and turns codings into occurrence, intensity, and asymmetry
+matrices for analysis. It also converts timed events, with start and stop times
+or frames, to and from codings in temporal bins such as video frames, measures
+agreement between coders on which codes were present, and compares codings to
+586 emotion configurations from five published sources.
 
 ## Installation
 
-You can install the development version of {facs} from [GitHub](https://github.com/) with:
+You can install the development version of facs from [GitHub](https://github.com/) with:
 
 ``` r
 # install.packages("pak")
@@ -33,49 +44,33 @@ pak::pak("jmgirard/facs")
 ```
 
 ## Example
+
+Each coding string describes one event. `coding()` cleans up the strings
+(removing spaces, capitalizing letters, and sorting codes by number) and checks
+that they are valid, and a scheme lists which codes were coded for
+occurrence, intensity, and asymmetry. `occurrence()` then gives one row per
+event and one column per code, with 1 if the code is present and 0 if not.
+
 ```{r}
 library("facs")
-```
 
-### Step 1: Define your coding scheme
-```{r}
-# Which behaviors were coded for occurrence, intensity, and asymmetry?
+x <- coding(c(" 12B+ 1 +L2", "6+12C+25"))
+x
+
 my_scheme <- scheme(
   list(
-    occurrence = c(1, 2, 4, 6, 9, 10, 12, 14, 20, 25),
+    occurrence = c(1, 2, 6, 12, 25),
     intensity  = c(6, 12),
-    asymmetry  = c(2, 6, 10, 12, 14, 20)
+    asymmetry  = c(2, 12)
   )
 )
-my_scheme
+
+occurrence(x, my_scheme)
 ```
 
-### Step 2: Convert your coding from character
-```{r}
-# Clean up messy codes and set class
-messy_codes <- c(" 12B+ 1 +L2", "T20 + 25")
-clean_codes <- coding(messy_codes)
-clean_codes
-```
+`intensity()` and `asymmetry()` give the other two matrices from the same
+scheme.
 
-### Step 3: Generate coding matrixes
-```{r}
-# Generate occurrence matrix
-occurrence(clean_codes, my_scheme)
-
-# Generate intensity matrix
-intensity(clean_codes, my_scheme)
-
-# Generate asymmetry matrix
-asymmetry(clean_codes, my_scheme)
-```
-
-### Step 4: Compute occurrence agreement
-```{r}
-coder1 <- coding(c("1+4+9", "6+7+12+25"))
-coder2 <- coding(c("1+4+10", "6+12+25"))
-coder3 <- coding(c(NA, "7+12+25"))
-ad <- agree_description(coder1, coder2, coder3, scheme = my_scheme)
-print(ad)
-summary(ad)
-```
+For a longer tour, see the [Get started](https://jmgirard.github.io/facs/articles/facs.html)
+vignette. The [function reference](https://jmgirard.github.io/facs/reference/)
+lists every function and dataset in the package.
