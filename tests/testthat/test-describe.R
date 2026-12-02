@@ -141,3 +141,9 @@ testthat::test_that("cooccur_codes() gives no rows with fewer than two codes", {
     c("code1", "code2", "n", "both", "rate", "conditional"))
   testthat::expect_type(d$code1, "integer")
 })
+
+testthat::test_that("describe_codes() and cooccur_codes() refuse a repeated code", {
+  s <- scheme(list(occurrence = c(1, 1, 12), intensity = 12, asymmetry = 12))
+  testthat::expect_error(describe_codes(coding("1+12"), s), "twice")
+  testthat::expect_error(cooccur_codes(coding("1+12"), s), "twice")
+})

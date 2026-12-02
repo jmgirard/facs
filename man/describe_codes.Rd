@@ -49,7 +49,8 @@ events, the runs of bins that hold it, and how long they last.
 Each event's occurrence of a code is read as in \code{\link[=occurrence]{occurrence()}}: 1 when the
 code is present, 0 when it is absent, and \code{NA} when the coding is \code{NA}
 (uncoded) or a visibility code hides the code, as 73 (entire face not
-visible) hides every code the coding does not also hold. An event where a code is \code{NA} is left out of
+visible) hides the codes of the brows, eyes, and lower face that the
+coding does not also hold. An event where a code is \code{NA} is left out of
 all of that code's counts, so \code{n} is the number of events where the code
 could be scored.
 
@@ -61,9 +62,8 @@ is the share of the scored bins that hold the code. For bins of one width,
 as \code{\link[=events_to_bins]{events_to_bins()}} makes them, this is the share of the scored time.
 \code{events} counts runs of bins instead. An event is a run of consecutive bins
 that hold the code number, ignoring prefix and intensity letters, so
-\code{"12B"} followed by \code{"12C"} is one event. This is how \code{\link[=agree_timing]{agree_timing()}}
-matches events, and unlike \code{\link[=bins_to_events]{bins_to_events()}}, which splits a run where a
-letter changes. A run ends at a bin without the code, at a bin where the
+\code{"12B"} followed by \code{"12C"} is one event, unlike in \code{\link[=bins_to_events]{bins_to_events()}},
+which splits a run where a letter changes. A run ends at a bin without the code, at a bin where the
 code is \code{NA}, or at a gap between bins (a bin whose \code{start} is not the
 previous bin's \code{stop}, or a skipped frame number). Runs never join across
 IDs, even when \code{by_id = FALSE} pools them. The bins are sorted by ID and

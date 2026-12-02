@@ -49,7 +49,7 @@ the share of the scored time when both codes are present.
 
 The result has one row per ordered pair of different codes, so each pair
 appears twice, as 1 then 12 and as 12 then 1. \code{n} and \code{both} are the same
-for both orders, but \code{conditional} is not. For 1 then 12, it is the share
+for both orders, but \code{conditional} can differ. For 1 then 12, it is the share
 of the events with 1 present that also hold 12. For 12 then 1, it is the
 share of the events with 12 present that also hold 1. In each case, only
 events where the second code could be scored count.
@@ -60,11 +60,11 @@ order of \code{scheme$occurrence}. With \code{by_id = TRUE}, every ID gets a row
 every pair, even a pair whose codes it never holds, as in
 \code{\link[=describe_codes]{describe_codes()}}.
 
-To see the result as a matrix with one row per \code{code1} and one column per
-\code{code2}, use \code{xtabs(conditional ~ code1 + code2, data = out)} or
-\code{tidyr::pivot_wider()}. The diagonal is then empty (0 from \code{xtabs()}),
-since each code's own base rate is in \code{\link[=describe_codes]{describe_codes()}}, and \code{xtabs()}
-prints a pair whose \code{conditional} is \code{NA} as a blank cell.
+To see a result with \code{by_id = FALSE} as a matrix with one row per \code{code1}
+and one column per \code{code2}, use
+\code{xtabs(conditional ~ code1 + code2, data = out)} or
+\code{tidyr::pivot_wider(out, id_cols = code1, names_from = code2, values_from = conditional)}. The diagonal is then empty (0 from
+\code{xtabs()}), since each code's own base rate is in \code{\link[=describe_codes]{describe_codes()}}.
 }
 \examples{
 s <- scheme(list(occurrence = c(1, 6, 12, 25), intensity = 12,

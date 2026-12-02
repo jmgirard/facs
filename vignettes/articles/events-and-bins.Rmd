@@ -353,8 +353,7 @@ that is never present gets no row.
 
 `events` counts runs of consecutive bins that hold the code. Letters are
 ignored here, so AU 12 in video a, from 0 to 2.5 seconds, is one event even
-though it gains the letter C at 1 second. This is how
-`agree_timing()` matches events, while `bins_to_events()` would give two
+though it gains the letter C at 1 second. `bins_to_events()` would give two
 events. The `duration_` columns describe how long the events last, in the
 unit of the bins, here seconds. AU 12 has two events, of 2.5 and 2 seconds.
 An event cut off at the start or end of a coded stretch is counted at the
@@ -372,7 +371,9 @@ by_video
 Video b has rows for AUs 1 and 2, with `present` 0, even though it never
 shows them. Every video gets a row for every code present in any video, so
 the counts summed over videos equal the counts from `by_id = FALSE`, and you
-can average the rates across videos, giving each video the same weight:
+can average the rates across videos, giving each video the same weight. A
+video where a code could never be scored has `rate` `NA` for it, and
+`aggregate()` leaves that video out of the code's mean:
 
 ```{r}
 aggregate(rate ~ code, data = by_video, FUN = mean)
@@ -388,7 +389,8 @@ co
 
 `n` is the number of bins where both codes could be scored, `both` is the
 number that hold both, and `rate` is `both / n`. `conditional` is the share
-of the bins that hold `code1` that also hold `code2`. AU 6 is present in
+of the bins that hold `code1`, where `code2` could be scored, that also
+hold `code2`. AU 6 is present in
 four bins, and AU 12 is present in two of them, so the row for 6 then 12
 has `conditional` 0.5. AU 12 is present in nine bins, and AU 6 in two of
 them, so the row for 12 then 6 has 0.22. This is why each pair appears in
@@ -401,9 +403,9 @@ columns, use `xtabs()`:
 round(xtabs(conditional ~ code1 + code2, data = co), 2)
 ```
 
-The diagonal is 0 because `xtabs()` fills empty cells with 0, and a pair
-whose `conditional` is `NA` would print as a blank cell. A code's own base
-rate is in `describe_codes()`.
+The diagonal is 0 because `xtabs()` fills empty cells with 0. A code's own
+base rate is in `describe_codes()`. With `by_id = TRUE`, give `xtabs()` one
+video's rows at a time, since it adds up the rows of each cell.
 
 Both functions also take codings, one per photo or clip. Each coding is then
 one event, so `events` equals `present`, and the duration columns are `NA`.
