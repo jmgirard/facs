@@ -7,6 +7,7 @@
 
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![R-CMD-check](https://github.com/jmgirard/facs/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jmgirard/facs/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 The goal of {facs} is to provide tools in R for storing and manipulating
