@@ -10,9 +10,9 @@ coded this way, following the 2002 edition of FACS.
 This article goes through the steps in the order you would take them
 with your own data. First you read your coding strings into R, then you
 say which codes your study coded, and then you turn the codings into
-matrices you can analyze. After that come three short examples: timed
-events, agreement between coders, and comparing codings to emotion
-prototypes.
+matrices you can analyze. After that come four short examples: timed
+events, describing codes, agreement between coders, and comparing
+codings to emotion prototypes.
 
 The package is not on CRAN yet. You can install the development version
 from GitHub with:
@@ -77,6 +77,28 @@ coding(c("12+12", "5+43", "6+12"), error = FALSE)
 the form of each code, not whether its number is an official FACS code.
 To look up a code’s name, use `facs_codes`, which lists the 73 official
 codes.
+
+[`tidy()`](https://generics.r-lib.org/reference/tidy.html) turns codings
+into one data frame with one row per code. `event` is the position of
+the coding, `number` is the code number, and `prefix` and `intensity`
+hold the code’s letters, or `NA` if it has none. An `NA` coding gets one
+row that is `NA` in all but `event`, so every event appears:
+
+``` r
+
+tidy(x)
+#>    event number prefix intensity
+#> 1      1      1   <NA>      <NA>
+#> 2      1      2   <NA>      <NA>
+#> 3      1      5   <NA>      <NA>
+#> 4      1     26   <NA>      <NA>
+#> 5      2      2      L      <NA>
+#> 6      2      6   <NA>      <NA>
+#> 7      2     12   <NA>         B
+#> 8      3     12   <NA>         C
+#> 9      3     25   <NA>      <NA>
+#> 10     4     NA   <NA>      <NA>
+```
 
 ## Saying what was coded
 
@@ -294,6 +316,42 @@ bins](https://jmgirard.github.io/facs/articles/events-and-bins.html)
 article covers these functions, frames, and neutral, not visible, and
 uncoded stretches in more detail.
 
+## Describing codes
+
+[`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md)
+gives, for each code in the scheme’s occurrence vector that is present
+at least once, the number of codings or bins where it could be scored
+(`n`), the number that hold it (`present`), and its base rate (`rate`).
+For bins, it also counts the code’s events, the runs of bins that hold
+it, and how long they last. Here it describes the bins from the last
+section:
+
+``` r
+
+describe_codes(bins, my_scheme)
+#>   code n present rate events duration_total duration_mean duration_sd
+#> 1    6 5       3  0.6      1            1.5           1.5          NA
+#> 2   12 5       3  0.6      1            1.5           1.5          NA
+#> 3   25 5       2  0.4      1            1.0           1.0          NA
+#>   duration_min duration_median duration_max
+#> 1          1.5             1.5          1.5
+#> 2          1.5             1.5          1.5
+#> 3          1.0             1.0          1.0
+```
+
+The uncoded bin from 1.5 to 2 seconds is left out, so `n` is 5. AUs 6
+and 12 are present in 3 of the 5 bins, in one event from 0 to 1.5
+seconds.
+[`cooccur_codes()`](https://jmgirard.github.io/facs/reference/cooccur_codes.md)
+counts how often codes occur together, and
+[`describe_intensity()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
+and
+[`describe_asymmetry()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
+count each code’s intensity letters and prefix letters. The [Describing
+codes](https://jmgirard.github.io/facs/articles/describing-codes.html)
+article covers these functions for codings and for bins, including one
+set of rows per video.
+
 ## Agreement between coders
 
 [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
@@ -338,7 +396,16 @@ to compute specific agreement on a matrix of your own. The [Agreement
 between
 coders](https://jmgirard.github.io/facs/articles/coder-agreement.html)
 article explains specific agreement and each part of the summary in more
-detail, with three coders, missing codings, and bins.
+detail, with three coders, missing codings, and bins. It also covers
+[`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md),
+which measures agreement on intensity letters,
+[`agree_timing()`](https://jmgirard.github.io/facs/reference/agree_timing.md),
+which measures agreement on when events start and stop, and the
+`match_intensity` argument of
+[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md).
+For a code in both the scheme’s occurrence and intensity vectors,
+`match_intensity = TRUE` counts a disagreement when the coders give it
+different intensity letters, or when only one of them gives it a letter.
 
 ## Comparing codings to emotion prototypes
 

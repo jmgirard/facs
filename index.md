@@ -12,9 +12,10 @@ The package reads and checks coding strings, records which codes a study
 coded (a scheme), and turns codings into occurrence, intensity, and
 asymmetry matrices for analysis. It also converts timed events, with
 start and stop times or frames, to and from codings in temporal bins
-such as video frames, measures agreement between coders on which codes
-were present, and compares codings to 586 emotion configurations from
-five published sources.
+such as video frames, describes how often codes occur and occur
+together, measures agreement between coders on which codes were present
+and on their intensity and timing, and compares codings to 586 emotion
+configurations from five published sources.
 
 ## Installation
 

@@ -2,6 +2,32 @@
 
 ## facs (development version)
 
+- A new article, “Describing codes”, at
+  <https://jmgirard.github.io/facs/articles/describing-codes.html>,
+  shows how to describe codings and bins with
+  [`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md),
+  [`cooccur_codes()`](https://jmgirard.github.io/facs/reference/cooccur_codes.md),
+  [`describe_intensity()`](https://jmgirard.github.io/facs/reference/describe_intensity.md),
+  and
+  [`describe_asymmetry()`](https://jmgirard.github.io/facs/reference/describe_intensity.md),
+  starting with one coding per photo or clip and then turning to bins
+  from several videos. Its bins material moved out of the “Timed events
+  and bins” article, which now links to it. “Get started” adds a
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) example to
+  its section on reading coding strings, a new section on describing
+  codes with one
+  [`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md)
+  example that links to the new article, and a note in its section on
+  agreement that names
+  [`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md),
+  [`agree_timing()`](https://jmgirard.github.io/facs/reference/agree_timing.md),
+  and the `match_intensity` argument of
+  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md).
+  The overview in the README and in DESCRIPTION now says that the
+  package describes how often codes occur and occur together, and the
+  README adds that it measures agreement on intensity and timing as well
+  as occurrence. No function changed.
+
 - [`tidy()`](https://generics.r-lib.org/reference/tidy.html) on codings
   now returns one data frame with one row per code, in the order of the
   codings and of the codes within each coding. Its columns are `event`

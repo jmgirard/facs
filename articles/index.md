@@ -4,6 +4,8 @@
 
 - [Agreement between
   coders](https://jmgirard.github.io/facs/articles/coder-agreement.md):
+- [Describing
+  codes](https://jmgirard.github.io/facs/articles/describing-codes.md):
 - [Emotion
   prototypes](https://jmgirard.github.io/facs/articles/emotion-prototypes.md):
 - [Timed events and

@@ -10,16 +10,19 @@ are turned back into coding strings. A coding scheme lists which codes
 were coded for occurrence, intensity, and asymmetry, and ready-made
 schemes are included. Timed events with start and stop times or frames
 can be converted to and from codings in temporal bins such as video
-frames. Agreement between coders on occurrence is measured as specific
-agreement (agreement on which codes were present), including for binned
-codings whose coders covered different stretches. Agreement on intensity
-letters is measured as exact agreement and with chance-adjusted
-statistics for any number of coders, and agreement on when events start
-and stop is measured within tolerance windows. Codings can also be
-compared on occurrence to 586 emotion configurations (prototypes and
-their variants) from five published sources, and reference data list the
-official FACS codes, mutually exclusive code pairs, and the prefix and
-intensity letters.
+frames. Codings and bins can be described by each code's base rate, the
+number and duration of its events in bins, how often it occurs with each
+other code, and how often it has each intensity and prefix letter.
+Agreement between coders on occurrence is measured as specific agreement
+(agreement on which codes were present), including for binned codings
+whose coders covered different stretches. Agreement on intensity letters
+is measured as exact agreement and with chance-adjusted statistics for
+any number of coders, and agreement on when events start and stop is
+measured within tolerance windows. Codings can also be compared on
+occurrence to 586 emotion configurations (prototypes and their variants)
+from five published sources, and reference data list the official FACS
+codes, mutually exclusive code pairs, and the prefix and intensity
+letters.
 
 ## See also
 

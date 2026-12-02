@@ -13,11 +13,7 @@ This article shows how
 [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
 turns events into bins, how
 [`bins_to_events()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
-turns bins back into events, how
-[`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md)
-and
-[`cooccur_codes()`](https://jmgirard.github.io/facs/reference/cooccur_codes.md)
-describe how often codes occur and occur together, and how
+turns bins back into events, and how
 [`align_bins()`](https://jmgirard.github.io/facs/reference/align_bins.md)
 lines up the bins of two coders. It expands on the “Timed events and
 bins” section of the [Get
@@ -466,207 +462,19 @@ as `"12B"`, and it stays apart from `"12C"` because their intensity
 letters differ. The neutral event is gone. The rows are sorted by
 `start` and then by code number, so 6 comes before 12B.
 
-## Describing the codes
+## Describing codes
 
-A FACS study usually reports how often each code occurred.
-[`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md)
-gives these numbers for each code in `scheme$occurrence`. It takes a
-data frame of bins in the form
-[`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
-returns, or codings with one per photo or clip.
-
-Here two videos are binned with `fill = "0"`, so time without an event
-is neutral. In video a, AU 12 starts with AU 6 and goes on at intensity
-C, and the lower face is not visible from 4 to 5 seconds. `my_scheme` is
-the scheme from the section on bins with no action scored, with AUs 1,
-2, 6, and 12:
-
-``` r
-
-ev <- data.frame(
-  id    = c("a", "a", "a", "a", "b", "b"),
-  code  = c("6+12", "12C", "1+2", "72", "12", "6"),
-  start = c(0, 1, 3, 4, 0, 2),
-  stop  = c(1, 2.5, 3.5, 5, 2, 3)
-)
-bins <- events_to_bins(ev, width = 0.5, fill = "0")
-describe_codes(bins, my_scheme)
-#>   code  n present      rate events duration_total duration_mean duration_sd
-#> 1    1 16       1 0.0625000      1            0.5          0.50          NA
-#> 2    2 16       1 0.0625000      1            0.5          0.50          NA
-#> 3    6 16       4 0.2500000      2            2.0          1.00   0.0000000
-#> 4   12 14       9 0.6428571      2            4.5          2.25   0.3535534
-#>   duration_min duration_median duration_max
-#> 1          0.5            0.50          0.5
-#> 2          0.5            0.50          0.5
-#> 3          1.0            1.00          1.0
-#> 4          2.0            2.25          2.5
-```
-
-`n` is the number of bins where the code could be scored, `present` is
-the number that hold it, and `rate` is `present / n`, the code’s base
-rate. With bins of one width, `rate` is the share of the scored time.
-The two bins coded 72 hide AU 12, so 12 has `n` 14 where the other codes
-have 16. A code that is never present gets no row.
-
-`events` counts runs of consecutive bins that hold the code. Letters are
-ignored here, so AU 12 in video a, from 0 to 2.5 seconds, is one event
-even though it gains the letter C at 1 second.
-[`bins_to_events()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
-would give two events. The `duration_` columns describe how long the
-events last, in the unit of the bins, here seconds. AU 12 has two
-events, of 2.5 and 2 seconds. An event cut off at the start or end of a
-coded stretch is counted at the length it has in the bins. Both events
-of AU 12 start at 0 seconds, so they may have begun before the coding
-did. To get events per second, divide `events` by the scored time, here
-`events / (n * 0.5)`.
-
-With `by_id = TRUE`, you get one set of rows per video:
-
-``` r
-
-by_video <- describe_codes(bins, my_scheme, by_id = TRUE)
-by_video
-#>   id code  n present      rate events duration_total duration_mean duration_sd
-#> 1  a    1 10       1 0.1000000      1            0.5           0.5          NA
-#> 2  a    2 10       1 0.1000000      1            0.5           0.5          NA
-#> 3  a    6 10       2 0.2000000      1            1.0           1.0          NA
-#> 4  a   12  8       5 0.6250000      1            2.5           2.5          NA
-#> 5  b    1  6       0 0.0000000      0            0.0            NA          NA
-#> 6  b    2  6       0 0.0000000      0            0.0            NA          NA
-#> 7  b    6  6       2 0.3333333      1            1.0           1.0          NA
-#> 8  b   12  6       4 0.6666667      1            2.0           2.0          NA
-#>   duration_min duration_median duration_max
-#> 1          0.5             0.5          0.5
-#> 2          0.5             0.5          0.5
-#> 3          1.0             1.0          1.0
-#> 4          2.5             2.5          2.5
-#> 5           NA              NA           NA
-#> 6           NA              NA           NA
-#> 7          1.0             1.0          1.0
-#> 8          2.0             2.0          2.0
-```
-
-Video b has rows for AUs 1 and 2, with `present` 0, even though it never
-shows them. Every video gets a row for every code present in any video,
-so the counts summed over videos equal the counts from `by_id = FALSE`,
-and you can average the rates across videos, giving each video the same
-weight. A video where a code could never be scored has `rate` `NA` for
-it, and [`aggregate()`](https://rdrr.io/r/stats/aggregate.html) leaves
-that video out of the code’s mean:
-
-``` r
-
-aggregate(rate ~ code, data = by_video, FUN = mean)
-#>   code      rate
-#> 1    1 0.0500000
-#> 2    2 0.0500000
-#> 3    6 0.2666667
-#> 4   12 0.6458333
-```
-
-[`cooccur_codes()`](https://jmgirard.github.io/facs/reference/cooccur_codes.md)
-counts how often codes occur together. It gives one row per ordered pair
-of the codes that are present:
-
-``` r
-
-co <- cooccur_codes(bins, my_scheme)
-co
-#>    code1 code2  n both      rate conditional
-#> 1      1     2 16    1 0.0625000   1.0000000
-#> 2      1     6 16    0 0.0000000   0.0000000
-#> 3      1    12 14    0 0.0000000   0.0000000
-#> 4      2     1 16    1 0.0625000   1.0000000
-#> 5      2     6 16    0 0.0000000   0.0000000
-#> 6      2    12 14    0 0.0000000   0.0000000
-#> 7      6     1 16    0 0.0000000   0.0000000
-#> 8      6     2 16    0 0.0000000   0.0000000
-#> 9      6    12 14    2 0.1428571   0.5000000
-#> 10    12     1 14    0 0.0000000   0.0000000
-#> 11    12     2 14    0 0.0000000   0.0000000
-#> 12    12     6 14    2 0.1428571   0.2222222
-```
-
-`n` is the number of bins where both codes could be scored, `both` is
-the number that hold both, and `rate` is `both / n`. `conditional` is
-the share of the bins that hold `code1`, where `code2` could be scored,
-that also hold `code2`. AU 6 is present in four bins, and AU 12 is
-present in two of them, so the row for 6 then 12 has `conditional` 0.5.
-AU 12 is present in nine bins, and AU 6 in two of them, so the row for
-12 then 6 has 0.22. This is why each pair appears in both orders.
-
-To see `conditional` as a matrix, with `code1` in rows and `code2` in
-columns, use [`xtabs()`](https://rdrr.io/r/stats/xtabs.html):
-
-``` r
-
-round(xtabs(conditional ~ code1 + code2, data = co), 2)
-#>      code2
-#> code1    1    2    6   12
-#>    1  0.00 1.00 0.00 0.00
-#>    2  1.00 0.00 0.00 0.00
-#>    6  0.00 0.00 0.00 0.50
-#>    12 0.00 0.00 0.22 0.00
-```
-
-The diagonal is 0 because
-[`xtabs()`](https://rdrr.io/r/stats/xtabs.html) fills empty cells with
-0. A code’s own base rate is in
-[`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md).
-With `by_id = TRUE`, give
-[`xtabs()`](https://rdrr.io/r/stats/xtabs.html) one video’s rows at a
-time, since it adds up the rows of each cell.
-
-For a code in all three parts of the scheme,
-[`describe_intensity()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
+Bins can go straight into
+[`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md),
+which gives each code’s base rate, its number of events, and how long
+they last, and into
+[`cooccur_codes()`](https://jmgirard.github.io/facs/reference/cooccur_codes.md),
+[`describe_intensity()`](https://jmgirard.github.io/facs/reference/describe_intensity.md),
 and
-[`describe_asymmetry()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
-split up its `present` count from
-[`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md)
-by its intensity letter (A to E) or its prefix letter, such as L for
-left only. They read the codes in `scheme$intensity` and
-`scheme$asymmetry`, which `my_scheme` leaves empty, so here a scheme
-lists AU 12 for both:
-
-``` r
-
-lettered <- scheme(
-  list(
-    occurrence = c(1, 2, 6, 12),
-    intensity  = 12,
-    asymmetry  = 12
-  )
-)
-describe_intensity(bins, lettered)
-#>   code intensity present count     share
-#> 1   12         A       9     0 0.0000000
-#> 2   12         B       9     0 0.0000000
-#> 3   12         C       9     3 0.3333333
-#> 4   12         D       9     0 0.0000000
-#> 5   12         E       9     0 0.0000000
-#> 6   12      <NA>       9     6 0.6666667
-describe_asymmetry(bins, lettered)
-#>   code prefix present count share
-#> 1   12      S       9     9     1
-```
-
-AU 12 is present in nine bins, as in
-[`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md).
-It is C in the three bins from 1 to 2.5 seconds in video a, and the
-other six have no letter, which gives the row with `intensity` `NA`.
-`share` is `count / present`, so it is out of the bins that hold the
-code, not all the bins. Every letter from A to E gets a row, even with
-`count` 0. None of the bins has a prefix, and a code without a prefix
-counts as S (symmetrical), so all nine bins are S. Letters are counted
-bin by bin, so in an event that goes from B to C, the B bins count
-toward B and the C bins toward C.
-
-All four functions also take codings, one per photo or clip, and with
-bins that have an `id` column, `by_id = TRUE` gives one set of rows per
-video. With codings, each coding is one event, so in
-[`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md)
-`events` equals `present`, and the duration columns are `NA`.
+[`describe_asymmetry()`](https://jmgirard.github.io/facs/reference/describe_intensity.md).
+The [Describing
+codes](https://jmgirard.github.io/facs/articles/describing-codes.md)
+article covers these functions, for codings and for bins.
 
 ## Lining up two coders
 

@@ -34,6 +34,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/coder-agreement.html">Agreement between coders</a></li>
+    <li><a class="dropdown-item" href="../articles/describing-codes.html">Describing codes</a></li>
     <li><a class="dropdown-item" href="../articles/emotion-prototypes.html">Emotion prototypes</a></li>
     <li><a class="dropdown-item" href="../articles/events-and-bins.html">Timed events and bins</a></li>
   </ul>
@@ -76,9 +77,9 @@ with data coded this way, following the 2002 edition of FACS.</p>
 <p>This article goes through the steps in the order you would take them
 with your own data. First you read your coding strings into R, then you
 say which codes your study coded, and then you turn the codings into
-matrices you can analyze. After that come three short examples: timed
-events, agreement between coders, and comparing codings to emotion
-prototypes.</p>
+matrices you can analyze. After that come four short examples: timed
+events, describing codes, agreement between coders, and comparing
+codings to emotion prototypes.</p>
 <p>The package is not on CRAN yet. You can install the development
 version from GitHub with:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -127,6 +128,25 @@ strings are reported and set to <code>NA</code> instead:</p>
 <p><code><a href="../reference/coding.html">coding()</a></code> checks the form of each code, not whether its
 number is an official FACS code. To look up a code’s name, use
 <code>facs_codes</code>, which lists the 73 official codes.</p>
+<p><code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> turns codings into one data frame with one row
+per code. <code>event</code> is the position of the coding,
+<code>number</code> is the code number, and <code>prefix</code> and
+<code>intensity</code> hold the code’s letters, or <code>NA</code> if it
+has none. An <code>NA</code> coding gets one row that is <code>NA</code>
+in all but <code>event</code>, so every event appears:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    event number prefix intensity</span></span>
+<span><span class="co">#&gt; 1      1      1   &lt;NA&gt;      &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 2      1      2   &lt;NA&gt;      &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 3      1      5   &lt;NA&gt;      &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 4      1     26   &lt;NA&gt;      &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 5      2      2      L      &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 6      2      6   &lt;NA&gt;      &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 7      2     12   &lt;NA&gt;         B</span></span>
+<span><span class="co">#&gt; 8      3     12   &lt;NA&gt;         C</span></span>
+<span><span class="co">#&gt; 9      3     25   &lt;NA&gt;      &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 10     4     NA   &lt;NA&gt;      &lt;NA&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="saying-what-was-coded">Saying what was coded<a class="anchor" aria-label="anchor" href="#saying-what-was-coded"></a>
@@ -141,7 +161,7 @@ scheme to know which codes to report.</p>
 <p>You make a scheme with <code><a href="../reference/scheme.html">scheme()</a></code>, giving it a list with
 the three vectors. Here seven codes were coded for occurrence, two of
 them also for intensity, and two for asymmetry:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">my_scheme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/scheme.html">scheme</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    occurrence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">12</span>, <span class="fl">25</span>, <span class="fl">26</span><span class="op">)</span>,</span>
@@ -183,7 +203,7 @@ coding contains the code and 0 if not, with <code>NA</code> in the cases
 described at the end of this section. Its columns are named with an O
 and the code number, padded to the same width, as in <code>O01</code>
 and <code>O12</code>.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/occurrence.html">occurrence</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">my_scheme</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   O01 O02 O05 O06 O12 O25 O26</span></span>
 <span><span class="co">#&gt; 1   1   1   1   0   0   0   1</span></span>
@@ -195,7 +215,7 @@ and <code>O12</code>.</p>
 <code>NA</code> because it was coded without an intensity letter. Use
 <code>type = "character"</code> to get the letters instead of
 numbers.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/occurrence.html">intensity</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">my_scheme</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   I06 I12</span></span>
 <span><span class="co">#&gt; 1   0   0</span></span>
@@ -205,7 +225,7 @@ numbers.</p>
 <p><code><a href="../reference/occurrence.html">asymmetry()</a></code> gives the code’s prefix letter,
 <code>"S"</code> (symmetrical) if it was coded without one, and
 <code>NA</code> if the code is absent.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/occurrence.html">asymmetry</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">my_scheme</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   A02 A12</span></span>
 <span><span class="co">#&gt; 1 "S" NA </span></span>
@@ -223,7 +243,7 @@ visibility code hides.</p>
 with one row per event and one column per code and returns one coding
 per row. Given the three matrices above, it gives back
 <code>x</code>:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/columns_to_coding.html">columns_to_coding</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/occurrence.html">occurrence</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">my_scheme</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/occurrence.html">intensity</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">my_scheme</span><span class="op">)</span>,</span>
@@ -237,7 +257,7 @@ column per AU. It takes each column’s code number from its name, so
 from 0 to 5. With only an intensity table, a code is in the coding when
 its cell is above 0. Give it only the code columns, leaving out columns
 such as <code>frame</code>:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">au</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  frame <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span>
 <span>  AU06  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
@@ -264,7 +284,7 @@ frame. It takes a data frame with the columns <code>code</code>,
 <code>start</code>, and <code>stop</code>, and optionally
 <code>id</code> for data from more than one video.</p>
 <p>Here times are in seconds and the bins are half a second wide:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  code  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6+12"</span>, <span class="st">"25"</span>, <span class="st">"0"</span><span class="op">)</span>,</span>
 <span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span>,</span>
@@ -290,7 +310,7 @@ seconds, use <code>width = 1/30</code>, or use
 <code>time = "frames"</code> when your times are frame numbers.</p>
 <p>The <code>coding</code> column works like any other coding, so it can
 go straight into the matrix functions:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/occurrence.html">occurrence</a></span><span class="op">(</span><span class="va">bins</span><span class="op">$</span><span class="va">coding</span>, <span class="va">my_scheme</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   O01 O02 O05 O06 O12 O25 O26</span></span>
 <span><span class="co">#&gt; 1   0   0   0   1   1   0   0</span></span>
@@ -306,6 +326,35 @@ events and bins</a> article covers these functions, frames, and neutral,
 not visible, and uncoded stretches in more detail.</p>
 </div>
 <div class="section level2">
+<h2 id="describing-codes">Describing codes<a class="anchor" aria-label="anchor" href="#describing-codes"></a>
+</h2>
+<p><code><a href="../reference/describe_codes.html">describe_codes()</a></code> gives, for each code in the scheme’s
+occurrence vector that is present at least once, the number of codings
+or bins where it could be scored (<code>n</code>), the number that hold
+it (<code>present</code>), and its base rate (<code>rate</code>). For
+bins, it also counts the code’s events, the runs of bins that hold it,
+and how long they last. Here it describes the bins from the last
+section:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/describe_codes.html">describe_codes</a></span><span class="op">(</span><span class="va">bins</span>, <span class="va">my_scheme</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   code n present rate events duration_total duration_mean duration_sd</span></span>
+<span><span class="co">#&gt; 1    6 5       3  0.6      1            1.5           1.5          NA</span></span>
+<span><span class="co">#&gt; 2   12 5       3  0.6      1            1.5           1.5          NA</span></span>
+<span><span class="co">#&gt; 3   25 5       2  0.4      1            1.0           1.0          NA</span></span>
+<span><span class="co">#&gt;   duration_min duration_median duration_max</span></span>
+<span><span class="co">#&gt; 1          1.5             1.5          1.5</span></span>
+<span><span class="co">#&gt; 2          1.5             1.5          1.5</span></span>
+<span><span class="co">#&gt; 3          1.0             1.0          1.0</span></span></code></pre></div>
+<p>The uncoded bin from 1.5 to 2 seconds is left out, so <code>n</code>
+is 5. AUs 6 and 12 are present in 3 of the 5 bins, in one event from 0
+to 1.5 seconds. <code><a href="../reference/cooccur_codes.html">cooccur_codes()</a></code> counts how often codes
+occur together, and <code><a href="../reference/describe_intensity.html">describe_intensity()</a></code> and
+<code><a href="../reference/describe_intensity.html">describe_asymmetry()</a></code> count each code’s intensity letters
+and prefix letters. The <a href="https://jmgirard.github.io/facs/articles/describing-codes.html">Describing
+codes</a> article covers these functions for codings and for bins,
+including one set of rows per video.</p>
+</div>
+<div class="section level2">
 <h2 id="agreement-between-coders">Agreement between coders<a class="anchor" aria-label="anchor" href="#agreement-between-coders"></a>
 </h2>
 <p><code><a href="../reference/agree_description.html">agree_description()</a></code> measures how well two or more coders
@@ -314,7 +363,7 @@ coders, the chance that one coder marks a code present given that the
 other coder does. Give it each coder’s codings of the same events in the
 same order, and a scheme. Only the codes in the scheme’s occurrence
 vector are compared.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">coder1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1+2+5"</span>, <span class="st">"6+12"</span>, <span class="st">"12+25"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">coder2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1+2+5+26"</span>, <span class="st">"6+12"</span>, <span class="st">"12"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ad</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span><span class="va">coder1</span>, <span class="va">coder2</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span></span>
@@ -325,7 +374,7 @@ mean of the agreement on each event, leaving out events where it cannot
 be computed, such as events where no coder marked any code. The result
 also holds agreement on each code. Here the coders agreed on every code
 except 25 and 26, which only one coder marked:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ad</span><span class="op">$</span><span class="va">per_code</span></span>
 <span><span class="co">#&gt; O01 O02 O05 O06 O12 O25 O26 </span></span>
 <span><span class="co">#&gt;   1   1   1   1   1   0   0</span></span></code></pre></div>
@@ -338,7 +387,14 @@ codings. See <code><a href="../reference/agree_description.html">?agree_descript
 a matrix of your own. The <a href="https://jmgirard.github.io/facs/articles/coder-agreement.html">Agreement
 between coders</a> article explains specific agreement and each part of
 the summary in more detail, with three coders, missing codings, and
-bins.</p>
+bins. It also covers <code><a href="../reference/agree_intensity.html">agree_intensity()</a></code>, which measures
+agreement on intensity letters, <code><a href="../reference/agree_timing.html">agree_timing()</a></code>, which
+measures agreement on when events start and stop, and the
+<code>match_intensity</code> argument of
+<code><a href="../reference/agree_description.html">agree_description()</a></code>. For a code in both the scheme’s
+occurrence and intensity vectors, <code>match_intensity = TRUE</code>
+counts a disagreement when the coders give it different intensity
+letters, or when only one of them gives it a letter.</p>
 </div>
 <div class="section level2">
 <h2 id="comparing-codings-to-emotion-prototypes">Comparing codings to emotion prototypes<a class="anchor" aria-label="anchor" href="#comparing-codings-to-emotion-prototypes"></a>
@@ -357,7 +413,7 @@ codings are compared to the configurations from one source, keeping only
 the closest matches. The example uses <code>scheme_all_o</code>, which
 covers every code, so that every configuration can be scored (more on
 this below):</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">du</span> <span class="op">&lt;-</span> <span class="va">prototypes</span><span class="op">[</span><span class="va">prototypes</span><span class="op">$</span><span class="va">source</span> <span class="op">==</span> <span class="st">"du2014"</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/compare_to_prototypes.html">compare_to_prototypes</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6+12"</span>, <span class="st">"1+2+5+26"</span><span class="op">)</span><span class="op">)</span>,</span>
