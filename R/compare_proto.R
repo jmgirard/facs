@@ -126,9 +126,14 @@ compare_to_prototypes <- function(
     if (any(unscorable)) scores[, unscorable] <- NA_real_
     # An NA coding was not coded, so it cannot be scored against anything
     scores[is.na(x[rows]), ] <- NA_real_
-    keep <- if (output == "all") {
-      matrix(TRUE, nrow(scores), ncol(scores))
-    } else if (output == "exact") {
+    if (output == "all") {
+      return(list(
+        event = rep(rows, each = k),
+        config = rep.int(seq_len(k), length(rows)),
+        score = as.vector(t(scores))
+      ))
+    }
+    keep <- if (output == "exact") {
       !is.na(scores) & scores == 1
     } else {
       best <- scores
@@ -137,6 +142,7 @@ compare_to_prototypes <- function(
         best[cbind(seq_len(nrow(best)), max.col(best, ties.method = "first"))]
       !is.na(scores) & scores == best & best > 0
     }
+    # Transposed, so that which() runs coding by coding
     hit <- which(t(keep))
     list(
       event = rows[(hit - 1) %/% k + 1],
