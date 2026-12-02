@@ -1,0 +1,102 @@
+# describe_codes() -------------------------------------------------------------
+s_desc <- scheme(list(occurrence = c(1, 6, 12, 25), intensity = 12,
+  asymmetry = 12))
+
+testthat::test_that("describe_codes() counts codings, leaving out NA cells", {
+  x <- coding(c("6+12C", "12", NA, "73", "1", "0"))
+  d <- describe_codes(x, s_desc)
+  # 25 is never present, so it has no row; the NA coding and 73 (which hides
+  # 1, 6, and 12) are left out of n
+  testthat::expect_equal(d$code, c(1L, 6L, 12L))
+  testthat::expect_equal(d$n, c(4L, 4L, 4L))
+  testthat::expect_equal(d$present, c(1L, 1L, 2L))
+  testthat::expect_equal(d$rate, c(0.25, 0.25, 0.5))
+  testthat::expect_equal(d$events, d$present)
+  dur <- grep("^duration_", names(d), value = TRUE)
+  testthat::expect_true(all(is.na(unlist(d[dur]))))
+})
+
+testthat::test_that("describe_codes() finds events and durations in bins", {
+  b <- data.frame(
+    start = c(0, 0.5, 1, 1.5, 2, 2.5, 4, 4.5),
+    coding = c("12B", "12C", "12C", NA, "12", "6+12", "12", "0")
+  )
+  b$stop <- b$start + 0.5
+  # Rows out of order are sorted by time first
+  d <- describe_codes(b[c(8, 3, 1, 5, 2, 7, 4, 6), ], s_desc)
+  testthat::expect_equal(d$code, c(6L, 12L))
+  testthat::expect_equal(d$n, c(7L, 7L))
+  testthat::expect_equal(d$present, c(1L, 6L))
+  testthat::expect_equal(d$rate, c(1, 6) / 7)
+  # 12 runs from 0 to 1.5 (12B to 12C is one event), is cut by the NA bin,
+  # runs from 2 to 3, and is cut by the gap from 3 to 4
+  testthat::expect_equal(d$events, c(1L, 3L))
+  testthat::expect_equal(d$duration_total, c(0.5, 3))
+  testthat::expect_equal(d$duration_mean, c(0.5, 1))
+  testthat::expect_equal(d$duration_sd, c(NA, 0.5))
+  testthat::expect_equal(d$duration_min, c(0.5, 0.5))
+  testthat::expect_equal(d$duration_median, c(0.5, 1))
+  testthat::expect_equal(d$duration_max, c(0.5, 1.5))
+})
+
+testthat::test_that("describe_codes() counts frames, breaking at a skipped frame", {
+  b <- data.frame(frame = c(10, 11, 12, 14, 15),
+    coding = c("1", "1B", "1", "1", "0"))
+  d <- describe_codes(b, s_desc)
+  testthat::expect_equal(d$code, 1L)
+  testthat::expect_equal(d$n, 5L)
+  testthat::expect_equal(d$present, 4L)
+  testthat::expect_equal(d$events, 2L)
+  testthat::expect_equal(d$duration_total, 4)
+  testthat::expect_equal(d$duration_max, 3)
+  testthat::expect_equal(d$duration_min, 1)
+})
+
+testthat::test_that("describe_codes() keeps IDs apart and splits them with by_id", {
+  b <- data.frame(
+    id = c("a", "a", "b", "b"),
+    start = c(0, 1, 1, 2),
+    stop = c(1, 2, 2, 3),
+    coding = c("12", "6", "12", "0")
+  )
+  pooled <- describe_codes(b, s_desc)
+  # a's 12 ends at 1 and b's starts at 1, but they are two events
+  testthat::expect_equal(pooled$events, c(1L, 2L))
+  per_id <- describe_codes(b, s_desc, by_id = TRUE)
+  testthat::expect_equal(per_id$id, c("a", "a", "b", "b"))
+  testthat::expect_equal(per_id$code, c(6L, 12L, 6L, 12L))
+  testthat::expect_equal(per_id$present, c(1L, 1L, 0L, 1L))
+  testthat::expect_equal(per_id$duration_total, c(1, 1, 0, 1))
+  testthat::expect_true(is.na(per_id$duration_mean[3]))
+  for (col in c("n", "present", "events", "duration_total")) {
+    testthat::expect_equal(
+      as.vector(tapply(per_id[[col]], per_id$code, sum)),
+      pooled[[col]]
+    )
+  }
+})
+
+testthat::test_that("describe_codes() gives no rows when nothing is present", {
+  d <- describe_codes(coding(c("0", NA)), s_desc)
+  testthat::expect_equal(nrow(d), 0)
+  testthat::expect_named(d, c("code", "n", "present", "rate", "events",
+    "duration_total", "duration_mean", "duration_sd", "duration_min",
+    "duration_median", "duration_max"))
+  b <- data.frame(id = character(), frame = numeric(), coding = character())
+  d <- describe_codes(b, s_desc, by_id = TRUE)
+  testthat::expect_equal(nrow(d), 0)
+  testthat::expect_equal(names(d)[1], "id")
+})
+
+testthat::test_that("describe_codes() refuses inputs it cannot read", {
+  testthat::expect_error(describe_codes("12", s_desc), "created by")
+  testthat::expect_error(describe_codes(coding("12"), list()), "scheme")
+  testthat::expect_error(describe_codes(coding("12"), s_desc, by_id = NA),
+    "by_id")
+  testthat::expect_error(describe_codes(coding("12"), s_desc, by_id = TRUE),
+    "id")
+  b <- data.frame(start = c(0, 0.5), stop = c(1, 1.5), coding = c("1", "6"))
+  testthat::expect_error(describe_codes(b, s_desc), "rows 1 and 2")
+  testthat::expect_error(describe_codes(b, s_desc, by_id = TRUE), "id")
+  testthat::expect_error(describe_codes(b["coding"], s_desc), "frame")
+})
