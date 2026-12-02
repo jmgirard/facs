@@ -163,7 +163,7 @@ With `output = "all"`, the default, the rows run through every configuration
 for the first coding, then every configuration for the second, and so on, in
 the order of the rows of `proto`. So `matrix(r$score, nrow = length(x),
 byrow = TRUE)` gives a matrix with one row per coding and one column per
-configuration.
+configuration, without row or column names.
 
 ## Reading the scores
 

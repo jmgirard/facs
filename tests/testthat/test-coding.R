@@ -213,3 +213,25 @@ testthat::test_that("codings print with their strings", {
   testthat::expect_output(print(x), "1+2", fixed = TRUE)
   testthat::expect_equal(vctrs::vec_ptype_abbr(x), "coding")
 })
+
+testthat::test_that("numbers combined with a coding are read as codes", {
+  x <- coding("12")
+  testthat::expect_equal(as.character(c(x, 4L)), c("12", "4"))
+  x[1] <- NA_real_
+  testthat::expect_true(is.na(x))
+  testthat::expect_s3_class(x, "facs_coding")
+})
+
+testthat::test_that("c() on codings takes use.names and recursive", {
+  x <- coding(c(a = "12"))
+  testthat::expect_null(names(c(x, x, use.names = FALSE)))
+  testthat::expect_s3_class(c(x, recursive = TRUE), "facs_coding")
+})
+
+testthat::test_that("comparing codings reads the other side with coding()", {
+  x <- coding(c(a = "12", b = "6+12", c = NA))
+  testthat::expect_equal(x == "12+6", c(a = FALSE, b = TRUE, c = NA))
+  testthat::expect_equal(x == 12, c(a = TRUE, b = FALSE, c = NA))
+  testthat::expect_equal(x == "missing", c(a = FALSE, b = FALSE, c = NA))
+  testthat::expect_equal(x != "12", c(a = FALSE, b = TRUE, c = NA))
+})

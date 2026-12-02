@@ -66,6 +66,12 @@ compare_to_prototypes <- function(
       "{.arg proto} must be a data frame with the columns {.field code}, {.field emotion}, and {.field config_num}."
     )
   }
+  cols <- intersect(c("code", "emotion", "config_num", "source"), names(proto))
+  if (length(unique(lengths(proto[cols]))) > 1) {
+    cli::cli_abort(
+      "The columns of {.arg proto} must all be the same length."
+    )
+  }
   uncoded <- match.arg(uncoded, c("warn", "error", "omit"), FALSE)
   output <- match.arg(output, c("all", "exact", "closest"), FALSE)
 

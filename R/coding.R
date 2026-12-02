@@ -127,6 +127,14 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
 #' 41, 42, and 44, gives a warning that lists those numbers, and the strings
 #' that hold them are kept unless they are invalid for another reason.
 #'
+#' A coding keeps its class under [c()] (with a coding first), [rep()],
+#' [unique()], subsetting, and dplyr verbs such as `if_else()`, `coalesce()`,
+#' and `bind_rows()`. A string or number combined with a coding, or assigned
+#' into one, is read with `coding()`, so it is cleaned and checked, and an
+#' invalid one is an error. Comparisons such as `x == "12+6"` also read the
+#' other side with `coding()`; a string that `coding()` refuses matches no
+#' coding.
+#'
 #' @param x A character vector of FACS coding strings, one per event. Codes
 #'   are joined by `+`, and each code is a number with an optional prefix
 #'   letter from [facs_prefixes] and an optional suffix letter from
@@ -328,4 +336,60 @@ vec_cast.facs_coding.character <- function(x, to, ...,
 #' @export
 vec_cast.character.facs_coding <- function(x, to, ...) {
   vctrs::vec_data(x)
+}
+
+# A number combined with or assigned into a coding is read as a code number,
+# so c(x, 4L) adds "4" and x[i] <- NA_real_ marks an event as not coded
+
+#' @export
+vec_ptype2.facs_coding.double <- function(x, y, ...) new_coding()
+
+#' @export
+vec_ptype2.double.facs_coding <- function(x, y, ...) new_coding()
+
+#' @export
+vec_ptype2.facs_coding.integer <- function(x, y, ...) new_coding()
+
+#' @export
+vec_ptype2.integer.facs_coding <- function(x, y, ...) new_coding()
+
+#' @export
+vec_cast.facs_coding.double <- function(x, to, ...,
+                                        call = rlang::caller_env()) {
+  validate_coding(as.character(x), call = call)
+}
+
+#' @export
+vec_cast.facs_coding.integer <- function(x, to, ...,
+                                         call = rlang::caller_env()) {
+  validate_coding(as.character(x), call = call)
+}
+
+#' @export
+c.facs_coding <- function(..., recursive = FALSE, use.names = TRUE) {
+  out <- vctrs::vec_c(...)
+  if (!use.names) names(out) <- NULL
+  out
+}
+
+# Comparisons work on the strings, as for a character vector, after reading
+# the other side with coding(), so "12+6" matches "6+12". A string that
+# coding() refuses is compared as it is, so it matches no coding.
+#' @export
+Ops.facs_coding <- function(e1, e2) {
+  if (!.Generic %in% c("==", "!=", "<", ">", "<=", ">=")) {
+    return(NextMethod())
+  }
+  get(.Generic)(coding_strings(e1), coding_strings(e2))
+}
+
+coding_strings <- function(x) {
+  if (inherits(x, "facs_coding")) return(vctrs::vec_data(x))
+  x <- as.character(x)
+  read <- suppressMessages(suppressWarnings(
+    vctrs::vec_data(validate_coding(x, error = FALSE))
+  ))
+  read[is.na(read)] <- x[is.na(read)]
+  names(read) <- names(x)
+  read
 }

@@ -32,17 +32,23 @@
   the list can pick out rows of a result `r` with `event`, `source`,
   `emotion`, and `config_num`, as in `r[r$event == 1, ]`. With
   `output = "all"`, `matrix(r$score, nrow = length(x), byrow = TRUE)` gives
-  the matrix that binding the old list with `do.call(rbind, ...)` gave, with
-  one row per coding and one column per configuration scored. The message
+  the scores that binding the old list with `do.call(rbind, ...)` gave, with
+  one row per coding and one column per configuration scored, but without
+  row or column names. The message
   from `uncoded = "omit"` still names dropped configurations in the old
   style, as in `cordaro2018_interest_1`. With 100,000 codings of one to three
   codes each and all 586 prototypes, the result has 58.6 million rows and
   takes 1.7 GB, as `object.size()` measures it, where the list took 5.1 GB,
-  and the function takes about 1.2 times as long as before.
+  and the function takes about 1.2 times as long as before. `proto` given as
+  a list now needs its columns to be the same length; before, a shorter
+  column was recycled for the names and is now an error.
 
 * Codings (what `coding()` returns) are now built on the vctrs package, which
-  becomes a dependency, so they keep their class in more places. `c()`,
-  `rep()`, and `unique()` now return a coding. Before, they returned a plain
+  becomes a dependency, so they keep their class in more places. `c()` with
+  a coding first, `rep()`, and `unique()` now return a coding (`c()` with a
+  plain string first still returns a plain character vector, as base R
+  dispatches on the first argument; `vctrs::vec_c()` returns a coding in
+  either order). Before, they returned a plain
   character vector, which `occurrence()`, `intensity()`, `asymmetry()`, and
   `compare_to_prototypes()` refused with the error
   `class(x) == "facs_coding" is not TRUE`. dplyr's `if_else()`,
@@ -51,15 +57,19 @@
   <facs_coding> and <character>". A plain string combined with a coding, as
   in `c(x, "12 + au6")`, or assigned into one, as in `x[2] <- "4"`, is read
   with `coding()`, so it is cleaned (here to "6+12") and checked, and an
-  invalid string is an error that names it. This includes base `rbind()` of
-  data frames. Before, `rbind()` and `x[i] <- value` kept the class without
-  checking the new strings, so an invalid string such as "1+1" passed as a
-  coding.
+  invalid string is an error that names it. A number is read as a code
+  number, so `c(x, 4L)` adds "4" and `x[i] <- NA_real_` marks an event as
+  not coded. This includes base `rbind()` of data frames when the first one
+  holds the coding column. Before, `rbind()` in that order and
+  `x[i] <- value` kept the class without checking the new strings, so an
+  invalid string such as "1+1" passed as a coding.
   Code that put such strings into a coding now gets an error; to get `NA` for
   them instead, read them first with `coding(value, error = FALSE)`. A code
   not in `facs_codes`, such as 99, now gets the warning that `coding()`
-  gives. `x == "12+6"` also reads the string with `coding()`, so it is `TRUE`
-  where `x` is "6+12". Printing changed: a coding prints a header line,
+  gives. Comparisons such as `x == "12+6"` read the other side with
+  `coding()`, so it is `TRUE` where `x` is "6+12"; a string that `coding()`
+  refuses is compared as it is, so it matches no coding, and the result keeps
+  the names of `x`. Printing changed: a coding prints a header line,
   `<facs_coding[n]>`, above its strings without quotes, with `NA` shown as
   `<NA>`. Before, it printed quoted strings followed by a line "FACS Coding".
   In a tibble the column type shows as `<coding>`. `lapply()` over a named

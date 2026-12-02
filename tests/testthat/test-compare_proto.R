@@ -114,3 +114,11 @@ testthat::test_that("compare_to_prototypes() gives one row per coding and config
     proto = transform(p, code = c("12+25", "12+26", "1")), output = "closest")
   testthat::expect_equal(out$source, c("a", "b"))
 })
+
+testthat::test_that("compare_to_prototypes() needs proto's columns to be the same length", {
+  p <- list(code = c("12", "6"), emotion = "joy", config_num = 1:2)
+  testthat::expect_error(
+    compare_to_prototypes(coding("12"), scheme_all_o, proto = p),
+    "same length"
+  )
+})
