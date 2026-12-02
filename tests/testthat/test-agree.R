@@ -48,3 +48,108 @@ testthat::test_that("match_intensity must be TRUE or FALSE", {
     "match_intensity"
   )
 })
+
+# agree_intensity() ------------------------------------------------------------
+
+# Code 12's letters for 8 events and 3 coders, where a coder who did not score
+# 12 with a letter is missing: coder 1 left it out of event 5, coder 2 out of
+# event 6, and coder 3 out of event 1 and scored it without a letter in
+# event 7. Expected values are from irrCAC 1.4 (Gwet) with categ.labels = 1:5.
+intensity_coders <- function() {
+  list(
+    coding(c("12B", "12C", "12A", "12D", "1", "12B", "6A+12E", "12C")),
+    coding(c("12B", "12D", "12A", "12D", "12C", "1", "12C", "12B")),
+    coding(c("1", "12C", "12B", "12E", "12C", "12B", "12", "12C"))
+  )
+}
+intensity_scheme <- scheme(list(occurrence = c(1, 6, 12),
+  intensity = c(6, 12, 15), asymmetry = numeric()))
+
+testthat::test_that("agree_intensity() returns one row per code and statistic", {
+  cc <- intensity_coders()
+  out <- agree_intensity(cc[[1]], cc[[2]], cc[[3]], scheme = intensity_scheme)
+  testthat::expect_s3_class(out, "data.frame")
+  testthat::expect_named(out, c("code", "statistic", "estimate", "events"))
+  stats <- c("exact", "within_one", "bennett_s", "scott_pi",
+    "krippendorff_alpha", "gwet_ac")
+  # 15 is scored by nobody, so it has no rows; 6 is scored by one coder
+  testthat::expect_identical(out$code, rep(c(6L, 12L), each = 6))
+  testthat::expect_identical(out$statistic, rep(stats, 2))
+  testthat::expect_identical(out$events, rep(c(0L, 8L), each = 6))
+  testthat::expect_true(all(is.na(out$estimate[1:6])))
+})
+
+testthat::test_that("agree_intensity() matches irrCAC", {
+  cc <- intensity_coders()
+  est <- function(weights) {
+    out <- agree_intensity(cc[[1]], cc[[2]], cc[[3]],
+      scheme = intensity_scheme, weights = weights)
+    stats::setNames(out$estimate[out$code == 12], out$statistic[out$code == 12])
+  }
+  identity <- est("identity")
+  testthat::expect_equal(identity[["exact"]], 13 / 24)
+  testthat::expect_equal(identity[["within_one"]], 7 / 8)
+  testthat::expect_equal(
+    unname(identity[3:6]), c(0.42708, 0.37218, 0.36242, 0.43934),
+    tolerance = 1e-4
+  )
+  linear <- est("linear")
+  testthat::expect_equal(linear[1:2], identity[1:2])
+  testthat::expect_equal(
+    unname(linear[3:6]), c(0.63542, 0.50515, 0.53086, 0.67770),
+    tolerance = 1e-4
+  )
+  quadratic <- est("quadratic")
+  testthat::expect_equal(
+    unname(quadratic[3:6]), c(0.79167, 0.64706, 0.69043, 0.83497),
+    tolerance = 1e-4
+  )
+})
+
+testthat::test_that("agree_intensity() with two coders is the Guide's exact agreement", {
+  s <- scheme(list(occurrence = 12, intensity = 12, asymmetry = 12))
+  out <- agree_intensity(
+    coding(c("12A", "12B", "12C", "12D", "1")),
+    coding(c("12A", "12C", "12E", "12D", "12B")),
+    scheme = s
+  )
+  # Events 1 to 4 have 12 from both coders; letters match in 1 and 4, are one
+  # apart in 2, and two apart in 3
+  testthat::expect_equal(out$estimate[out$statistic == "exact"], 0.5)
+  testthat::expect_equal(out$estimate[out$statistic == "within_one"], 0.75)
+  testthat::expect_equal(out$events[[1]], 4L)
+})
+
+testthat::test_that("agree_intensity() takes bins", {
+  s <- scheme(list(occurrence = 12, intensity = 12, asymmetry = 12))
+  b1 <- events_to_bins(data.frame(code = "12B", start = 0, stop = 2), width = 1)
+  b2 <- events_to_bins(
+    data.frame(code = c("12B", "12C"), start = c(1, 2), stop = c(2, 3)),
+    width = 1
+  )
+  out <- agree_intensity(b1, b2, scheme = s)
+  # Only bin [1, 2) has 12 from both coders
+  testthat::expect_equal(out$events[[1]], 1L)
+  testthat::expect_equal(out$estimate[out$statistic == "exact"], 1)
+})
+
+testthat::test_that("agree_intensity() checks its input", {
+  s <- scheme(list(occurrence = 12, intensity = 12, asymmetry = 12))
+  no_int <- scheme(list(occurrence = 12, intensity = numeric(),
+    asymmetry = numeric()))
+  testthat::expect_error(agree_intensity(coding("12A"), scheme = s),
+    "two or more")
+  testthat::expect_error(
+    agree_intensity(coding("12A"), coding("12A"), scheme = no_int),
+    "intensity"
+  )
+  testthat::expect_error(
+    agree_intensity(coding("12A"), coding("12A"), scheme = s,
+      weights = "cubic"),
+    "weights"
+  )
+  testthat::expect_error(
+    agree_intensity(coding(c("12A", "12A")), coding("12A"), scheme = s),
+    "same length"
+  )
+})

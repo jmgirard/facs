@@ -98,24 +98,10 @@ agree_description <- function(
   if (!rlang::is_bool(match_intensity)) {
     cli::cli_abort("{.arg match_intensity} must be {.code TRUE} or {.code FALSE}.")
   }
-  inputs <- list(...)
-  is_bins <- vapply(inputs, is.data.frame, logical(1))
-  if (any(is_bins)) {
-    if (!all(is_bins)) {
-      cli::cli_abort(
-        "Give {.fn agree_description} data frames of bins or codings, not both."
-      )
-    }
-    bins <- align_bins(..., coder_names = coder_names)
-    coder_names <- utils::tail(names(bins), length(inputs))
-    if (is.null(event_names)) event_names <- bin_names(bins)
-    inputs <- unname(as.list(bins[coder_names]))
-  }
-  if (length(unique(lengths(inputs))) > 1) {
-    cli::cli_abort(
-      "Each coding must have the same length, one element per event."
-    )
-  }
+  prep <- agree_inputs(list(...), coder_names, event_names)
+  inputs <- prep$inputs
+  coder_names <- prep$coder_names
+  event_names <- prep$event_names
   occ_rel <- prep_occ_reliability(
     inputs,
     scheme = scheme,
@@ -133,6 +119,33 @@ agree_description <- function(
     drop_one = agree_drop_one(occ_rel),
     scheme = scheme
   )
+}
+
+# Lines up the coders' codings, or their bins with align_bins(), and checks
+# that each coder has one coding per event
+agree_inputs <- function(inputs, coder_names = NULL, event_names = NULL,
+                         call = rlang::caller_env()) {
+  fn <- rlang::call_name(rlang::frame_call(call))
+  is_bins <- vapply(inputs, is.data.frame, logical(1))
+  if (any(is_bins)) {
+    if (!all(is_bins)) {
+      cli::cli_abort(
+        "Give {.fn {fn}} data frames of bins or codings, not both.",
+        call = call
+      )
+    }
+    bins <- rlang::exec(align_bins, !!!inputs, coder_names = coder_names)
+    coder_names <- utils::tail(names(bins), length(inputs))
+    if (is.null(event_names)) event_names <- bin_names(bins)
+    inputs <- unname(as.list(bins[coder_names]))
+  }
+  if (length(unique(lengths(inputs))) > 1) {
+    cli::cli_abort(
+      "Each coding must have the same length, one element per event.",
+      call = call
+    )
+  }
+  list(inputs = inputs, coder_names = coder_names, event_names = event_names)
 }
 
 prep_occ_reliability <- function(
