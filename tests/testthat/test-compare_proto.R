@@ -29,3 +29,30 @@ testthat::test_that("uncoded = 'warn' scores in-scheme prototypes as usual", {
   )
   testthat::expect_equal(out[[1]], c(inside_1 = 0.5))
 })
+
+# test proto ---------------------------------------------------------------------
+testthat::test_that("compare_to_prototypes() scores a proto with only the needed columns", {
+  p <- data.frame(emotion = "joy", config_num = 1:2, code = c("6+12", "12"))
+  out <- compare_to_prototypes(coding("6+12"), scheme_full, proto = p)
+  testthat::expect_equal(out[[1]], c(joy_1 = 1, joy_2 = 2 / 3))
+  out <- compare_to_prototypes(coding("6+12"), scheme_full, proto = as.list(p))
+  testthat::expect_equal(out[[1]], c(joy_1 = 1, joy_2 = 2 / 3))  # source is matched by its exact name
+  out <- compare_to_prototypes(coding("6+12"), scheme_full,
+    proto = transform(p, source_note = c("a", "b")))
+  testthat::expect_equal(names(out[[1]]), c("joy_1", "joy_2"))
+})
+
+testthat::test_that("compare_to_prototypes() checks proto", {
+  p <- data.frame(emotion = "joy", config_num = 1L, code = "6+12")
+  x <- coding("6+12")
+  for (col in c("code", "emotion", "config_num")) {
+    testthat::expect_error(
+      compare_to_prototypes(x, scheme_full, proto = p[setdiff(names(p), col)]),
+      col
+    )
+  }
+  testthat::expect_error(
+    compare_to_prototypes(x, scheme_full, proto = "6+12"),
+    "data frame"
+  )
+})

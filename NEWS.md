@@ -1,5 +1,18 @@
 # facs (development version)
 
+* The help page for `compare_to_prototypes()` had a placeholder for `proto`.
+  It now says `proto` must be a data frame with the columns `code`, `emotion`,
+  and `config_num`, plus an optional `source`. It shows how to use some of
+  the bundled `prototypes`, as in `prototypes[prototypes$source == "du2014", ]`,
+  and how to build your own, with `expand_optional()` for configurations with
+  optional codes. It pointed `scheme` to the nonexistent `facs_scheme()` and
+  now points to `scheme()`. `compare_to_prototypes()` now gives a clear error
+  when `proto` is not a data frame or list, or lacks `code`, `emotion`, or
+  `config_num`. Before, a `proto` without `code` failed with an unclear
+  error about the length of the `'names'` attribute, and one without
+  `emotion` or `config_num` gave blank or repeated names, such as `_1` or
+  `joy_`.
+
 * New `align_bins()` matches two or more coders' binned codings, as data
   frames like the output of `events_to_bins()`, by ID and time. It returns
   one row per bin and one `facs_coding` column per coder (C1, C2, and so on,

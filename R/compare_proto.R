@@ -3,9 +3,18 @@
 #' How similar is this coding to each emotion prototype?
 #'
 #' @param x An object created by `coding()` to contain one or more FACS codings.
-#' @param scheme An object created by `facs_scheme()` to indicate which AUs were
+#' @param scheme An object created by [scheme()] to indicate which AUs were
 #'   coded and in which ways (i.e., occurrence, intensity, asymmetry).
-#' @param proto A FUNCTION TO CREATE PROTOTYPES NEEDS TO BE MADE.
+#' @param proto A data frame of prototypes, one row per configuration, with the
+#'   columns `code` (a FACS coding string, as in `"6+12"`), `emotion`, and
+#'   `config_num` (a number that tells apart the configurations of one
+#'   emotion). Each result is named by emotion and `config_num`, as in
+#'   `"joy_1"`; an optional `source` column, when it holds more than one
+#'   source, puts the source in front, as in `"du2014_joy_1"`. Defaults to [prototypes]; to use some
+#'   of them, give rows of it, as in `prototypes[prototypes$source ==
+#'   "du2014", ]`. To make your own, build a data frame with these columns;
+#'   [expand_optional()] lists the combinations of a configuration with
+#'   optional codes.
 #' @param uncoded A string indicating how to handle the situation where a
 #'   prototype or coding contains an AU that wasn't included in the scheme.
 #'   "warn" provides a warning and an NA value, "error" provides an error and
@@ -27,16 +36,23 @@ compare_to_prototypes <- function(
 ) {
   stopifnot(class(x) == "facs_coding")
   stopifnot(class(scheme) == "facs_scheme")
+  if (!is.list(proto) ||
+      !all(c("code", "emotion", "config_num") %in% names(proto))) {
+    cli::cli_abort(
+      "{.arg proto} must be a data frame with the columns {.field code}, {.field emotion}, and {.field config_num}."
+    )
+  }
   uncoded <- match.arg(uncoded, c("warn", "error", "omit"), FALSE)
   output <- match.arg(output, c("all", "exact", "closest"), FALSE)
 
   # Tidy both sets of codes
   xlist <- occ_list(tidy(x))
-  plist <- occ_list(tidy(coding(proto$code)))
-  names(plist) <- if (length(unique(proto$source)) > 1) {
-    paste(proto$source, proto$emotion, proto$config_num, sep = "_")
+  # Columns are looked up by their exact names
+  plist <- occ_list(tidy(coding(proto[["code"]])))
+  names(plist) <- if (length(unique(proto[["source"]])) > 1) {
+    paste(proto[["source"]], proto[["emotion"]], proto[["config_num"]], sep = "_")
   } else {
-    paste(proto$emotion, proto$config_num, sep = "_")
+    paste(proto[["emotion"]], proto[["config_num"]], sep = "_")
   }
 
   # Handle prototype codes not in the scheme
