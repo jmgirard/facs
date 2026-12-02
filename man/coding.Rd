@@ -29,9 +29,18 @@ Each string is cleaned by removing whitespace and capitalizing letters, so
 rejects it, if it repeats a code number, or if it contains a pair of codes
 listed in \link{facs_exclusives}, matched by code number whatever the prefix or
 intensity letters (so \code{"5C+43"} and \code{"R5+L43"} are invalid, like
-\code{"5+43"}). The codes in each valid string are sorted by number.
+\code{"5+43"}). A string is also invalid if it scores 0 (neutral) with any action
+unit or action descriptor, as in \code{"0+12"}, or gives 0 or 74 (unscorable) a
+prefix letter, as in \code{"L0"} or \code{"R74"}, since the FACS Manual scores
+neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral may go
+with supplementary codes, as in \code{"0+50"}. The codes in each valid string
+are sorted by number.
 }
 \examples{
 coding(c("1+2+L12C", "12", NA, " 4 + 1b"))
-coding(c("12", "12+12"), error = FALSE)
+coding(c("12", "12+12", "0+12"), error = FALSE)
+}
+\references{
+Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
+action coding system: The manual. Research Nexus.
 }

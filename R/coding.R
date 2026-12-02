@@ -69,6 +69,29 @@ validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
       x[!cex] <- NA_character_
     }
   }
+  # Check the rules for 0 (neutral) and 74 (unscorable)
+  cnx <- check_neutral(x)
+  if (!all(cnx)) {
+    msg <- paste0(
+      "The following elements of `x` score 0 (neutral) with an AU or AD, ",
+      "or give 0 or 74 (unscorable) a prefix letter: ",
+      paste(
+        paste0(
+          '(', which(!cnx), ') "',
+          vapply(x[!cnx], paste, character(1), collapse = "+"),
+          '"'
+        ),
+        collapse = ", "
+      ),
+      "."
+    )
+    if (error) {
+      cli::cli_abort(msg, call = call)
+    } else {
+      cli::cli_alert_danger(msg)
+      x[!cnx] <- NA_character_
+    }
+  }
   # Sort by numeric components
   x <- lapply(x, sort_by_numeric)
   # Recombine into string
@@ -90,7 +113,12 @@ validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
 #' rejects it, if it repeats a code number, or if it contains a pair of codes
 #' listed in [facs_exclusives], matched by code number whatever the prefix or
 #' intensity letters (so `"5C+43"` and `"R5+L43"` are invalid, like
-#' `"5+43"`). The codes in each valid string are sorted by number.
+#' `"5+43"`). A string is also invalid if it scores 0 (neutral) with any action
+#' unit or action descriptor, as in `"0+12"`, or gives 0 or 74 (unscorable) a
+#' prefix letter, as in `"L0"` or `"R74"`, since the FACS Manual scores
+#' neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral may go
+#' with supplementary codes, as in `"0+50"`. The codes in each valid string
+#' are sorted by number.
 #'
 #' @param x A character vector of FACS coding strings, one per event. Codes
 #'   are joined by `+`, and each code is a number with an optional prefix
@@ -99,9 +127,11 @@ validate_coding <- function(x, error = TRUE, call = rlang::caller_env()) {
 #' @param error If `TRUE` (the default), an invalid string is an error. If
 #'   `FALSE`, invalid strings are reported in a message and set to `NA`.
 #' @return A character vector of class `facs_coding`, the same length as `x`.
+#' @references Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
+#'   action coding system: The manual. Research Nexus.
 #' @examples
 #' coding(c("1+2+L12C", "12", NA, " 4 + 1b"))
-#' coding(c("12", "12+12"), error = FALSE)
+#' coding(c("12", "12+12", "0+12"), error = FALSE)
 #' @export
 coding <- function(x, error = TRUE) {
   validate_coding(x, error = error)
@@ -170,6 +200,24 @@ check_exclusives <- function(x) {
     out[intersect(has1, has2)] <- FALSE
   }
   out
+}
+
+# TRUE for each element of `x` (a list of character vectors of codes) that
+# follows the FACS Manual's rules for 0 and 74 (Ekman, Friesen, & Hager, 2002,
+# p. 350): neutral is not scored with any AU or AD, and neither 0 nor 74 is
+# scored for one side, so neither takes a prefix letter
+check_neutral <- function(x) {
+  au_ad <- facs::facs_codes$number[facs::facs_codes$type %in% c("AU", "AD")]
+  idx <- factor(rep(seq_along(x), lengths(x)), levels = seq_along(x))
+  parts <- split_codes(unlist(x, use.names = FALSE))
+  per_coding <- function(v) {
+    out <- tapply(v, idx, any, default = FALSE)
+    !is.na(out) & out
+  }
+  has_neutral <- per_coding(parts$number %in% 0)
+  with_action <- per_coding(parts$number %in% setdiff(au_ad, 0))
+  prefixed <- per_coding(parts$number %in% c(0, 74) & !is.na(parts$prefix))
+  unname(!(has_neutral & with_action) & !prefixed)
 }
 
 # The prefix letter, number, and intensity letter of each code

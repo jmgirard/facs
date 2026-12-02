@@ -47,3 +47,17 @@ testthat::test_that("exclusive pairs follow the letters in facs_exclusives", {
   }
   testthat::expect_no_error(coding(c("T22+B28", "B22+T28")))
 })
+
+testthat::test_that("neutral is not scored with an AU or AD, nor 0 or 74 for a side", {
+  for (r in c("0+12", "0+19", "0+51", "L0", "R74", "A74")) {
+    testthat::expect_error(coding(r), "neutral", info = r)
+  }
+  testthat::expect_true(all(is.na(suppressMessages(
+    coding(c("0+12", "R74"), error = FALSE)
+  ))))
+  # Supplementary codes, such as 50 (speech) and 70 to 73, may go with 0
+  testthat::expect_equal(
+    as.character(coding(c("0", "74", "0+50", "0+70", "L73"))),
+    c("0", "74", "0+50", "0+70", "L73")
+  )
+})
