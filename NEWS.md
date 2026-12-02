@@ -137,11 +137,11 @@
   row per ordered pair of codes, with the number of codings or bins that hold
   both (`both`), its rate, and `conditional`, the share of those with the
   first code, where the second could be scored, that also hold the second. A
-  scheme that lists a code twice in `occurrence` is an error in both
-  functions. A coding or bin where a code is `NA`, because the coding is `NA`
-  or a visibility code hides the code, is left out of that code's counts. So
-  for the codings "6+12", "12", and "1", code 12 has `rate` 0.667, and the
-  pair 6 then 12 has `conditional` 1, while 12 then 6 has 0.5.
+  coding or bin where a code is `NA`, because the coding is `NA` or a
+  visibility code hides the code, is left out of that code's counts. So for
+  the codings "6+12", "12", and "1", code 12 has `rate` 0.667, and the pair 6
+  then 12 has `conditional` 1, while 12 then 6 has 0.5. A scheme that lists a
+  code twice in `occurrence` is an error in both functions.
 
 * `agree_description()` has a new argument, `match_intensity`. With
   `match_intensity = TRUE`, a code in both `scheme$occurrence` and
