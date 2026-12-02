@@ -35,8 +35,8 @@ row is one bin and each coder has one coding column.
 \details{
 The result has every bin that any coder has. Where a coder has no bin, as
 when the coders' events span different stretches, that coder's coding is
-\code{NA} (uncoded), so \code{\link[=agree_description]{agree_description()}} leaves that coder out of that bin.
-\code{\link[=agree_description]{agree_description()}} calls \code{align_bins()} itself when it is given the
+\code{NA} (uncoded), so \code{\link[=agree_occurrence]{agree_occurrence()}} leaves that coder out of that bin.
+\code{\link[=agree_occurrence]{agree_occurrence()}} calls \code{align_bins()} itself when it is given the
 coders' bins, so \code{align_bins()} is needed only to see or use the lined-up
 table.
 
@@ -61,5 +61,5 @@ coder2 <- events_to_bins(
 align_bins(coder1, coder2)
 }
 \seealso{
-\code{\link[=agree_description]{agree_description()}} to measure agreement on the bins.
+\code{\link[=agree_occurrence]{agree_occurrence()}} to measure agreement on the bins.
 }

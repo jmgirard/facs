@@ -21,7 +21,7 @@ A character vector of class \code{facs_coding}, the same length as \code{x}.
 \description{
 Cleans and checks FACS coding strings, such as \code{"1+2+L12C"}, and returns
 them as a \code{facs_coding} object for use with \code{\link[=occurrence]{occurrence()}}, \code{\link[=intensity]{intensity()}},
-\code{\link[=asymmetry]{asymmetry()}}, \code{\link[=agree_description]{agree_description()}}, and \code{\link[=compare_to_prototypes]{compare_to_prototypes()}}.
+\code{\link[=asymmetry]{asymmetry()}}, \code{\link[=agree_occurrence]{agree_occurrence()}}, and \code{\link[=compare_to_prototypes]{compare_to_prototypes()}}.
 }
 \details{
 Each string is cleaned by removing whitespace, capitalizing letters, dropping

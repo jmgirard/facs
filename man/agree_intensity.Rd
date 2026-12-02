@@ -48,7 +48,7 @@ did not score the code in an event, or scored it without a letter, is
 missing for that event, as is a coder whose coding is \code{NA} or hides the
 code with a visibility code such as 73 (see \code{\link[=intensity]{intensity()}}). So intensity
 agreement is kept apart from agreement on whether the code occurred, which
-\code{\link[=agree_description]{agree_description()}} measures.
+\code{\link[=agree_occurrence]{agree_occurrence()}} measures.
 }
 \details{
 Six statistics are given for each code:
@@ -100,7 +100,7 @@ quadratic weights \eqn{1 - (k - l)^2 / 16}, with A to E numbered 1 to 5.
 
 To compare binned codings, such as the output of \code{\link[=events_to_bins]{events_to_bins()}}, give
 each coder's data frame of bins instead of a coding, as with
-\code{\link[=agree_description]{agree_description()}}. Each bin is then an event.
+\code{\link[=agree_occurrence]{agree_occurrence()}}. Each bin is then an event.
 }
 \examples{
 s <- scheme(list(occurrence = c(6, 12), intensity = c(6, 12),
@@ -120,7 +120,7 @@ coefficients (CAC) (R package version 1.4).
 \url{https://CRAN.R-project.org/package=irrCAC}
 }
 \seealso{
-\code{\link[=agree_description]{agree_description()}} for agreement on occurrence, and its
+\code{\link[=agree_occurrence]{agree_occurrence()}} for agreement on occurrence, and its
 \code{match_intensity} argument to count a difference in letter as a
 disagreement there.
 }

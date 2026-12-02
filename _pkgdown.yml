@@ -38,7 +38,7 @@ reference:
     Measure how well coders agree on which codes were present, on their
     intensity, and on when events start and stop.
   contents:
-  - agree_description
+  - agree_occurrence
   - agree_intensity
   - agree_timing
   - calc_specific_agreement

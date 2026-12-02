@@ -152,7 +152,7 @@ validate_coding <- function(x, error = TRUE, warn = TRUE,
 #'
 #' Cleans and checks FACS coding strings, such as `"1+2+L12C"`, and returns
 #' them as a `facs_coding` object for use with [occurrence()], [intensity()],
-#' [asymmetry()], [agree_description()], and [compare_to_prototypes()].
+#' [asymmetry()], [agree_occurrence()], and [compare_to_prototypes()].
 #'
 #' Each string is cleaned by removing whitespace, capitalizing letters, dropping
 #' an `AU` or `AD` label before a code, and dropping a leading zero from a code

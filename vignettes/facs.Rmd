@@ -93,7 +93,7 @@ Many studies code only some FACS codes, and code some of those for intensity
 or asymmetry but not others. A scheme records this. It lists the code numbers
 coded in each of three ways: for occurrence (whether the code is present or
 absent), for intensity (letters A to E), and for asymmetry (prefix letters
-such as L and R). Functions such as `occurrence()` and `agree_description()`
+such as L and R). Functions such as `occurrence()` and `agree_occurrence()`
 use the scheme to know which codes to report.
 
 You make a scheme with `scheme()`, giving it a list with the three vectors.
@@ -256,7 +256,7 @@ of rows per video.
 
 ## Agreement between coders
 
-`agree_description()` measures how well two or more coders agree on which
+`agree_occurrence()` measures how well two or more coders agree on which
 codes were present. It uses specific agreement: for two coders, the chance
 that one coder marks a code present given that the other coder does. Give it
 each coder's codings of the same events in the same order, and a scheme.
@@ -265,8 +265,8 @@ Only the codes in the scheme's occurrence vector are compared.
 ```{r}
 coder1 <- coding(c("1+2+5", "6+12", "12+25"))
 coder2 <- coding(c("1+2+5+26", "6+12", "12"))
-ad <- agree_description(coder1, coder2, scheme = my_scheme)
-ad
+ao <- agree_occurrence(coder1, coder2, scheme = my_scheme)
+ao
 ```
 
 Printing the result shows a single number, the overall agreement: the mean
@@ -275,21 +275,21 @@ computed, such as events where no coder marked any code. The result also holds a
 agreed on every code except 25 and 26, which only one coder marked:
 
 ```{r}
-ad$per_code
+ao$per_code
 ```
 
 `summary()` prints agreement per event, per code, per pair of coders, and
 with each coder left out (which needs three or more coders, so it is `NA`
 here). For timed events, you can give each coder's
 `events_to_bins()` data frame in place of their codings. See
-`?agree_description` for details, and `calc_specific_agreement()` to compute
+`?agree_occurrence` for details, and `calc_specific_agreement()` to compute
 specific agreement on a matrix of your own. The
 [Agreement between coders](https://jmgirard.github.io/facs/articles/coder-agreement.html)
 article explains specific agreement and each part of the summary in more
 detail, with three coders, missing codings, and bins. It also covers
 `agree_intensity()`, which measures agreement on intensity letters,
 `agree_timing()`, which measures agreement on when events start and stop,
-and the `match_intensity` argument of `agree_description()`. For a code in
+and the `match_intensity` argument of `agree_occurrence()`. For a code in
 both the scheme's occurrence and intensity vectors, `match_intensity = TRUE`
 counts a disagreement when the coders give it different intensity letters,
 or when only one of them gives it a letter.

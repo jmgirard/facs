@@ -138,7 +138,7 @@
 #'   `frame` (with `time = "frames"`), then `coding`, an object of class
 #'   `facs_coding` like the output of [coding()]. The `coding` column can go
 #'   straight into [occurrence()], [intensity()], and [asymmetry()]. To
-#'   compare coders, give each coder's result to [agree_description()], which
+#'   compare coders, give each coder's result to [agree_occurrence()], which
 #'   matches the bins by ID and time with [align_bins()], so the coders'
 #'   events need not span the same bins.
 #'
@@ -390,8 +390,8 @@ bins_to_events <- function(x, time = c("continuous", "frames")) {
 #'
 #' The result has every bin that any coder has. Where a coder has no bin, as
 #' when the coders' events span different stretches, that coder's coding is
-#' `NA` (uncoded), so [agree_description()] leaves that coder out of that bin.
-#' [agree_description()] calls `align_bins()` itself when it is given the
+#' `NA` (uncoded), so [agree_occurrence()] leaves that coder out of that bin.
+#' [agree_occurrence()] calls `align_bins()` itself when it is given the
 #' coders' bins, so `align_bins()` is needed only to see or use the lined-up
 #' table.
 #'
@@ -419,7 +419,7 @@ bins_to_events <- function(x, time = c("continuous", "frames")) {
 #'   `stop` or `frame`, then one column per coder, each an object of class
 #'   `facs_coding` like the output of [coding()], with `NA` for a bin the
 #'   coder does not have.
-#' @seealso [agree_description()] to measure agreement on the bins.
+#' @seealso [agree_occurrence()] to measure agreement on the bins.
 #' @examples
 #' # Coder 1 coded from 0 to 2 seconds, and coder 2 from 1 to 3
 #' coder1 <- events_to_bins(

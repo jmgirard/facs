@@ -45,7 +45,7 @@ testthat::test_that("empty input matches the reference", {
   )
 })
 
-testthat::test_that("agree_description() matches the reference", {
+testthat::test_that("agree_occurrence() matches the reference", {
   set.seed(2)
   pick <- function() codings[sample(length(codings), 400)]
   c1 <- pick()
@@ -53,12 +53,12 @@ testthat::test_that("agree_description() matches the reference", {
   c3 <- pick()
   for (s in list(scheme_aus_o, small)) {
     testthat::expect_identical(
-      agree_description(c1, c2, scheme = s),
-      ref_agree_description(c1, c2, scheme = s)
+      agree_occurrence(c1, c2, scheme = s),
+      ref_agree_occurrence(c1, c2, scheme = s)
     )
     testthat::expect_identical(
-      agree_description(c1, c2, c3, scheme = s),
-      ref_agree_description(c1, c2, c3, scheme = s)
+      agree_occurrence(c1, c2, c3, scheme = s),
+      ref_agree_occurrence(c1, c2, c3, scheme = s)
     )
   }
   b1 <- events_to_bins(
@@ -70,8 +70,8 @@ testthat::test_that("agree_description() matches the reference", {
     width = 0.5
   )
   testthat::expect_identical(
-    agree_description(b1, b2, scheme = small),
-    ref_agree_description(b1, b2, scheme = small)
+    agree_occurrence(b1, b2, scheme = small),
+    ref_agree_occurrence(b1, b2, scheme = small)
   )
 })
 

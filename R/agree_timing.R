@@ -65,7 +65,7 @@
 #'   once; `paired` (integer), the number of pairs; and `onset`, `offset`,
 #'   and `both`, the shares of `events` whose pairs agree on onset, on
 #'   offset, and on both. To pool codes, weight each share by `events`.
-#' @seealso [agree_description()] for agreement on which codes occurred.
+#' @seealso [agree_occurrence()] for agreement on which codes occurred.
 #' @references Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
 #'   action coding system: Investigator's guide. Research Nexus.
 #' @examples

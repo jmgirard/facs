@@ -111,5 +111,5 @@ Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
 action coding system: Investigator's guide. Research Nexus.
 }
 \seealso{
-\code{\link[=agree_description]{agree_description()}} for agreement on which codes occurred.
+\code{\link[=agree_occurrence]{agree_occurrence()}} for agreement on which codes occurred.
 }
