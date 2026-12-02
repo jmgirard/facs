@@ -2,6 +2,21 @@
 
 ## facs (development version)
 
+- A new article, “Timed events and bins”, at
+  <https://jmgirard.github.io/facs/articles/events-and-bins.html>, shows
+  [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
+  with continuous times and frames, events that touch or overlap,
+  `fill`, and several videos in `id`. It shows how to code neutral (0),
+  not visible or unscorable (70 to 74), and uncoded stretches, and what
+  each gives in
+  [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md).
+  It also covers
+  [`bins_to_events()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
+  and lining up two coders’ bins with
+  [`align_bins()`](https://jmgirard.github.io/facs/reference/align_bins.md).
+  “Get started” links to it from its section on timed events. No
+  function changed.
+
 - The documentation is reworked. These changes alter no function. A new
   “Get started” vignette, on the package site at
   <https://jmgirard.github.io/facs/articles/facs.html>, shows how to

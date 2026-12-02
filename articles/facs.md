@@ -246,9 +246,10 @@ occurrence(bins$coding, my_scheme)
 [`bins_to_events()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
 turns bins back into timed events, and
 [`align_bins()`](https://jmgirard.github.io/facs/reference/align_bins.md)
-lines up several coders’ bins by ID and time. See
-[`?events_to_bins`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
-for how bin edges and frames are handled.
+lines up several coders’ bins by ID and time. The [Timed events and
+bins](https://jmgirard.github.io/facs/articles/events-and-bins.html)
+article covers these functions, frames, and neutral, not visible, and
+uncoded stretches in more detail.
 
 ## Agreement between coders
 

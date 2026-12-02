@@ -30,6 +30,12 @@
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/facs.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="../articles/events-and-bins.html">Timed events and bins</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -258,8 +264,9 @@ go straight into the matrix functions:</p>
 <span><span class="co">#&gt; 6   0   0   0   0   0   0   0</span></span></code></pre></div>
 <p><code><a href="../reference/events_to_bins.html">bins_to_events()</a></code> turns bins back into timed events, and
 <code><a href="../reference/align_bins.html">align_bins()</a></code> lines up several coders’ bins by ID and time.
-See <code><a href="../reference/events_to_bins.html">?events_to_bins</a></code> for how bin edges and frames are
-handled.</p>
+The <a href="https://jmgirard.github.io/facs/articles/events-and-bins.html">Timed
+events and bins</a> article covers these functions, frames, and neutral,
+not visible, and uncoded stretches in more detail.</p>
 </div>
 <div class="section level2">
 <h2 id="agreement-between-coders">Agreement between coders<a class="anchor" aria-label="anchor" href="#agreement-between-coders"></a>
