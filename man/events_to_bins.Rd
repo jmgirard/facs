@@ -123,7 +123,8 @@ offset.
 FACS does not score neutral with any AU or AD (Ekman, Friesen, & Hager,
 2002, p. 350), so an event coded 0 that overlaps an event with an AU or AD
 gives a warning that names the rows. Overlap is judged by time, as above.
-The bins the two events share keep only the AU or AD. Codes 70 to 74 can
+The bins the two events share keep only the AU or AD. Supplementary codes
+(type \code{"SC"} in \link{facs_codes}), such as 50 (speech) and 70 to 74, can
 overlap an event coded 0 without a warning.
 
 A bin whose codes include a pair listed in \link{facs_exclusives} is also an
