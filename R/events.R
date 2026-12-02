@@ -118,9 +118,9 @@
 #'   `frame` (with `time = "frames"`), then `coding`, an object of class
 #'   `facs_coding` like the output of [coding()]. The `coding` column can go
 #'   straight into [occurrence()], [intensity()], and [asymmetry()]. To
-#'   compare coders with [agree_description()], their bins must line up row
-#'   for row, and bins line up only when each coder's events span the same
-#'   bins in each ID.
+#'   compare coders, give each coder's result to [agree_description()], which
+#'   matches the bins by ID and time with [align_bins()], so the coders'
+#'   events need not span the same bins.
 #'
 #'   `bins_to_events()` returns a data frame with one row per event, ordered
 #'   by ID (in the order the IDs first appear in `x`), then by `start`, then
