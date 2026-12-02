@@ -174,9 +174,9 @@ An event coded `"0"` (neutral) that overlaps an event with an action unit
 (AU) or action descriptor (AD) gives a warning, not an error like the two
 cases above. FACS does not allow neutral to be scored with any AU or AD
 (Ekman, Friesen, & Hager, 2002, p. 350), so the two events contradict each
-other. The bins they share keep only the AU or AD, and the warning names
-each row coded 0 and the rows it overlaps. Overlap
-follows the same rules as for two events with the same code number, so even
+other. The bins they share drop the 0, as any bin with another code does.
+The warning names up to five rows coded 0 and the rows each one overlaps.
+Overlap follows the same rules as for two events with the same code number, so even
 an overlap too short to cover any bin's midpoint gives the warning.
 Supplementary codes (those with type "SC" in `facs_codes`), such as 50
 (speech) and 70 to 74 (not visible or unscorable), can overlap a neutral
@@ -271,9 +271,7 @@ stretch before the first event or after the last one gets no bins. To cover
 a whole video, code those two stretches as events coded `"0"`: one from the
 start of the video to the start of the first action, and one from the stop
 of the last action to the end of the video. `fill = "0"` then codes the gaps
-between the actions. As with any event, the first and last bins of the video
-get code 0 only if these events cover their midpoints. Here the video runs
-from 0 to 5 seconds:
+between the actions. Here the video runs from 0 to 5 seconds:
 
 ```{r}
 au <- data.frame(

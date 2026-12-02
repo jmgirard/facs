@@ -170,6 +170,24 @@ testthat::test_that("events_to_bins() warns when a 0 event overlaps an action", 
     events_to_bins(ev, width = 1),
     "Row 2 overlaps rows 1 and 3.*Row 4 overlaps row 5"
   )
+  # Every row a 0 event overlaps is named, and five 0 rows at most
+  ev <- data.frame(
+    code = c("0", rep("12", 30)), start = c(0, 0:29), stop = c(30, 1:30)
+  )
+  testthat::expect_warning(
+    events_to_bins(ev, width = 1),
+    paste0("Row 1 overlaps rows ", paste(2:30, collapse = ", "), ", and 31")
+  )
+  ev <- data.frame(code = rep(c("0", "12"), 6), start = rep(0:5, each = 2),
+    stop = rep(1:6, each = 2))
+  testthat::expect_warning(
+    events_to_bins(ev, width = 1),
+    "Row 9 overlaps row 10.*And 1 more row coded 0"
+  )
+  # A very short action inside a 0 event overlaps it, as with one code
+  ev <- data.frame(code = c("0", "12"), start = c(0, 0.25),
+    stop = c(1, 0.25 + 1e-10))
+  testthat::expect_warning(events_to_bins(ev, width = 0.5), "overlaps")
   # Touching events, other IDs, and codes 70 to 74 give no warning
   ev <- data.frame(code = c("0", "12"), start = c(0, 1), stop = c(1, 2))
   testthat::expect_no_warning(events_to_bins(ev, width = 1))

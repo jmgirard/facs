@@ -239,8 +239,8 @@
 * `events_to_bins()` now gives a warning when an event coded 0 (neutral)
   overlaps in time an event with an AU or AD. `coding()` refuses "0+12", but
   before, the same thing in timed events passed without a message. The
-  warning lists each row coded 0 with the rows it overlaps. The bins are
-  unchanged: those the two events share keep only the AU or AD. Overlap
+  warning lists up to five rows coded 0, each with the rows it overlaps. The
+  bins are unchanged: those the two events share drop the 0, as before. Overlap
   follows the same rules as the error for two events with the same code
   number, and supplementary codes, such as 50 or 70 to 74, can overlap a 0
   event without a warning. The "Timed events and bins" article no longer
