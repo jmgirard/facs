@@ -101,11 +101,10 @@
   with two coders is the measure the FACS Investigator's Guide reported for
   intensity; `within_one`, the same for letters at most one level apart;
   and four that adjust for chance: `bennett_s`, `scott_pi` (Fleiss' kappa),
-  `krippendorff_alpha`, and `gwet_ac`. All six
-  use Gwet's formulas for any number of coders with missing ratings and
-  match the values of the irrCAC package, version 1.4. `weights = "linear"`
-  or `"quadratic"` gives the four chance-adjusted statistics partial credit
-  for close letters. So for one coder's "12C", "12D", and "12B" and
+  `krippendorff_alpha`, and `gwet_ac`. All six use Gwet's formulas for any
+  number of coders with missing ratings and match the values of the irrCAC
+  package, version 1.4. `weights = "linear"` or `"quadratic"` gives the four
+  chance-adjusted statistics partial credit for close letters. So for one coder's "12C", "12D", and "12B" and
   another's "12B", "12D", and "12B", code 12 has `exact` 0.667 and
   `within_one` 1. Like `agree_description()`, it also takes each coder's
   data frame of bins.
@@ -130,9 +129,9 @@
   `scheme$intensity` counts as agreed only when the coders gave it the same
   intensity letter, so "12B" against "12C", or "12" against "12C", counts as
   a disagreement on 12: both coders' marks count toward the total, and
-  neither is matched. This is how the FACS
-  Investigator's Guide recalculated its agreement ratios with a difference
-  in intensity counted as a disagreement. So with a scheme that has 1 and 12
+  neither is matched. This is how the FACS Investigator's Guide recalculated
+  its agreement ratios with a difference in intensity counted as a
+  disagreement. So with a scheme that has 1 and 12
   for occurrence and 12 for intensity, "1+12B" against "1+12C" gives
   agreement 1 by default and 0.5 with `match_intensity = TRUE`. The default,
   `FALSE`, compares occurrence only.
