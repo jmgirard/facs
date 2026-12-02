@@ -120,6 +120,14 @@ whose onset is another event's offset frame overlaps it. To put two such
 events back to back, start the second on the frame after the first one's
 offset.
 
+FACS does not score neutral with any AU or AD (Ekman, Friesen, & Hager,
+2002, p. 350), so an event coded 0 that overlaps an event with an AU or AD
+gives a warning that names up to five rows coded 0 and the rows each one
+overlaps. Overlap is judged by time, as above. The bins the two events
+share drop the 0, as any bin with another code does. Supplementary codes
+(type \code{"SC"} in \link{facs_codes}), such as 50 (speech) and 70 to 74, can
+overlap an event coded 0 without a warning.
+
 A bin whose codes include a pair listed in \link{facs_exclusives} is also an
 error, which lists each such bin (with its ID when \code{x} has an \code{id} column).
 These pairs are matched as in \code{\link[=coding]{coding()}}, by code number, with the letter

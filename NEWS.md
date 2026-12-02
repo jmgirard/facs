@@ -236,6 +236,18 @@
   "SC" in `facs_codes`) is still accepted, as in "0+50" (speech) or "0+70"
   (brows and forehead not visible).
 
+* `events_to_bins()` now gives a warning when an event coded 0 (neutral)
+  overlaps in time an event with an AU or AD. `coding()` refuses "0+12", but
+  before, the same thing in timed events passed without a message. The
+  warning lists up to five rows coded 0, each with the rows it overlaps. The
+  bins are unchanged: those the two events share drop the 0, as before. Overlap
+  follows the same rules as the error for two events with the same code
+  number, and supplementary codes, such as 50 or 70 to 74, can overlap a 0
+  event without a warning. The "Timed events and bins" article no longer
+  suggests one 0 event for the whole video, and suggests instead coding the
+  neutral stretches before the first action and after the last one as 0
+  events, with `fill = "0"` for the gaps between.
+
 * `coding()` now gives a warning that lists code numbers not in `facs_codes`,
   such as 99 or the 1978-edition codes 41, 42, and 44. It only warns, and
   keeps those strings unless they are invalid for another reason; before, it
