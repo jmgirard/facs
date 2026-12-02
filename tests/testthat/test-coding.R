@@ -84,3 +84,24 @@ testthat::test_that("events_to_bins() warns once about codes outside facs_codes"
   testthat::expect_length(warnings, 1)
   testthat::expect_equal(rlang::call_name(warnings[[1]]$call), "events_to_bins")
 })
+
+testthat::test_that("align_bins() warns once about codes outside facs_codes", {
+  b <- events_to_bins(
+    data.frame(code = "1", start = 0, stop = 1),
+    width = 1
+  )
+  b$coding <- "1+99"
+  warnings <- list()
+  withCallingHandlers(
+    align_bins(b, b),
+    warning = function(w) {
+      warnings[[length(warnings) + 1]] <<- w
+      invokeRestart("muffleWarning")
+    }
+  )
+  testthat::expect_length(warnings, 1)
+  testthat::expect_equal(rlang::call_name(warnings[[1]]$call), "align_bins")
+  b$coding <- "0+12"
+  cnd <- rlang::catch_cnd(align_bins(b, b), classes = "error")
+  testthat::expect_equal(rlang::call_name(cnd$call), "align_bins")
+})

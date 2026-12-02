@@ -94,19 +94,7 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
     }
   }
   # Warn about code numbers that are not official FACS codes
-  if (warn_unofficial) {
-    numbers <- split_codes(unlist(x, use.names = FALSE))$number
-    unofficial <- sort(unique(setdiff(numbers, c(facs::facs_codes$number, NA))))
-    if (length(unofficial) > 0) {
-      cli::cli_warn(
-        paste(
-          "The following codes are not part of the official FACS:",
-          paste(unofficial, collapse = ", ")
-        ),
-        call = call
-      )
-    }
-  }
+  if (warn_unofficial) warn_unofficial_codes(x, call = call)
   # Sort by numeric components
   x <- lapply(x, sort_by_numeric)
   # Recombine into string
@@ -236,6 +224,23 @@ check_neutral <- function(x) {
   with_action <- per_coding(parts$number %in% setdiff(au_ad, 0))
   prefixed <- per_coding(parts$number %in% c(0, 74) & !is.na(parts$prefix))
   unname(!(has_neutral & with_action) & !prefixed)
+}
+
+# Warns once about the code numbers in `x` (codes, or a list of vectors of
+# codes) that are not in facs_codes
+warn_unofficial_codes <- function(x, call = rlang::caller_env()) {
+  numbers <- split_codes(unlist(x, use.names = FALSE))$number
+  unofficial <- sort(unique(setdiff(numbers, c(facs::facs_codes$number, NA))))
+  if (length(unofficial) > 0) {
+    cli::cli_warn(
+      paste(
+        "The following codes are not part of the official FACS:",
+        paste(unofficial, collapse = ", ")
+      ),
+      call = call
+    )
+  }
+  invisible(unofficial)
 }
 
 # The prefix letter, number, and intensity letter of each code

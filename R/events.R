@@ -522,10 +522,16 @@ align_bins <- function(..., coder_names = NULL) {
   if (has_id) {
     out <- cbind(data.frame(id = ids[bins$i]), out)
   }
+  coded <- vector("list", n)
   for (j in seq_len(n)) {
-    coded <- as.character(validate_coding(as.character(inputs[[j]]$coding)))
+    coded[[j]] <- as.character(
+      validate_coding(as.character(inputs[[j]]$coding), warn_unofficial = FALSE)
+    )
+  }
+  warn_unofficial_codes(strsplit(unlist(coded), "+", fixed = TRUE))
+  for (j in seq_len(n)) {
     out[[coder_names[[j]]]] <- validate_coding(
-      coded[match(bin_keys, keys[[j]])],
+      coded[[j]][match(bin_keys, keys[[j]])],
       warn_unofficial = FALSE
     )
   }
