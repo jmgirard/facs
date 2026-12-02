@@ -147,7 +147,7 @@ find_matches <- function(x, pattern) {
 #' @export
 occurrence <- function(x, scheme) {
   # Validate input
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$occurrence) > 0)
   codes <- scheme$occurrence
@@ -164,7 +164,7 @@ occurrence <- function(x, scheme) {
 #' @export
 intensity <- function(x, scheme, type = "numerical") {
   # Validate input
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$intensity) > 0)
   type <- match.arg(type, choices = c("numerical", "character"))
@@ -188,7 +188,7 @@ intensity <- function(x, scheme, type = "numerical") {
 #' @export
 asymmetry <- function(x, scheme) {
   # Validate input
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$asymmetry) > 0)
   codes <- scheme$asymmetry

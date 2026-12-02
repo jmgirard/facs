@@ -55,7 +55,7 @@ compare_to_prototypes <- function(
   uncoded = c("warn", "error", "omit"),
   output = c("all", "exact", "closest")
 ) {
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   if (!is.list(proto) ||
       !all(c("code", "emotion", "config_num") %in% names(proto))) {

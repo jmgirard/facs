@@ -1,8 +1,7 @@
 # coding -----------------------------------------------------------------------
 new_coding <- function(x = character()) {
   stopifnot(is.character(x))
-  out <- structure(x, class = "facs_coding")
-  out
+  vctrs::new_vctr(x, class = "facs_coding")
 }
 
 validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
@@ -285,23 +284,48 @@ matches_entry <- function(codes, entries, r) {
   ok
 }
 
-#' @method print facs_coding
+# facs_coding is a vctrs vector, so it keeps its class under c(), rep(),
+# unique(), and dplyr verbs. A plain string combined with a coding, or
+# assigned into one, is read with coding() and so goes through its checks.
+
 #' @export
-print.facs_coding <- function(x, ...) {
-  print.default(unclass(x))
-  cat("FACS Coding\n")
+format.facs_coding <- function(x, ...) {
+  vctrs::vec_data(x)
 }
 
-#' @method `[` facs_coding
+# One coding per element, named as in `x`, as lapply() gives for a plain
+# character vector
 #' @export
-`[.facs_coding` <- function(x, i, ...) {
-  result <- NextMethod("[")
-  structure(result, class = class(x))
+as.list.facs_coding <- function(x, ...) {
+  out <- vctrs::vec_chop(unname(x))
+  names(out) <- names(x)
+  out
 }
 
-#' @method `[[` facs_coding
 #' @export
-`[[.facs_coding` <- function(x, i, ...) {
-  result <- NextMethod("[[")
-  structure(result, class = class(x))
+vec_ptype_abbr.facs_coding <- function(x, ...) {
+  "coding"
+}
+
+#' @export
+vec_ptype2.facs_coding.facs_coding <- function(x, y, ...) new_coding()
+
+#' @export
+vec_ptype2.facs_coding.character <- function(x, y, ...) new_coding()
+
+#' @export
+vec_ptype2.character.facs_coding <- function(x, y, ...) new_coding()
+
+#' @export
+vec_cast.facs_coding.facs_coding <- function(x, to, ...) x
+
+#' @export
+vec_cast.facs_coding.character <- function(x, to, ...,
+                                           call = rlang::caller_env()) {
+  validate_coding(x, call = call)
+}
+
+#' @export
+vec_cast.character.facs_coding <- function(x, to, ...) {
+  vctrs::vec_data(x)
 }

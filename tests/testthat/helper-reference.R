@@ -162,7 +162,7 @@ ref_find_matches <- function(x, pattern) {
 
 ref_occurrence <- function(x, scheme) {
   # Validate input
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$occurrence) > 0)
   # Initialize the output matrix
@@ -186,7 +186,7 @@ ref_occurrence <- function(x, scheme) {
 
 ref_intensity <- function(x, scheme, type = "numerical") {
   # Validate input
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$intensity) > 0)
   type <- match.arg(type, choices = c("numerical", "character"))
@@ -225,7 +225,7 @@ ref_intensity <- function(x, scheme, type = "numerical") {
 
 ref_asymmetry <- function(x, scheme) {
   # Validate input
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$asymmetry) > 0)
   # Initialize the output matrix
@@ -391,7 +391,7 @@ ref_compare_to_prototypes <- function(
   uncoded = c("warn", "error", "omit"),
   output = c("all", "exact", "closest")
 ) {
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   if (!is.list(proto) ||
       !all(c("code", "emotion", "config_num") %in% names(proto))) {
