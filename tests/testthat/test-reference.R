@@ -44,3 +44,33 @@ testthat::test_that("empty input matches the reference", {
     ref_occurrence(coding(character()), scheme_full)
   )
 })
+
+testthat::test_that("agree_description() matches the reference", {
+  set.seed(2)
+  pick <- function() codings[sample(length(codings), 400)]
+  c1 <- pick()
+  c2 <- pick()
+  c3 <- pick()
+  for (s in list(scheme_aus_o, small)) {
+    testthat::expect_identical(
+      agree_description(c1, c2, scheme = s),
+      ref_agree_description(c1, c2, scheme = s)
+    )
+    testthat::expect_identical(
+      agree_description(c1, c2, c3, scheme = s),
+      ref_agree_description(c1, c2, c3, scheme = s)
+    )
+  }
+  b1 <- events_to_bins(
+    data.frame(code = c("1+2", "12", "70"), start = c(0, 1, 2), stop = c(1, 2, 3)),
+    width = 0.5
+  )
+  b2 <- events_to_bins(
+    data.frame(code = c("1", "12"), start = c(0.5, 1), stop = c(1, 2.5)),
+    width = 0.5
+  )
+  testthat::expect_identical(
+    agree_description(b1, b2, scheme = small),
+    ref_agree_description(b1, b2, scheme = small)
+  )
+})
