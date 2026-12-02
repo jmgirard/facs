@@ -2,6 +2,18 @@
 
 ## facs (development version)
 
+- In `prototypes`, matsumoto2008 surprise was three identical
+  configurations of 1+2+5+26. It is now 1+2+5+25, 1+2+5+26, and
+  1+2+5+25+26, following Table 13.1 of Matsumoto et al. (2008, p. 213),
+  which gives surprise as 1, 2, and 5 with 25 or 26. Scores from
+  [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
+  against these rows change; the number of rows (586) does not
+  ([\#26](https://github.com/jmgirard/facs/issues/26)).
+
+- The “Emotion prototypes” article now cites the paper and table each
+  source in `prototypes` comes from, and the README lists the FACS
+  Manual under References. No function changed.
+
 - [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
   now gives an `NA` coding, which marks an event that was not coded, an
   `NA` score for every configuration when `output = "all"` (the

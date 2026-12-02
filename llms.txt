@@ -71,6 +71,11 @@ started](https://jmgirard.github.io/facs/articles/facs.html) vignette.
 The [function reference](https://jmgirard.github.io/facs/reference/)
 lists every function and dataset in the package.
 
+## References
+
+Ekman, P., Friesen, W. V., & Hager, J. C. (2002). *Facial action coding
+system: The manual*. Research Nexus.
+
 # Package index
 
 ## Codings

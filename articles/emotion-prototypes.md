@@ -62,10 +62,13 @@ matsumoto2008 say “happiness”. matsumoto2008 lists both “happiness” and
 “joy”, each as 6+12. To pick out one emotion across sources, you need to
 list all of its names, as above.
 
-du2014 has 21 emotions. `emotion_type` marks 6 of them as basic, such as
-“happy” and “sad”, and 15 as compound. Most compound names join two
-basic emotions, as in “sadly.fearful”, and three do not: “appalled”,
-“hatred”, and “awed”. `emotion_type` is `NA` for the other sources.
+du2014 comes from Table 1 of Du, Tao, and Martinez (2014), “Prototypical
+AUs observed in each basic and compound emotion category.” The paper
+defines 21 emotion categories: 6 basic, such as “happy” and “sad”, and
+15 compound, each built from two basic ones. `emotion_type` holds this
+label. Most compound names join the names of two basic emotions, as in
+“sadly.fearful”, and three do not: “appalled”, “hatred”, and “awed”.
+`emotion_type` is `NA` for the other sources.
 
 `config_num` tells apart the configurations of one emotion within one
 source, and `config_type` says what kind each one is:
@@ -82,12 +85,15 @@ table(prototypes$source, prototypes$config_type)
 #>   matsumoto2008   0        29       0
 ```
 
-du2014 gives each emotion some codes that are required and some that are
-optional, and the data list every combination. The first configuration
-of each emotion, with only the required codes, is its prototype, and the
-rest are variants that add optional codes to it. So du2014 has one
-prototype per emotion. For sad, the required codes are 4+15 and the
-optional codes are 1, 6, 11, and 17, which gives 2⁴ = 16 configurations:
+In Table 1 of du2014, the AUs outside parentheses were present in more
+than 70% of the subjects, and the AUs in parentheses were seen in some
+but not all subjects. The data take the first as required codes and the
+second as optional codes, and they list every combination. The first
+configuration of each emotion, with only the required codes, is its
+prototype, and the rest are variants that add optional codes to it. So
+du2014 has one prototype per emotion. For sad, the required codes are
+4+15 and the optional codes are 1, 6, 11, and 17, which gives 2⁴ = 16
+configurations:
 
 ``` r
 
@@ -104,8 +110,34 @@ fig2002 comes from Table 10-1 of the FACS Investigator’s Guide (Ekman,
 Friesen, & Hager, 2002, p. 174), which lists prototypes for six emotions
 (surprise, fear, happy, sadness, disgust, and anger) and variants for
 four of them, all but happy and disgust. `config_type` keeps the table’s
-labels. keltner2019 and matsumoto2008 give only prototypes, and every
-cordaro2018 configuration is labeled “ICP”.
+labels.
+
+keltner2019 comes from a review that describes photographs of
+prototypical facial-bodily expressions of 18 emotions (Keltner, Sauter,
+Tracy, & Cowen, 2019, p. 139). Its Table 2 (pp. 140–145) gives the FACS
+action units of each one, and the data take that column. Behaviors the
+table does not score with FACS are in `special`.
+
+matsumoto2008 comes from Table 13.1 of a chapter by Matsumoto, Keltner,
+Shiota, O’Sullivan, and Frank (2008, p. 213), which lists anger,
+contempt, disgust, fear, happiness, joy, sadness, and surprise. The data
+take the table’s column of AUs found to be associated with each emotion
+in research with humans, in which optional AUs are in parentheses. Where
+the table says “or”, as in “9 or 10” for disgust, the data list each
+code alone and both together. `config_type` labels every keltner2019 and
+matsumoto2008 configuration “prototype”, including the matsumoto2008
+ones with optional codes.
+
+cordaro2018 comes from a paper that reports international core patterns
+(ICPs), expressions of 22 emotions conserved across five cultures
+(Cordaro et al., 2018, p. 75). An ICP is the set of action units that
+appear at above-chance frequency across all cultures (p. 82), and every
+cordaro2018 configuration is labeled “ICP”. Tables 4 and 5 (pp. 83–84)
+give each emotion’s ICP. They have 23 rows because desire had two
+stories, food and sex (p. 80), so the data hold “desire food” and
+“desire sex”. Behaviors in the tables that are not FACS codes are in
+`special`. Where a table gives a jaw drop, the data list one
+configuration with 26 and one with 27.
 
 The `special` column holds information a source gives that the
 comparison does not use. Some of it is behavior with no FACS code, such
@@ -461,5 +493,24 @@ compare_to_prototypes(coding("6+12"), scheme_aus_o, proto = both)
 
 ## References
 
+Cordaro, D. T., Sun, R., Keltner, D., Kamble, S., Huddar, N., & McNeil,
+G. (2018). Universals and cultural variations in 22 emotional
+expressions across five cultures. *Emotion*, *18*(1), 75–93.
+<https://doi.org/10.1037/emo0000302>
+
+Du, S., Tao, Y., & Martinez, A. M. (2014). Compound facial expressions
+of emotion. *Proceedings of the National Academy of Sciences*,
+*111*(15), E1454–E1462. <https://doi.org/10.1073/pnas.1322355111>
+
 Ekman, P., Friesen, W. V., & Hager, J. C. (2002). *Facial action coding
 system: Investigator’s guide*. Research Nexus.
+
+Keltner, D., Sauter, D., Tracy, J., & Cowen, A. (2019). Emotional
+expression: Advances in basic emotion theory. *Journal of Nonverbal
+Behavior*, *43*(2), 133–160.
+<https://doi.org/10.1007/s10919-019-00293-3>
+
+Matsumoto, D., Keltner, D., Shiota, M. N., O’Sullivan, M., & Frank, M.
+G. (2008). Facial expressions of emotion. In M. Lewis, J. M.
+Haviland-Jones, & L. F. Barrett (Eds.), *Handbook of emotions* (3rd ed.,
+pp. 211–234). Guilford Press.
