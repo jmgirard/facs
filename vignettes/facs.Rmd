@@ -280,11 +280,13 @@ compare_to_prototypes(
 )
 ```
 
-The result is a list with one element per coding, each a vector of scores
-named by emotion and configuration number. The first coding comes closest to
-`happy_2`, the second du2014 configuration for happiness, which is 6+12+25. They share 2
-codes out of 2 + 3 = 5, so the score is 2 × 2 / 5 = 0.8. The second coding
-ties between two configurations.
+The result is a data frame with one row per coding and configuration, here
+only the closest ones. `event` is the position of the coding, and `source`,
+`emotion`, and `config_num` say which configuration the row is for. The first
+coding comes closest to the second du2014 configuration for happiness, which
+is 6+12+25. They share 2 codes out of 2 + 3 = 5, so the score is
+2 × 2 / 5 = 0.8. The second coding ties between two configurations, so it has
+two rows.
 
 The scheme matters here because a coding cannot show a code that was not
 coded. By default, a configuration that holds a code outside the scheme's

@@ -160,3 +160,23 @@ testthat::test_that("a code written with a leading zero counts in the matrices",
   testthat::expect_equal(unname(intensity(x, s)[1, ]), 2)
   testthat::expect_equal(unname(asymmetry(x, s)[1, ]), "L")
 })
+
+# test tidy() ------------------------------------------------------------------
+
+testthat::test_that("tidy() gives one row per code", {
+  out <- tidy(coding(c("1+2+L12C", NA, "0")))
+  testthat::expect_identical(out, data.frame(
+    event = c(1L, 1L, 1L, 2L, 3L),
+    number = c(1L, 2L, 12L, NA, 0L),
+    prefix = c(NA, NA, "L", NA, NA),
+    intensity = c(NA, NA, "C", NA, NA),
+    stringsAsFactors = FALSE
+  ))
+})
+
+testthat::test_that("tidy() of no codings has no rows", {
+  out <- tidy(coding(character()))
+  testthat::expect_named(out, c("event", "number", "prefix", "intensity"))
+  testthat::expect_equal(nrow(out), 0)
+  testthat::expect_type(out$number, "integer")
+})

@@ -42,6 +42,14 @@ string are sorted by number.
 A code number that is not in \link{facs_codes}, such as 99 or the 1978 codes
 41, 42, and 44, gives a warning that lists those numbers, and the strings
 that hold them are kept unless they are invalid for another reason.
+
+A coding keeps its class under \code{\link[=c]{c()}} (with a coding first), \code{\link[=rep]{rep()}},
+\code{\link[=unique]{unique()}}, subsetting, and dplyr verbs such as \code{if_else()}, \code{coalesce()},
+and \code{bind_rows()}. A string or number combined with a coding, or assigned
+into one, is read with \code{coding()}, so it is cleaned and checked, and an
+invalid one is an error. Comparisons such as \code{x == "12+6"} also read the
+other side with \code{coding()}; a string that \code{coding()} refuses matches no
+coding.
 }
 \examples{
 coding(c("1+2+L12C", "12", NA, " 4 + 1b", "AU1+AU12B"))

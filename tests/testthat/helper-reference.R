@@ -115,6 +115,19 @@ ref_tidy <- function(x, ...) {
   lapply(x, ref_parse_coding)
 }
 
+# The reference tidy() list as one long data frame, the shape tidy() now gives
+ref_tidy_long <- function(x) {
+  r <- unname(ref_tidy(x))
+  d <- do.call(rbind, r)
+  data.frame(
+    event = rep(seq_along(r), vapply(r, nrow, integer(1))),
+    number = as.integer(d$occurrence),
+    prefix = d$asymmetry,
+    intensity = d$intensity,
+    stringsAsFactors = FALSE
+  )
+}
+
 ref_parse_coding <- function(x) {
   stopifnot(rlang::is_character(x, n = 1))
   # Split on pluses
@@ -162,7 +175,7 @@ ref_find_matches <- function(x, pattern) {
 
 ref_occurrence <- function(x, scheme) {
   # Validate input
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$occurrence) > 0)
   # Initialize the output matrix
@@ -186,7 +199,7 @@ ref_occurrence <- function(x, scheme) {
 
 ref_intensity <- function(x, scheme, type = "numerical") {
   # Validate input
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$intensity) > 0)
   type <- match.arg(type, choices = c("numerical", "character"))
@@ -225,7 +238,7 @@ ref_intensity <- function(x, scheme, type = "numerical") {
 
 ref_asymmetry <- function(x, scheme) {
   # Validate input
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   stopifnot(length(scheme$asymmetry) > 0)
   # Initialize the output matrix
@@ -391,7 +404,7 @@ ref_compare_to_prototypes <- function(
   uncoded = c("warn", "error", "omit"),
   output = c("all", "exact", "closest")
 ) {
-  stopifnot(class(x) == "facs_coding")
+  stopifnot(inherits(x, "facs_coding"))
   stopifnot(class(scheme) == "facs_scheme")
   if (!is.list(proto) ||
       !all(c("code", "emotion", "config_num") %in% names(proto))) {
@@ -491,3 +504,26 @@ ref_hidden_codes <- function(numcodes) {
   setdiff(unlist(areas, use.names = FALSE), numcodes)
 }
 
+
+# The reference compare_to_prototypes() list as one long data frame, the shape
+# compare_to_prototypes() now gives, matching each score's name to its row
+# of proto
+ref_compare_long <- function(out, proto) {
+  key <- if (length(unique(proto[["source"]])) > 1) {
+    paste(proto[["source"]], proto[["emotion"]], proto[["config_num"]], sep = "_")
+  } else {
+    paste(proto[["emotion"]], proto[["config_num"]], sep = "_")
+  }
+  out <- unname(out)
+  rows <- match(unlist(lapply(out, names)), key)
+  source <- proto[["source"]]
+  if (is.null(source)) source <- rep(NA_character_, length(key))
+  data.frame(
+    event = rep(seq_along(out), lengths(out)),
+    source = source[rows],
+    emotion = proto[["emotion"]][rows],
+    config_num = proto[["config_num"]][rows],
+    score = unname(unlist(out)),
+    stringsAsFactors = FALSE
+  )
+}

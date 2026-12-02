@@ -133,3 +133,105 @@ testthat::test_that("coding() still refuses three-digit numbers", {
   testthat::expect_error(coding("001"), "not valid")
   testthat::expect_error(coding("L012"), "not valid")
 })
+
+# facs_coding as a vctrs vector ------------------------------------------------
+
+testthat::test_that("codings keep their class when combined and repeated", {
+  x <- coding(c("1+2", "6+12", NA))
+  testthat::expect_s3_class(c(x, x), "facs_coding")
+  testthat::expect_s3_class(rep(x, 2), "facs_coding")
+  testthat::expect_s3_class(unique(c(x, x)), "facs_coding")
+  testthat::expect_s3_class(rev(x), "facs_coding")
+  testthat::expect_s3_class(x[2:3], "facs_coding")
+  testthat::expect_s3_class(x[[1]], "facs_coding")
+  testthat::expect_s3_class(vctrs::vec_c(x, x), "facs_coding")
+  testthat::expect_equal(length(unique(c(x, x))), 3)
+})
+
+testthat::test_that("plain strings combined with a coding are read with coding()", {
+  x <- coding(c("1+2", NA))
+  out <- c(x, "12 + au6")
+  testthat::expect_s3_class(out, "facs_coding")
+  testthat::expect_equal(as.character(out), c("1+2", NA, "6+12"))
+  testthat::expect_s3_class(vctrs::vec_c("12", x), "facs_coding")
+  x[2] <- "4"
+  testthat::expect_s3_class(x, "facs_coding")
+  testthat::expect_equal(as.character(x), c("1+2", "4"))
+  testthat::expect_true(coding("6+12") == "12+6")
+})
+
+testthat::test_that("an invalid string combined with a coding is an error", {
+  x <- coding(c("1+2", NA))
+  testthat::expect_error(c(x, "12x"), '"12X"', fixed = TRUE)
+  testthat::expect_error(x[1] <- "12+12", '"12+12"', fixed = TRUE)
+  testthat::expect_error(x[[1]] <- "0+12", "neutral")
+})
+
+testthat::test_that("codings keep their class in data frame pipelines", {
+  testthat::skip_if_not_installed("dplyr")
+  x <- coding(c("1+2", "6+12", NA))
+  d1 <- data.frame(id = 1:3, c = x)
+  d2 <- data.frame(id = 4L, c = "12")
+  testthat::expect_s3_class(dplyr::bind_rows(d1, d2)$c, "facs_coding")
+  testthat::expect_s3_class(rbind(d1, d2)$c, "facs_coding")
+  testthat::expect_s3_class(dplyr::if_else(is.na(x), "0", x), "facs_coding")
+  testthat::expect_s3_class(dplyr::coalesce(x, "0"), "facs_coding")
+  testthat::expect_s3_class(
+    dplyr::case_when(is.na(x) ~ "0", .default = x),
+    "facs_coding"
+  )
+  out <- dplyr::mutate(d1, c = dplyr::coalesce(c, "0"))
+  testthat::expect_equal(as.character(out$c), c("1+2", "6+12", "0"))
+  testthat::expect_error(dplyr::bind_rows(d1, data.frame(c = "1+1")), '"1+1"',
+    fixed = TRUE)
+})
+
+testthat::test_that("functions accept codings that were combined", {
+  s <- scheme(list(occurrence = c(1, 2, 12), intensity = 12, asymmetry = 12))
+  x <- c(coding("1+2"), "12B")
+  testthat::expect_equal(unname(occurrence(x, s)[2, ]), c(0, 0, 1))
+  testthat::expect_equal(unname(intensity(x, s)[2, ]), 2)
+  testthat::expect_equal(unname(asymmetry(x, s)[2, ]), "S")
+  out <- compare_to_prototypes(x, scheme_all_o,
+    proto = prototypes[prototypes$source == "du2014", ])
+  testthat::expect_equal(unique(out$event), 1:2)
+  testthat::skip_if_not_installed("dplyr")
+  d <- dplyr::mutate(data.frame(c = x), c = dplyr::coalesce(c, "0"))
+  d <- dplyr::filter(d, c != "0")
+  testthat::expect_equal(unname(occurrence(d$c, s)[, "O12"]), c(0, 1))
+})
+
+testthat::test_that("lapply() over codings keeps their names", {
+  x <- coding(c(a = "1+2", b = NA))
+  testthat::expect_named(lapply(x, identity), c("a", "b"))
+  testthat::expect_equal(sapply(x, as.character), c(a = "1+2", b = NA))
+})
+
+testthat::test_that("codings print with their strings", {
+  x <- coding(c("1+2", NA))
+  testthat::expect_output(print(x), "<facs_coding[2]>", fixed = TRUE)
+  testthat::expect_output(print(x), "1+2", fixed = TRUE)
+  testthat::expect_equal(vctrs::vec_ptype_abbr(x), "coding")
+})
+
+testthat::test_that("numbers combined with a coding are read as codes", {
+  x <- coding("12")
+  testthat::expect_equal(as.character(c(x, 4L)), c("12", "4"))
+  x[1] <- NA_real_
+  testthat::expect_true(is.na(x))
+  testthat::expect_s3_class(x, "facs_coding")
+})
+
+testthat::test_that("c() on codings takes use.names and recursive", {
+  x <- coding(c(a = "12"))
+  testthat::expect_null(names(c(x, x, use.names = FALSE)))
+  testthat::expect_s3_class(c(x, recursive = TRUE), "facs_coding")
+})
+
+testthat::test_that("comparing codings reads the other side with coding()", {
+  x <- coding(c(a = "12", b = "6+12", c = NA))
+  testthat::expect_equal(x == "12+6", c(a = FALSE, b = TRUE, c = NA))
+  testthat::expect_equal(x == 12, c(a = TRUE, b = FALSE, c = NA))
+  testthat::expect_equal(x == "missing", c(a = FALSE, b = FALSE, c = NA))
+  testthat::expect_equal(x != "12", c(a = FALSE, b = TRUE, c = NA))
+})

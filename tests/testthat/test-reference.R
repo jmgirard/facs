@@ -20,9 +20,9 @@ testthat::test_that("coding() matches the reference", {
 })
 
 testthat::test_that("tidy() matches the reference", {
-  testthat::expect_identical(tidy(codings), ref_tidy(codings))
+  testthat::expect_identical(tidy(codings), ref_tidy_long(codings))
   named <- coding(c(a = "1+2", b = NA))
-  testthat::expect_identical(tidy(named), ref_tidy(named))
+  testthat::expect_identical(tidy(named), ref_tidy_long(named))
 })
 
 testthat::test_that("the matrices match the reference", {
@@ -80,26 +80,34 @@ testthat::test_that("compare_to_prototypes() matches the reference", {
   for (out in c("all", "exact", "closest")) {
     testthat::expect_identical(
       suppressWarnings(compare_to_prototypes(x, scheme_full, output = out)),
-      suppressWarnings(ref_compare_to_prototypes(x, scheme_full, output = out))
+      ref_compare_long(
+        suppressWarnings(ref_compare_to_prototypes(x, scheme_full, output = out)),
+        prototypes
+      )
     )
     testthat::expect_identical(
       suppressWarnings(compare_to_prototypes(x, scheme_aus_o, output = out)),
-      suppressWarnings(ref_compare_to_prototypes(x, scheme_aus_o, output = out))
+      ref_compare_long(
+        suppressWarnings(ref_compare_to_prototypes(x, scheme_aus_o, output = out)),
+        prototypes
+      )
     )
     testthat::expect_identical(
       suppressMessages(compare_to_prototypes(
         x, small, uncoded = "omit", output = out
       )),
-      suppressMessages(ref_compare_to_prototypes(
+      ref_compare_long(suppressMessages(ref_compare_to_prototypes(
         x, small, uncoded = "omit", output = out
-      ))
+      )), prototypes)
     )
   }
   du <- prototypes[prototypes$source == "du2014", ]
   named <- coding(c(a = "6+12", b = NA))
   testthat::expect_identical(
     compare_to_prototypes(named, scheme_full, proto = du),
-    ref_compare_to_prototypes(named, scheme_full, proto = du)
+    ref_compare_long(
+      ref_compare_to_prototypes(named, scheme_full, proto = du), du
+    )
   )
   none <- suppressWarnings(
     scheme(list(occurrence = 99, intensity = numeric(), asymmetry = numeric()))
@@ -108,8 +116,8 @@ testthat::test_that("compare_to_prototypes() matches the reference", {
     suppressMessages(suppressWarnings(
       compare_to_prototypes(named, none, proto = du, uncoded = "omit")
     )),
-    suppressMessages(suppressWarnings(
+    ref_compare_long(suppressMessages(suppressWarnings(
       ref_compare_to_prototypes(named, none, proto = du, uncoded = "omit")
-    ))
+    )), du)
   )
 })
