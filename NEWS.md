@@ -8,8 +8,8 @@
   optional codes. It pointed `scheme` to the nonexistent `facs_scheme()` and
   now points to `scheme()`. `compare_to_prototypes()` now gives a clear error
   when `proto` is not a data frame or list, or lacks `code`, `emotion`, or
-  `config_num`. Before, a `proto` without `code` failed with "'names'
-  attribute [2] must be the same length as the vector [0]", and one without
+  `config_num`. Before, a `proto` without `code` failed with an unclear
+  error about the length of the `'names'` attribute, and one without
   `emotion` or `config_num` gave blank or repeated names, such as `_1` or
   `joy_`.
 

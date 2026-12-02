@@ -36,7 +36,10 @@ testthat::test_that("compare_to_prototypes() scores a proto with only the needed
   out <- compare_to_prototypes(coding("6+12"), scheme_full, proto = p)
   testthat::expect_equal(out[[1]], c(joy_1 = 1, joy_2 = 2 / 3))
   out <- compare_to_prototypes(coding("6+12"), scheme_full, proto = as.list(p))
-  testthat::expect_equal(out[[1]], c(joy_1 = 1, joy_2 = 2 / 3))
+  testthat::expect_equal(out[[1]], c(joy_1 = 1, joy_2 = 2 / 3))  # source is matched by its exact name
+  out <- compare_to_prototypes(coding("6+12"), scheme_full,
+    proto = transform(p, source_note = c("a", "b")))
+  testthat::expect_equal(names(out[[1]]), c("joy_1", "joy_2"))
 })
 
 testthat::test_that("compare_to_prototypes() checks proto", {

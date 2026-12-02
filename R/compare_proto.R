@@ -47,11 +47,12 @@ compare_to_prototypes <- function(
 
   # Tidy both sets of codes
   xlist <- occ_list(tidy(x))
-  plist <- occ_list(tidy(coding(proto$code)))
-  names(plist) <- if (length(unique(proto$source)) > 1) {
-    paste(proto$source, proto$emotion, proto$config_num, sep = "_")
+  # Columns are looked up by their exact names
+  plist <- occ_list(tidy(coding(proto[["code"]])))
+  names(plist) <- if (length(unique(proto[["source"]])) > 1) {
+    paste(proto[["source"]], proto[["emotion"]], proto[["config_num"]], sep = "_")
   } else {
-    paste(proto$emotion, proto$config_num, sep = "_")
+    paste(proto[["emotion"]], proto[["config_num"]], sep = "_")
   }
 
   # Handle prototype codes not in the scheme
