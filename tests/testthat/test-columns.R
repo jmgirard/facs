@@ -129,3 +129,16 @@ testthat::test_that("columns_to_coding() errors name columns_to_coding()", {
     testthat::expect_equal(rlang::call_name(cnd$call), "columns_to_coding")
   }
 })
+
+testthat::test_that("columns_to_coding() reads columns that are all NA", {
+  # read.csv() gives a logical column for an empty spreadsheet column
+  int <- data.frame(AU06 = c(1, 2), AU12 = c(NA, NA))
+  testthat::expect_equal(
+    as.character(columns_to_coding(intensity = int)), c("6A", "6B")
+  )
+  occ <- data.frame(O06 = c(1, 0), O12 = c(1, 1))
+  asym <- data.frame(A06 = c(NA, NA), A12 = c("L", NA))
+  testthat::expect_equal(
+    as.character(columns_to_coding(occ, asymmetry = asym)), c("6+L12", "12")
+  )
+})

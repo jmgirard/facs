@@ -24,19 +24,20 @@ them as a \code{facs_coding} object for use with \code{\link[=occurrence]{occurr
 \code{\link[=asymmetry]{asymmetry()}}, \code{\link[=agree_description]{agree_description()}}, and \code{\link[=compare_to_prototypes]{compare_to_prototypes()}}.
 }
 \details{
-Each string is cleaned by removing whitespace, capitalizing letters, and
-dropping an \code{AU} or \code{AD} label before a code, so \code{" 4 + 1b"} is read as
-\code{"4+1B"} and \code{"AU1+AU12B+AD19"} as \code{"1+12B+19"}. A string is invalid if \code{\link[=check_coding]{check_coding()}}
-rejects it, if it repeats a code number, or if it contains a pair of codes
-listed in \link{facs_exclusives}. Pairs are matched by code number, so letters
-in the string do not matter unless the table's entry has a letter itself
-(as in \verb{7E}; see \link{facs_exclusives}): \code{"5C+43"} and \code{"R5+L43"} are invalid,
-like \code{"5+43"}, while \code{"5+7D"} is valid. A string is also invalid if it scores 0 (neutral) with any action
-unit or action descriptor, as in \code{"0+12"}, or gives 0 or 74 (unscorable) a
-prefix letter, as in \code{"L0"} or \code{"R74"}, since the FACS Manual scores
-neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral may go
-with supplementary codes, as in \code{"0+50"}. The codes in each valid string
-are sorted by number.
+Each string is cleaned by removing whitespace, capitalizing letters, dropping
+an \code{AU} or \code{AD} label before a code, and dropping a leading zero from a code
+number, so \code{" 4 + 1b"} is read as \code{"4+1B"} and \code{"AU06+AU12B+AD19"} as
+\code{"6+12B+19"}. A string is invalid if \code{\link[=check_coding]{check_coding()}} rejects it, if it
+repeats a code number, or if it contains a pair of codes listed in
+\link{facs_exclusives}. Pairs are matched by code number, so letters in the string
+do not matter unless the table's entry has a letter itself (as in \verb{7E}; see
+\link{facs_exclusives}): \code{"5C+43"} and \code{"R5+L43"} are invalid, like \code{"5+43"},
+while \code{"5+7D"} is valid. A string is also invalid if it scores 0 (neutral)
+with any action unit or action descriptor, as in \code{"0+12"}, or gives 0 or 74
+(unscorable) a prefix letter, as in \code{"L0"} or \code{"R74"}, since the FACS Manual
+scores neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral
+may go with supplementary codes, as in \code{"0+50"}. The codes in each valid
+string are sorted by number.
 
 A code number that is not in \link{facs_codes}, such as 99 or the 1978 codes
 41, 42, and 44, gives a warning that lists those numbers, and the strings

@@ -24,7 +24,9 @@ stand for the intensity letters A to E, or the strings \code{"0"} and \code{"A"}
 to \code{"E"}, as \code{intensity(type = "character")} writes them, or \code{NA}.
 Other numbers, such as the continuous intensities some software
 estimates, are an error. The package does not choose a threshold for
-you, so round or threshold them first.
+you, so round or threshold them first. Give columns that mark presence
+with 0 and 1 as \code{occurrence}, since in \code{intensity} a 1 means
+intensity A.
 \item \code{asymmetry} cells are prefix letters from \link{facs_prefixes}, \code{"S"}, or
 \code{NA}. \code{"S"} gives no prefix, since \code{\link[=asymmetry]{asymmetry()}} writes \code{"S"} for a
 code coded without one.
@@ -75,10 +77,10 @@ code hides, and an \code{NA} intensity for a code coded without an intensity
 letter. A row that has no code in its coding, and is not \code{NA} in every
 column, gets \code{fill}.
 
-The strings are then read with \code{\link[=coding]{coding()}}, so its checks apply: for
-example, a row with both 26 and 27 is an error, or \code{NA} with
-\code{error = FALSE}. These errors name \code{columns_to_coding()} rather than
-\code{coding()}.
+The strings are then read with \code{\link[=coding]{coding()}}, so its checks apply: for example,
+a row with both 26 and 27 is an error, or \code{NA} with \code{error = FALSE}. The
+error names \code{columns_to_coding()} and gives each such row's number and coding
+string.
 
 A round trip gives back the codings. For a \code{facs_coding} object \code{x} and
 \code{s <- scheme_full},

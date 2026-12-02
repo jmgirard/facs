@@ -32,10 +32,10 @@
 #' letter. A row that has no code in its coding, and is not `NA` in every
 #' column, gets `fill`.
 #'
-#' The strings are then read with [coding()], so its checks apply: for
-#' example, a row with both 26 and 27 is an error, or `NA` with
-#' `error = FALSE`. These errors name `columns_to_coding()` rather than
-#' `coding()`.
+#' The strings are then read with [coding()], so its checks apply: for example,
+#' a row with both 26 and 27 is an error, or `NA` with `error = FALSE`. The
+#' error names `columns_to_coding()` and gives each such row's number and coding
+#' string.
 #'
 #' A round trip gives back the codings. For a `facs_coding` object `x` and
 #' `s <- scheme_full`,
@@ -54,7 +54,9 @@
 #'     to `"E"`, as `intensity(type = "character")` writes them, or `NA`.
 #'     Other numbers, such as the continuous intensities some software
 #'     estimates, are an error. The package does not choose a threshold for
-#'     you, so round or threshold them first.
+#'     you, so round or threshold them first. Give columns that mark presence
+#'     with 0 and 1 as `occurrence`, since in `intensity` a 1 means
+#'     intensity A.
 #'   * `asymmetry` cells are prefix letters from [facs_prefixes], `"S"`, or
 #'     `NA`. `"S"` gives no prefix, since [asymmetry()] writes `"S"` for a
 #'     code coded without one.
@@ -173,7 +175,11 @@ table_columns <- function(x, arg, call = rlang::caller_env()) {
   }
   values <- lapply(seq_len(ncol(x)), function(j) {
     v <- if (is.data.frame(x)) x[[j]] else x[, j]
-    if (is.factor(v)) as.character(v) else v
+    if (is.factor(v)) v <- as.character(v)
+    # An empty column, such as read.csv() gives for an empty spreadsheet
+    # column, is logical
+    if (is.logical(v) && all(is.na(v))) v <- rep(NA_character_, length(v))
+    v
   })
   list(
     names = nms,
@@ -188,6 +194,7 @@ read_occurrence <- function(tab, call = rlang::caller_env()) {
   out <- lapply(seq_along(tab$values), function(j) {
     v <- tab$values[[j]]
     if (is.logical(v)) v <- as.numeric(v)
+    if (is.character(v) && all(is.na(v))) v <- as.numeric(v)
     if (!is.numeric(v) || any(!v %in% c(0, 1, NA))) {
       cli::cli_abort(
         "Cells of {.arg occurrence} must be 0 or 1 (or {.code NA}), not as in column {.val {tab$names[[j]]}}.",

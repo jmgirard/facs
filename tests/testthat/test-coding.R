@@ -121,3 +121,10 @@ testthat::test_that("coding() drops AU and AD labels before code numbers", {
   # check_coding() does no cleaning, so it still refuses labels
   testthat::expect_false(check_coding("AU12"))
 })
+
+testthat::test_that("coding() drops leading zeros from code numbers", {
+  testthat::expect_equal(
+    as.character(coding(c("AU06+AU12", "01+L02B", "00"))),
+    c("6+12", "1+L2B", "0")
+  )
+})
