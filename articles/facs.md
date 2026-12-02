@@ -291,7 +291,11 @@ data frame in place of their codings. See
 [`?agree_description`](https://jmgirard.github.io/facs/reference/agree_description.md)
 for details, and
 [`calc_specific_agreement()`](https://jmgirard.github.io/facs/reference/calc_specific_agreement.md)
-to compute specific agreement on a matrix of your own.
+to compute specific agreement on a matrix of your own. The [Agreement
+between
+coders](https://jmgirard.github.io/facs/articles/coder-agreement.html)
+article explains specific agreement and each part of the summary in more
+detail, with three coders, missing codings, and bins.
 
 ## Comparing codings to emotion prototypes
 

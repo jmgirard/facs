@@ -2,6 +2,8 @@
 
 ### All vignettes
 
+- [Agreement between
+  coders](https://jmgirard.github.io/facs/articles/coder-agreement.md):
 - [Timed events and
   bins](https://jmgirard.github.io/facs/articles/events-and-bins.md):
 - [Get started with
