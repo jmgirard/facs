@@ -138,7 +138,9 @@ returns the same codings as <code>x</code>, without its names, except that a cod
 written with an S prefix comes back without it, a code not in
 <a href="facs_codes.html">facs_codes</a> has no column and is lost, and an intensity letter on 45, 46,
 63, 64, 68, 69, or 83 is lost, since <code>scheme_full</code> has no <code>intensity</code>
-column for them.</p>
+column for them. Without <code>asymmetry</code>, the side letters are lost, so a
+coding such as <code>"L73+R12"</code> comes back as <code>"12+73"</code>, which <code><a href="coding.html">coding()</a></code>
+refuses because 73 with no side letter hides 12.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -55,10 +55,18 @@ unit or action descriptor, as in `"0+12"`, or gives 0 or 74 (unscorable)
 a prefix letter, as in `"L0"` or `"R74"`, since the FACS Manual scores
 neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral
 may go with supplementary codes, as in `"0+50"`. A string is also
-invalid if it gives an intensity letter to 0 or to the visibility codes
-70 to 74, as in `"0C"` or `"L70B"`, since these mark that no action was
-seen or that the face could not be seen, not an action with a strength.
-The codes in each valid string are sorted by number.
+invalid if it scores a visibility code (70 to 74) with a code from the
+part of the face that the visibility code marks as not visible or
+unscorable, as in `"70+1"` or `"74+12"`, since an area is not scored as
+not visible if any action that affects it can be scored (Ekman, Friesen,
+& Hager, 2002, p. 350);
+[`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
+lists each visibility code's area. A visibility code for one side may go
+with a code for the other side, as in `"L73+R12"` (p. 331). A string is
+also invalid if it gives an intensity letter to 0 or to the visibility
+codes 70 to 74, as in `"0C"` or `"L70B"`, since these mark that no
+action was seen or that the face could not be seen, not an action with a
+strength. The codes in each valid string are sorted by number.
 
 A code number that is not in
 [facs_codes](https://jmgirard.github.io/facs/reference/facs_codes.md),

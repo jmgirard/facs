@@ -153,6 +153,18 @@ Supplementary codes (type `"SC"` in
 such as 50 (speech) and 70 to 74, can overlap an event coded 0 without a
 warning.
 
+Likewise, an area is not scored as not visible if any action that
+affects it can be scored (Ekman, Friesen, & Hager, 2002, p. 350), so an
+event with a visibility code (70 to 74) that overlaps an event with a
+code from the area it hides gives a warning that names the rows in the
+same way. The bins the two events share keep the visibility code and
+drop the hidden code, so
+[`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
+gives `NA` for that code there. A visibility code for one side does not
+hide a code for the other side, as with events `"L73"` and `"R12"`.
+[`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
+lists the codes each visibility code hides.
+
 A bin whose codes include a pair listed in
 [facs_exclusives](https://jmgirard.github.io/facs/reference/facs_exclusives.md)
 is also an error, which lists each such bin (with its ID when `x` has an
@@ -183,6 +195,10 @@ result differs from `x` in these ways:
   back to back) come back as one event.
 
 - Events coded `"0"` are dropped.
+
+- A code that an overlapping visibility event hides is missing from the
+  bins the two events share, so its event comes back shorter or split in
+  two.
 
 - Codes come back as
   [`coding()`](https://jmgirard.github.io/facs/reference/coding.md)

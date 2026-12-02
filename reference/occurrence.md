@@ -61,9 +61,9 @@ described below.
 
 A coding that holds a visibility code says that part of the face could
 not be seen or scored, so in `occurrence()` and `intensity()` the codes
-in that part are `NA` unless the coding contains them. Each visibility
-code hides the codes listed with its area on the FACS score sheet
-(Ekman, Friesen, & Hager, 2002, pp. 350, 513):
+in that part are `NA`. Each visibility code hides the codes listed with
+its area on the FACS score sheet (Ekman, Friesen, & Hager, 2002, pp.
+350, 513):
 
 - 70 (brows and forehead not visible) hides 1, 2, and 4.
 
@@ -78,11 +78,15 @@ code hides the codes listed with its area on the FACS score sheet
 
 A visibility code with a side prefix, as in `"L73"`, hides the same
 codes, since an action could be present on the side that cannot be seen
-(Ekman, Friesen, & Hager, 2002, p. 331). Head positions, code 21, and
-the other supplementary codes are never hidden, and in `occurrence()`
-the visibility codes' own columns are 1 or 0 like any other code.
-`asymmetry()` is unchanged by visibility codes, since it already gives
-`NA` for a code the coding does not contain.
+(Ekman, Friesen, & Hager, 2002, p. 331). A code scored for the other
+side, as in `"L73+R12"`, keeps its value;
+[`coding()`](https://jmgirard.github.io/facs/reference/coding.md)
+refuses any other code from the hidden area, as in `"73+12"` or
+`"L73+12"`. Head positions, code 21, and the other supplementary codes
+are never hidden, and in `occurrence()` the visibility codes' own
+columns are 1 or 0 like any other code. `asymmetry()` is unchanged by
+visibility codes, since it already gives `NA` for a code the coding does
+not contain.
 
 ## References
 
@@ -121,8 +125,8 @@ asymmetry(x, s)
 #> 2 "S"
 #> 3 NA 
 
-# 70 hides the brow codes 1, 2, and 4 unless the coding contains them
-occurrence(coding(c("70", "70+1")), s)
+# 70 hides the brow codes 1, 2, and 4, except on the side that can be seen
+occurrence(coding(c("70", "R70+L1")), s)
 #>   O01 O02 O12
 #> 1  NA  NA   0
 #> 2   1  NA   0

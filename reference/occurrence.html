@@ -100,9 +100,8 @@ scheme that lists only some codes gives a matrix of just those codes. A
 visibility code outside the scheme still hides codes, as described below.</p>
 <p>A coding that holds a visibility code says that part of the face could not
 be seen or scored, so in <code>occurrence()</code> and <code>intensity()</code> the codes in that
-part are <code>NA</code> unless the coding contains them. Each visibility code hides
-the codes listed with its area on the FACS score sheet (Ekman, Friesen, &amp;
-Hager, 2002, pp. 350, 513):</p><ul><li><p>70 (brows and forehead not visible) hides 1, 2, and 4.</p></li>
+part are <code>NA</code>. Each visibility code hides the codes listed with its area
+on the FACS score sheet (Ekman, Friesen, &amp; Hager, 2002, pp. 350, 513):</p><ul><li><p>70 (brows and forehead not visible) hides 1, 2, and 4.</p></li>
 <li><p>71 (eyes not visible) hides 5, 6, 7, 43, 45, 46, and the eye positions 61
 to 66.</p></li>
 <li><p>72 (lower face not visible) hides 8 to 20 and 22 to 39: the lower face
@@ -111,9 +110,11 @@ AUs, the lip and jaw opening codes 25 to 27, and the mouth and nose codes
 <li><p>73 (entire face not visible) and 74 (unscorable) hide all of these.</p></li>
 </ul><p>A visibility code with a side prefix, as in <code>"L73"</code>, hides the same codes,
 since an action could be present on the side that cannot be seen
-(Ekman, Friesen, &amp; Hager, 2002, p. 331). Head positions, code 21, and the
-other supplementary codes are never hidden, and in <code>occurrence()</code> the
-visibility codes' own columns are 1 or 0 like any other code.
+(Ekman, Friesen, &amp; Hager, 2002, p. 331). A code scored for the other side,
+as in <code>"L73+R12"</code>, keeps its value; <code><a href="coding.html">coding()</a></code> refuses any other code from
+the hidden area, as in <code>"73+12"</code> or <code>"L73+12"</code>. Head positions, code 21,
+and the other supplementary codes are never hidden, and in <code>occurrence()</code>
+the visibility codes' own columns are 1 or 0 like any other code.
 <code>asymmetry()</code> is unchanged by visibility codes, since it already gives <code>NA</code>
 for a code the coding does not contain.</p>
     </div>
@@ -153,8 +154,8 @@ one column per code, back into codings.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 "S"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3 NA </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># 70 hides the brow codes 1, 2, and 4 unless the coding contains them</span></span></span>
-<span class="r-in"><span><span class="fu">occurrence</span><span class="op">(</span><span class="fu"><a href="coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"70"</span>, <span class="st">"70+1"</span><span class="op">)</span><span class="op">)</span>, <span class="va">s</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># 70 hides the brow codes 1, 2, and 4, except on the side that can be seen</span></span></span>
+<span class="r-in"><span><span class="fu">occurrence</span><span class="op">(</span><span class="fu"><a href="coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"70"</span>, <span class="st">"R70+L1"</span><span class="op">)</span><span class="op">)</span>, <span class="va">s</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   O01 O02 O12</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  NA  NA   0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2   1  NA   0</span>

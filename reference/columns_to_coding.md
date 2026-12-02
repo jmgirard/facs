@@ -112,7 +112,10 @@ written with an S prefix comes back without it, a code not in
 [facs_codes](https://jmgirard.github.io/facs/reference/facs_codes.md)
 has no column and is lost, and an intensity letter on 45, 46, 63, 64,
 68, 69, or 83 is lost, since `scheme_full` has no `intensity` column for
-them.
+them. Without `asymmetry`, the side letters are lost, so a coding such
+as `"L73+R12"` comes back as `"12+73"`, which
+[`coding()`](https://jmgirard.github.io/facs/reference/coding.md)
+refuses because 73 with no side letter hides 12.
 
 ## See also
 

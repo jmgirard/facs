@@ -238,9 +238,11 @@ numbers.</p>
 <code>NA</code>. A coding that holds a visibility code, such as 70
 (brows and forehead not visible), also gives <code>NA</code> in
 <code><a href="../reference/occurrence.html">occurrence()</a></code> and <code><a href="../reference/occurrence.html">intensity()</a></code> for the codes in
-the part of the face that could not be seen, unless the coding also
-contains them. <code><a href="../reference/occurrence.html">?occurrence</a></code> lists which codes each
-visibility code hides.</p>
+the part of the face that could not be seen. <code><a href="../reference/coding.html">coding()</a></code>
+refuses a coding that holds one of those codes too, except a code for
+the side that can be seen, as in <code>"L73+R12"</code>.
+<code><a href="../reference/occurrence.html">?occurrence</a></code> lists which codes each visibility code
+hides.</p>
 <p><code><a href="../reference/columns_to_coding.html">columns_to_coding()</a></code> goes the other way. It reads tables
 with one row per event and one column per code and returns one coding
 per row. Given the three matrices above, it gives back

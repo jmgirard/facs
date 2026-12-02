@@ -213,8 +213,10 @@ also gives `NA` in
 [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
 and
 [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md)
-for the codes in the part of the face that could not be seen, unless the
-coding also contains them.
+for the codes in the part of the face that could not be seen.
+[`coding()`](https://jmgirard.github.io/facs/reference/coding.md)
+refuses a coding that holds one of those codes too, except a code for
+the side that can be seen, as in `"L73+R12"`.
 [`?occurrence`](https://jmgirard.github.io/facs/reference/occurrence.md)
 lists which codes each visibility code hides.
 
