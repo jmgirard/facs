@@ -2,6 +2,19 @@
 
 ## facs (development version)
 
+- Errors from
+  [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md),
+  [`bins_to_events()`](https://jmgirard.github.io/facs/reference/events_to_bins.md),
+  [`align_bins()`](https://jmgirard.github.io/facs/reference/align_bins.md),
+  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md), and
+  [`scheme()`](https://jmgirard.github.io/facs/reference/scheme.md) now
+  name the function you called, as in “Error in
+  [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)”,
+  not an internal one such as `validate_coding()`. `scheme(1)` and other
+  input that is not a list now give “`x` must be a list.” in place of
+  “is.list(x) is not TRUE”. Results are the same; only the messages
+  change ([\#21](https://github.com/jmgirard/facs/issues/21)).
+
 - A new article, “Timed events and bins”, at
   <https://jmgirard.github.io/facs/articles/events-and-bins.html>, shows
   [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)

@@ -184,7 +184,7 @@ it, because that frame is coded in both:
 
 fr <- data.frame(code = c("12B", "12C"), start = c(1, 3), stop = c(3, 5))
 events_to_bins(fr, time = "frames")
-#> Error in `check_event_overlaps()`:
+#> Error in `events_to_bins()`:
 #> ! Rows 1 and 2 overlap in time and share code number 12.
 ```
 
