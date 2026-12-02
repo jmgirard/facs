@@ -335,6 +335,26 @@ testthat::test_that("align_bins() matches bins whose times differ by rounding", 
   testthat::expect_equal(as.character(out$C2), c(NA, "2", "2"))
 })
 
+testthat::test_that("align_bins() matches whole and double frame numbers", {
+  a <- data.frame(frame = c(100000L, 100001L), coding = "1")
+  b <- data.frame(frame = c(1e5, 1e15, 1e15 + 1), coding = c("1", "2", "4"))
+  out <- align_bins(a, b)
+  testthat::expect_equal(out$frame, c(1e5, 1e5 + 1, 1e15, 1e15 + 1))
+  testthat::expect_equal(as.character(out$C1), c("1", "1", NA, NA))
+  testthat::expect_equal(as.character(out$C2), c("1", NA, "2", "4"))
+})
+
+testthat::test_that("align_bins() matches bins far from 0", {
+  b <- function(t) {
+    events_to_bins(data.frame(code = "1", start = t, stop = t + 0.05), 0.01)
+  }
+  out <- align_bins(b(3600), b(0))
+  testthat::expect_equal(nrow(out), 10)
+  out <- align_bins(b(3600), b(3600.02))
+  testthat::expect_equal(nrow(out), 7)
+  testthat::expect_equal(sum(!is.na(out$C1) & !is.na(out$C2)), 3)
+})
+
 testthat::test_that("align_bins() checks its input", {
   a <- data.frame(start = 0:1, stop = 1:2, coding = "1")
   testthat::expect_error(align_bins(a), "two or more")
@@ -354,9 +374,24 @@ testthat::test_that("align_bins() checks its input", {
     align_bins(a, data.frame(start = 0.5, stop = 1.5, coding = "1")),
     "multiples"
   )
+  testthat::expect_error(
+    align_bins(a, data.frame(start = 1e-6, stop = 1 + 1e-6, coding = "1")),
+    "multiples"
+  )
+  testthat::expect_error(
+    align_bins(
+      data.frame(start = 0, stop = 1e-9, coding = "1"),
+      data.frame(start = 0, stop = 5e-10, coding = "1")
+    ),
+    "width"
+  )
   testthat::expect_error(align_bins(a, rbind(a, a)), "more than once")
   testthat::expect_error(align_bins(a, transform(a, coding = "1+1")))
   testthat::expect_error(align_bins(a, a, coder_names = "x"), "coder_names")
+  testthat::expect_error(
+    align_bins(a, a, coder_names = c("", "x")),
+    "coder_names"
+  )
   testthat::expect_error(
     align_bins(a, a, coder_names = c("x", "x")),
     "coder_names"

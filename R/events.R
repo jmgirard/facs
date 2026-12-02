@@ -411,7 +411,8 @@ align_bins <- function(..., coder_names = NULL) {
     coder_names <- autopad(seq_len(n), prefix = "C")
   }
   if (!is.character(coder_names) || length(coder_names) != n ||
-      anyNA(coder_names) || anyDuplicated(coder_names) > 0 ||
+      anyNA(coder_names) || any(coder_names == "") ||
+      anyDuplicated(coder_names) > 0 ||
       any(coder_names %in% c("id", "start", "stop", "frame"))) {
     cli::cli_abort(paste(
       "{.arg coder_names} must be {n} different names, none of them",
@@ -453,7 +454,7 @@ align_bins <- function(..., coder_names = NULL) {
     })
     width <- 1
   } else {
-    widths <- lapply(seq_len(n), function(j) {
+    for (j in seq_len(n)) {
       b <- inputs[[j]]
       check_times(b, c("start", "stop"))
       if (any(b$stop <= b$start)) {
@@ -462,24 +463,32 @@ align_bins <- function(..., coder_names = NULL) {
           "{.field stop} must be after {.field start} (table {j}, rows {rows})."
         )
       }
-      b$stop - b$start
-    })
-    all_widths <- unlist(widths)
-    width <- if (length(all_widths) > 0) all_widths[[1]] else 1
-    if (!all(near(all_widths, width))) {
-      cli::cli_abort(
-        "The bins must all have the same width, as with one {.arg width} in {.fn events_to_bins}."
-      )
     }
-    k <- lapply(inputs, function(b) {
-      kk <- b$start / width
-      if (any(abs(kk - round(kk)) > 1e-6)) {
-        cli::cli_abort(
-          "Bin edges must fall on multiples of the bin width, as {.fn events_to_bins} makes them."
-        )
-      }
-      round(kk)
-    })
+    starts <- unlist(lapply(inputs, `[[`, "start"))
+    stops <- unlist(lapply(inputs, `[[`, "stop"))
+    # The bin nearest 0 gives the width with the least rounding error, which
+    # is enough to number the bins; the bin farthest from 0 then gives the
+    # width to within floating-point error
+    width <- 1
+    if (length(starts) > 0) {
+      near0 <- which.min(abs(starts))
+      width <- stops[[near0]] - starts[[near0]]
+      far <- which.max(abs(round(starts / width)))
+      k_far <- round(starts[[far]] / width)
+      if (k_far != 0) width <- starts[[far]] / k_far
+    }
+    k_all <- round(starts / width)
+    tol <- 1e-9 * pmax(width, abs(starts), abs(stops))
+    if (any(abs(starts - k_all * width) > tol) ||
+        any(abs(stops - (k_all + 1) * width) > tol)) {
+      cli::cli_abort(paste(
+        "The bins must all have the same width, with edges at multiples of",
+        "it counted from 0, as {.fn events_to_bins} makes them with one",
+        "{.arg width}."
+      ))
+    }
+    k <- split(k_all, rep(seq_len(n), vapply(inputs, nrow, integer(1))))
+    k <- unname(k[as.character(seq_len(n))])
   }
 
   # IDs in the order they first appear, going through the tables in order
@@ -490,7 +499,9 @@ align_bins <- function(..., coder_names = NULL) {
   } else {
     id_index <- lapply(inputs, function(b) rep(1, nrow(b)))
   }
-  keys <- Map(function(i, kk) paste(i, kk), id_index, k)
+  # Whole numbers written out in full, so 1e5 and 100000L match
+  bin_key <- function(i, kk) paste(i, sprintf("%.0f", kk))
+  keys <- Map(bin_key, id_index, k)
   for (j in seq_len(n)) {
     if (anyDuplicated(keys[[j]]) > 0) {
       row <- anyDuplicated(keys[[j]])
@@ -500,7 +511,7 @@ align_bins <- function(..., coder_names = NULL) {
 
   bins <- unique(data.frame(i = unlist(id_index), k = unlist(k)))
   bins <- bins[order(bins$i, bins$k), , drop = FALSE]
-  bin_keys <- paste(bins$i, bins$k)
+  bin_keys <- bin_key(bins$i, bins$k)
 
   out <- if (frames) {
     data.frame(frame = bins$k)
