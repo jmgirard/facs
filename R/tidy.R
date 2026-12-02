@@ -1,3 +1,23 @@
+#' Split FACS codings into their codes
+#'
+#' Splits each coding in a `facs_coding` object into a data frame with one
+#' row per code, so the parts of each code can be used directly. This is the
+#' form that [occurrence()], [intensity()], and [asymmetry()] read before
+#' they build their matrices. `tidy()` is the generic from the generics
+#' package, which facs re-exports.
+#'
+#' @param x An object created by [coding()].
+#' @param ... Not used.
+#' @return A list the same length as `x`, with one data frame per coding.
+#'   Each data frame has one row per code and three character columns:
+#'   `occurrence` holds the code number (as in `"12"`), `intensity` holds the
+#'   intensity letter from A to E or `NA`, and `asymmetry` holds the prefix
+#'   letter (as in `"L"`) or `NA`. Where the coding is `NA`, the data frame
+#'   has one row of `NA`.
+#' @seealso [occurrence()] to turn codings into matrices, and
+#'   [pull_numcodes()] to get the code numbers from a single string.
+#' @examples
+#' tidy(coding(c("1+2+L12C", NA)))
 #' @method tidy facs_coding
 #' @export
 tidy.facs_coding <- function(x, ...) {
@@ -87,9 +107,9 @@ find_matches <- function(x, pattern) {
 #' since an action could be present on the side that cannot be seen
 #' (Ekman, Friesen, & Hager, 2002, p. 331). Head positions, code 21, and the
 #' other supplementary codes are never hidden, and in `occurrence()` the
-#' visibility codes' own columns are 1 or 0 like any other code. `asymmetry()` is unchanged by
-#' visibility codes, since it already gives `NA` for a code the coding does
-#' not contain.
+#' visibility codes' own columns are 1 or 0 like any other code.
+#' `asymmetry()` is unchanged by visibility codes, since it already gives `NA`
+#' for a code the coding does not contain.
 #'
 #' @param x An object created by [coding()].
 #' @param scheme An object created by [scheme()], with at least one code in

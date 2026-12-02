@@ -43,6 +43,10 @@ intensity, and asymmetry.
 \item \code{scheme_aus_o}: the 33 AUs, coded for occurrence only.
 }
 }
+\examples{
+scheme_aus_o
+summary(scheme_aus_oi)
+}
 \seealso{
 \code{\link[=scheme]{scheme()}} to build a scheme for other codes.
 }

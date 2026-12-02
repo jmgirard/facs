@@ -2,3 +2,42 @@ url: https://jmgirard.github.io/facs/
 template:
   bootstrap: 5
 
+reference:
+- title: Codings
+  desc: Read and check FACS coding strings, such as "1+2+L12C".
+  contents:
+  - coding
+  - check_coding
+  - pull_numcodes
+  - tidy.facs_coding
+- title: Coding schemes
+  desc: Say which codes were coded for occurrence, intensity, and asymmetry.
+  contents:
+  - scheme
+  - scheme_full
+- title: Coding matrices
+  desc: Turn codings into one column per code.
+  contents:
+  - occurrence
+- title: Timed events and bins
+  desc: Convert timed events to and from codings in temporal bins, such as video frames.
+  contents:
+  - events_to_bins
+  - align_bins
+- title: Agreement between coders
+  desc: Measure how well coders agree on which codes were present.
+  contents:
+  - agree_description
+  - calc_specific_agreement
+- title: Emotion prototypes
+  desc: Compare codings to published emotion configurations.
+  contents:
+  - compare_to_prototypes
+  - prototypes
+  - expand_optional
+- title: Reference data
+  desc: The official FACS codes and the rules a coding string follows.
+  contents:
+  - facs_codes
+  - facs_exclusives
+  - facs_prefixes

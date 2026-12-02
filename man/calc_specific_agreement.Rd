@@ -7,32 +7,47 @@
 calc_specific_agreement(mat, category = 1)
 }
 \arguments{
-\item{mat}{A matrix of coding where each row is an object of coding (i.e., an
-action unit when doing description coding or a temporal bin when doing
-location coding) and each column is a source of coding (e.g., human coder).}
+\item{mat}{A matrix with one row per object of coding, such as a FACS
+code or an event, and one column per coder. \code{NA} marks an object a coder
+did not code.}
 
-\item{category}{A scalar (e.g., number, string, or boolean) that represents
-which of the possible coding categories agreement should be calculated on.
-Defaults to \code{1} for positive agreement during occurrence coding.}
+\item{category}{The category to measure agreement on, as a single value
+such as a number, string, or logical. Defaults to \code{1}, for agreement on
+presence in occurrence coding.}
 }
 \value{
-A scalar double that is the specific agreement estimate from 0 to 1.
+A single number from 0 to 1, or \code{NaN} when no coder assigned
+\code{category} to an object that two or more coders coded.
 }
 \description{
-Calculate category-specific agreement using a generalized formula that can
-accommodate missing data and any number of coders. With two raters, the
-interpretation of specific agreement for any category is the probability of
-one rater assigning an item to that category given that the other rater has
-also assigned that item to that category. With more than two raters, the
-interpretation becomes the probability of a randomly chosen rater assigning
-an item to that category given that another randomly chosen rater has also
-assigned that item to that category.
+Calculates specific agreement on one category, such as "present", from a
+matrix of codings with any number of coders and with missing codings.
+With two coders, specific agreement on a category is the probability that
+one coder assigns an object to the category given that the other coder
+does. With more coders, it is the probability that a randomly chosen coder
+assigns an object to the category given that another randomly chosen
+coder does. \code{\link[=agree_description]{agree_description()}} uses it with category 1 on occurrence
+matrices.
 }
 \details{
+The formula is
 \deqn{A_k=\frac{\sum_{i=1}^{n'}r_{ik}(r_{ik}-1)}{\sum_{i=1}^{n'}r_{ik}(r_i-1)}}
-\eqn{n'} is the number of objects that were assigned to any category by
-two or more coders\if{html}{\out{<br>}}
-\eqn{r_{ik}} is the number of coders that assigned object \eqn{i} to category
-\eqn{k}\if{html}{\out{<br>}}
-\eqn{r_i} is the number of coders that assigned object \eqn{i} to any category
+where
+\itemize{
+\item \eqn{n'} is the number of objects coded by two or more coders,
+\item \eqn{r_{ik}} is the number of coders who assigned object \eqn{i} to
+category \eqn{k}, and
+\item \eqn{r_i} is the number of coders who coded object \eqn{i}.
+}
+}
+\examples{
+# Three codes (rows) coded by three coders (columns), 1 for present
+m <- matrix(
+  c(1, 1, 0,
+    1, 0, NA,
+    0, 0, 0),
+  nrow = 3, byrow = TRUE
+)
+calc_specific_agreement(m)
+calc_specific_agreement(m, category = 0)
 }

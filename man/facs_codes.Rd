@@ -3,17 +3,19 @@
 \docType{data}
 \name{facs_codes}
 \alias{facs_codes}
-\title{List of Official FACS Codes}
+\title{Official FACS codes}
 \format{
 \subsection{\code{facs_codes}}{
 
 A data frame with 73 rows and 5 columns:
 \describe{
-\item{type}{Code type}
-\item{number}{Code number}
-\item{name}{Code name}
-\item{group}{Code group}
-\item{chapter}{Primary chapter from FACS 2002 manual}
+\item{type}{The kind of code: \code{"AU"}, \code{"AD"}, or \code{"SC"}.}
+\item{number}{The code number, as written in a coding string.}
+\item{name}{The code's name, such as \code{"inner brow raiser"}.}
+\item{group}{The part of the face or kind of action, such as
+\code{"Upper Face"} or \code{"Head Position"}.}
+\item{chapter}{The chapter of the 2002 FACS Manual that describes the
+code.}
 }
 }
 }
@@ -25,7 +27,16 @@ coding system: The manual. Research Nexus.
 facs_codes
 }
 \description{
-Information about each of the official FACS codes including action units
-(AUs), action descriptors (ADs), and supplementary codes (SCs).
+The official codes of the 2002 Facial Action Coding System, one row per
+code: the action units (AUs), the action descriptors (ADs) such as head
+and eye positions, and the supplementary codes (SCs) such as the
+visibility codes 70 to 74.
+}
+\examples{
+head(facs_codes)
+facs_codes[facs_codes$group == "Upper Face", ]
+}
+\seealso{
+\link{scheme_full} for ready-made schemes built from these codes.
 }
 \keyword{datasets}

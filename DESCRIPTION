@@ -36,7 +36,9 @@ Imports:
 Suggests:
     codetools,
     dplyr,
+    knitr,
     purrr,
+    rmarkdown,
     testthat (>= 3.0.0),
     tidyr
 Config/testthat/edition: 3
@@ -46,3 +48,4 @@ LazyData: true
 Config/roxygen2/version: 8.1.2
 URL: https://jmgirard.github.io/facs/, https://github.com/jmgirard/facs
 BugReports: https://github.com/jmgirard/facs/issues
+VignetteBuilder: knitr
