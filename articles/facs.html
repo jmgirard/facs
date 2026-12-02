@@ -188,11 +188,13 @@ nothing was coded that way. A code number that is not in
 <code>facs_codes</code> gives a warning.</p>
 <p>If your study coded all codes or all AUs, you can use a ready-made
 scheme instead. <code>scheme_full</code> covers all 73 codes for
-occurrence, intensity, and asymmetry. <code>scheme_all_oi</code> covers
-them for occurrence and intensity, and <code>scheme_all_o</code> for
-occurrence only. <code>scheme_aus_oia</code>,
-<code>scheme_aus_oi</code>, and <code>scheme_aus_o</code> do the same
-for the 33 AUs.</p>
+occurrence, intensity, and asymmetry, except that it leaves out of
+intensity the codes that FACS does not rate for intensity, such as 0
+(neutral) and 45 (blink); <code><a href="../reference/scheme_full.html">?scheme_full</a></code> lists them.
+<code>scheme_all_oi</code> covers the same codes for occurrence and
+intensity, and <code>scheme_all_o</code> all 73 for occurrence only.
+<code>scheme_aus_oia</code>, <code>scheme_aus_oi</code>, and
+<code>scheme_aus_o</code> do the same for the 33 AUs.</p>
 </div>
 <div class="section level2">
 <h2 id="turning-codings-into-matrices">Turning codings into matrices<a class="anchor" aria-label="anchor" href="#turning-codings-into-matrices"></a>

@@ -5,6 +5,10 @@ Coding schemes, as created by
 common ways of coding FACS. Each one says which codes were coded for
 occurrence, for intensity, and for asymmetry. Codes come from
 [facs_codes](https://jmgirard.github.io/facs/reference/facs_codes.md).
+Schemes with intensity leave out of it the codes that have none: 0 and
+70 to 74, which name no action, and 45, 46, 63, 64, 68, 69, and 83,
+which the FACS Manual does not score for intensity (see
+[`coding()`](https://jmgirard.github.io/facs/reference/coding.md)).
 
 ## Usage
 
@@ -29,17 +33,19 @@ Objects of class `facs_scheme`: lists with numeric vectors `occurrence`,
 
 ## Details
 
-- `scheme_full`: all 73 codes, coded for occurrence, intensity, and
-  asymmetry.
+- `scheme_full`: all 73 codes, coded for occurrence and asymmetry, and
+  60 of them for intensity.
 
-- `scheme_all_oi`: all 73 codes, coded for occurrence and intensity.
+- `scheme_all_oi`: all 73 codes, coded for occurrence, and 60 of them
+  for intensity.
 
 - `scheme_all_o`: all 73 codes, coded for occurrence only.
 
-- `scheme_aus_oia`: the 33 action units (AUs), coded for occurrence,
-  intensity, and asymmetry.
+- `scheme_aus_oia`: the 33 action units (AUs), coded for occurrence and
+  asymmetry, and 30 of them for intensity.
 
-- `scheme_aus_oi`: the 33 AUs, coded for occurrence and intensity.
+- `scheme_aus_oi`: the 33 AUs, coded for occurrence, and 30 of them for
+  intensity.
 
 - `scheme_aus_o`: the 33 AUs, coded for occurrence only.
 
@@ -58,7 +64,7 @@ scheme_aus_o
 #>   Asymmetry Coded =  [None]
 summary(scheme_aus_oi)
 #>  code occurrence intensity asymmetry
-#>     0       TRUE      TRUE     FALSE
+#>     0       TRUE     FALSE     FALSE
 #>     1       TRUE      TRUE     FALSE
 #>     2       TRUE      TRUE     FALSE
 #>     4       TRUE      TRUE     FALSE
@@ -89,6 +95,6 @@ summary(scheme_aus_oi)
 #>    38       TRUE      TRUE     FALSE
 #>    39       TRUE      TRUE     FALSE
 #>    43       TRUE      TRUE     FALSE
-#>    45       TRUE      TRUE     FALSE
-#>    46       TRUE      TRUE     FALSE
+#>    45       TRUE     FALSE     FALSE
+#>    46       TRUE     FALSE     FALSE
 ```

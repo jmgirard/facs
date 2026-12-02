@@ -108,9 +108,11 @@ A round trip gives back the codings. For a `facs_coding` object `x` and
 `s <- scheme_full`,
 `columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))`
 returns the same codings as `x`, without its names, except that a code
-written with an S prefix comes back without it, and a code not in
+written with an S prefix comes back without it, a code not in
 [facs_codes](https://jmgirard.github.io/facs/reference/facs_codes.md)
-has no column and is lost.
+has no column and is lost, and an intensity letter on 45, 46, 63, 64,
+68, 69, or 83 is lost, since `scheme_full` has no `intensity` column for
+them.
 
 ## See also
 

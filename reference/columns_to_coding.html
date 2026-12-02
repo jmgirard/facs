@@ -135,8 +135,10 @@ string.</p>
 <code>s &lt;- scheme_full</code>,
 <code>columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))</code>
 returns the same codings as <code>x</code>, without its names, except that a code
-written with an S prefix comes back without it, and a code not in
-<a href="facs_codes.html">facs_codes</a> has no column and is lost.</p>
+written with an S prefix comes back without it, a code not in
+<a href="facs_codes.html">facs_codes</a> has no column and is lost, and an intensity letter on 45, 46,
+63, 64, 68, 69, or 83 is lost, since <code>scheme_full</code> has no <code>intensity</code>
+column for them.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
