@@ -557,8 +557,9 @@ Code 6 has 1 event with `both` at 1, and code 12 has 3 events with `both` at
 
 ## Specific agreement on your own matrix
 
-`agree_occurrence()` computes each of its values with
-`calc_specific_agreement()`. You can use it on any matrix with one row per
+By default, `agree_occurrence()` gives the same values as
+`calc_specific_agreement()` on occurrence matrices. You can use
+`calc_specific_agreement()` on any matrix with one row per
 thing coded (such as a code or an event) and one column per coder, with
 `NA` for a thing a coder did not code. By default it measures agreement on
 the value 1, which in an occurrence matrix means present. Here the rows are

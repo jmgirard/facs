@@ -346,8 +346,8 @@ summary.facs_agree <- function(object, digits = 3, ...) {
 #' one coder assigns an object to the category given that the other coder
 #' does. With more coders, it is the probability that a randomly chosen coder
 #' assigns an object to the category given that another randomly chosen
-#' coder does. [agree_occurrence()] uses it with category 1 on occurrence
-#' matrices.
+#' coder does. [agree_occurrence()] gives the same values as this function
+#' with category 1 on occurrence matrices, unless `match_intensity = TRUE`.
 #'
 #' The formula is
 #' \deqn{A_k=\frac{\sum_{i=1}^{n'}r_{ik}(r_{ik}-1)}{\sum_{i=1}^{n'}r_{ik}(r_i-1)}}
