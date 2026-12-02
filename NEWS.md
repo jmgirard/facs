@@ -129,7 +129,8 @@
   `match_intensity = TRUE`, a code in both `scheme$occurrence` and
   `scheme$intensity` counts as agreed only when the coders gave it the same
   intensity letter, so "12B" against "12C", or "12" against "12C", counts as
-  one coder scoring 12 and the other not. This is how the FACS
+  a disagreement on 12: both coders' marks count toward the total, and
+  neither is matched. This is how the FACS
   Investigator's Guide recalculated its agreement ratios with a difference
   in intensity counted as a disagreement. So with a scheme that has 1 and 12
   for occurrence and 12 for intensity, "1+12B" against "1+12C" gives

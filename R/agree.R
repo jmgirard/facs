@@ -18,7 +18,8 @@
 #' `scheme$intensity` counts as agreed only when coders mark it present with
 #' the same intensity letter, and a code given without a letter matches only
 #' another without one. So `"12B"` against `"12C"`, or `"12"` against
-#' `"12C"`, counts as one coder scoring 12 and the other not. This is how the
+#' `"12C"`, counts as a disagreement on 12: both coders' marks count toward
+#' the total, and neither is matched. This is how the
 #' FACS Investigator's Guide recalculated its agreement ratios with a
 #' difference in intensity counted as a disagreement (Ekman, Friesen, &
 #' Hager, 2002, p. 21). Codes outside `scheme$intensity` are compared on

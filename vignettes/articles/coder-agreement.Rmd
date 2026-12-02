@@ -28,8 +28,8 @@ library(facs)
 
 ## Specific agreement
 
-Every example in this article uses one scheme, which covers 13 AUs for
-occurrence:
+Every example up to the section on matching intensity letters uses one
+scheme, which covers 13 AUs for occurrence:
 
 ```{r}
 my_scheme <- scheme(
@@ -378,8 +378,9 @@ ad_int$per_event
 With `match_intensity = TRUE`, a code in both the occurrence and the
 intensity vectors counts as agreed only when both coders marked it present
 with the same letter. A code scored without a letter matches only another
-without one. So 12C against 12B, or 25 against 25B, counts as one coder
-scoring the code and the other not. In E1, the coders agree on 6B but not on
+without one. So 12C against 12B, or 25 against 25B, counts as a
+disagreement: both coders' marks count toward the total, and neither is
+matched. In E1, the coders agree on 6B but not on
 12, so they agree on 1 code out of 2 + 2 = 4, and E1 is 2 × 1 / 4 = 0.5 in
 place of 1. E4 is 0.5 for the same reason, with 25 in place of 12. In E6,
 the only code is 12, scored C by one coder and E by the other, so E6 is
@@ -445,8 +446,9 @@ alpha, and Gwet's AC1. Each is (observed − chance) / (1 − chance), and they
 differ in how they estimate chance agreement. Bennett's S counts each of the
 five letters as equally likely, so chance agreement is 1 / 5 = 0.2, and for
 code 12 it is (0.667 − 0.2) / (1 − 0.2) = 0.583. The other three estimate
-chance agreement from how often the coders used each letter.
-`?agree_intensity` gives the formulas. All six statistics use Gwet's
+chance agreement from how often the coders used each letter. Scott's pi and
+Gwet's AC also count the letters in events where only one coder gave one,
+as irrCAC does. `?agree_intensity` gives the formulas. All six statistics use Gwet's
 formulas for any number of coders with missing ratings, and they match the
 values his irrCAC package gives (Gwet, 2026).
 
@@ -503,7 +505,10 @@ scheme's occurrence vector are compared. For each pair of coders,
 coder: one with the same code number, ignoring a prefix such as L and any
 intensity letter, and the same ID, that overlaps it in time. When an event
 could pair with more than one, the events that overlap the longest are
-paired first. An event left unpaired is one the other coder missed.
+paired first. An event left unpaired counts as one the other coder missed,
+even when it overlaps an event the other coder scored that was paired with
+a longer overlap, as when one coder scored an action as one event and the
+other split it in two.
 
 Here the two events of 6 pair, and so do the coders' first 12s and their
 second 12s. The second coder's 12 from 8 to 8.5 overlaps nothing, so it is

@@ -36,17 +36,20 @@
 #' with a weight of 1 for letters at most one level apart and 0 otherwise.
 #' Each of the four chance-adjusted statistics is \eqn{(p_a - p_e) / (1 -
 #' p_e)}, using \eqn{p_a} with `weights`, and differs in its chance
-#' agreement \eqn{p_e}. With \eqn{\pi_k} the mean over units of
-#' \eqn{r_{ik} / r_i}, \eqn{T_w = \sum_{k,l} w_{kl}}, and \eqn{q = 5}:
+#' agreement \eqn{p_e}. With \eqn{\pi_k} the mean of \eqn{r_{ik} / r_i}
+#' over the events where at least one coder gave a letter, including those
+#' where only one did, \eqn{T_w = \sum_{k,l} w_{kl}}, and \eqn{q = 5}:
 #'
 #' * Bennett's S: \eqn{p_e = T_w / q^2}.
 #' * Scott's pi: \eqn{p_e = \sum_{k,l} w_{kl} \pi_k \pi_l}.
 #' * Gwet's AC: \eqn{p_e = \frac{T_w}{q(q - 1)} \sum_k \pi_k (1 - \pi_k)}.
-#' * Krippendorff's alpha replaces \eqn{r_i} with the mean \eqn{\bar r} of
-#'   \eqn{r_i} in the denominator of \eqn{p_a}, giving \eqn{p'_a}, and in
-#'   \eqn{\pi_k}, and uses \eqn{p_a = p'_a (1 - \varepsilon) + \varepsilon}
-#'   with \eqn{\varepsilon = 1 / (n' \bar r)}, and \eqn{p_e = \sum_{k,l}
-#'   w_{kl} \pi_k \pi_l}.
+#' * Krippendorff's alpha uses only the \eqn{n'} units. With \eqn{\bar r}
+#'   the mean of their \eqn{r_i}, it takes \eqn{p'_a} as \eqn{p_a} with
+#'   \eqn{\bar r (r_i - 1)} in place of \eqn{r_i (r_i - 1)}, uses \eqn{p_a
+#'   = p'_a (1 - \varepsilon) + \varepsilon} with \eqn{\varepsilon = 1 /
+#'   (n' \bar r)}, and \eqn{p_e = \sum_{k,l} w_{kl} \pi_k \pi_l} with
+#'   \eqn{\pi_k} the mean of \eqn{r_{ik} / \bar r} over the \eqn{n'}
+#'   units.
 #'
 #' The five letters A to E are always the \eqn{q = 5} levels, whichever of
 #' them the coders used. Linear weights are \eqn{1 - |k - l| / 4} and
@@ -131,19 +134,21 @@ agree_intensity <- function(
   out <- lapply(keep, function(j) {
     ratings <- vapply(letters, function(m) m[, j], numeric(nrow(scored)))
     ratings <- matrix(ratings, ncol = length(inputs))
-    # Units: events with letters from two or more coders; r_ik counts the
-    # coders who gave unit i letter k
-    ratings <- ratings[rowSums(!is.na(ratings)) >= 2, , drop = FALSE]
-    r <- vapply(1:5, function(k) rowSums(ratings == k, na.rm = TRUE),
+    # r_ik counts the coders who gave event i letter k, for the events with a
+    # letter from at least one coder; the units compared are those with
+    # letters from two or more
+    ratings <- ratings[rowSums(!is.na(ratings)) >= 1, , drop = FALSE]
+    r_all <- vapply(1:5, function(k) rowSums(ratings == k, na.rm = TRUE),
       numeric(nrow(ratings)))
-    r <- matrix(r, ncol = 5)
+    r_all <- matrix(r_all, ncol = 5)
+    r <- r_all[rowSums(r_all) >= 2, , drop = FALSE]
     est <- if (nrow(r) == 0) {
       rep(NA_real_, length(stats))
     } else {
       c(
         gwet_pa(r, w_exact),
         gwet_pa(r, w_one),
-        chance_adjusted(r, w)
+        chance_adjusted(r_all, w)
       )
     }
     data.frame(
@@ -183,12 +188,16 @@ gwet_pa <- function(r, w) {
 }
 
 # Bennett's S, Scott's pi, Krippendorff's alpha, and Gwet's AC, as irrCAC
-# computes them, from a units-by-levels matrix of counts `r` and weights `w`
-chance_adjusted <- function(r, w) {
-  q <- ncol(r)
+# computes them, from a units-by-levels matrix of counts `r_all` and weights
+# `w`. As in irrCAC, units rated once count toward pi_k for Scott's pi and
+# Gwet's AC, and are left out of observed agreement and of Krippendorff's
+# alpha
+chance_adjusted <- function(r_all, w) {
+  q <- ncol(r_all)
+  pi_k <- colMeans(r_all / rowSums(r_all))
+  r <- r_all[rowSums(r_all) >= 2, , drop = FALSE]
   r_i <- rowSums(r)
   pa <- gwet_pa(r, w)
-  pi_k <- colMeans(r / r_i)
   t_w <- sum(w)
   pe_s <- t_w / q^2
   pe_pi <- sum(w * outer(pi_k, pi_k))

@@ -78,17 +78,20 @@ Observed agreement, over the \eqn{n'} units, is
 with a weight of 1 for letters at most one level apart and 0 otherwise.
 Each of the four chance-adjusted statistics is \eqn{(p_a - p_e) / (1 -
 p_e)}, using \eqn{p_a} with \code{weights}, and differs in its chance
-agreement \eqn{p_e}. With \eqn{\pi_k} the mean over units of
-\eqn{r_{ik} / r_i}, \eqn{T_w = \sum_{k,l} w_{kl}}, and \eqn{q = 5}:
+agreement \eqn{p_e}. With \eqn{\pi_k} the mean of \eqn{r_{ik} / r_i}
+over the events where at least one coder gave a letter, including those
+where only one did, \eqn{T_w = \sum_{k,l} w_{kl}}, and \eqn{q = 5}:
 \itemize{
 \item Bennett's S: \eqn{p_e = T_w / q^2}.
 \item Scott's pi: \eqn{p_e = \sum_{k,l} w_{kl} \pi_k \pi_l}.
 \item Gwet's AC: \eqn{p_e = \frac{T_w}{q(q - 1)} \sum_k \pi_k (1 - \pi_k)}.
-\item Krippendorff's alpha replaces \eqn{r_i} with the mean \eqn{\bar r} of
-\eqn{r_i} in the denominator of \eqn{p_a}, giving \eqn{p'_a}, and in
-\eqn{\pi_k}, and uses \eqn{p_a = p'_a (1 - \varepsilon) + \varepsilon}
-with \eqn{\varepsilon = 1 / (n' \bar r)}, and \eqn{p_e = \sum_{k,l}
-  w_{kl} \pi_k \pi_l}.
+\item Krippendorff's alpha uses only the \eqn{n'} units. With \eqn{\bar r}
+the mean of their \eqn{r_i}, it takes \eqn{p'_a} as \eqn{p_a} with
+\eqn{\bar r (r_i - 1)} in place of \eqn{r_i (r_i - 1)}, uses \eqn{p_a
+  = p'_a (1 - \varepsilon) + \varepsilon} with \eqn{\varepsilon = 1 /
+  (n' \bar r)}, and \eqn{p_e = \sum_{k,l} w_{kl} \pi_k \pi_l} with
+\eqn{\pi_k} the mean of \eqn{r_{ik} / \bar r} over the \eqn{n'}
+units.
 }
 
 The five letters A to E are always the \eqn{q = 5} levels, whichever of

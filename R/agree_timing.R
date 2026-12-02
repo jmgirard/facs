@@ -11,8 +11,10 @@
 #' have the same ID (when there is an `id` column) and code number, ignoring
 #' prefix and intensity letters, and overlap in time. Among the events that
 #' can be paired, those that overlap the longest are paired first, and among
-#' equal overlaps, those whose starts are closest. An event left unpaired is
-#' one that the other coder missed.
+#' equal overlaps, those whose starts are closest. An event left unpaired
+#' counts as one the other coder missed, even when it overlaps an event of
+#' the other coder that was paired with a longer overlap, as when one coder
+#' scored an action as one event and the other split it in two.
 #'
 #' The onset of a pair agrees within a tolerance when the two events' starts
 #' differ by no more than it, and the offset likewise for their stops. The
@@ -38,7 +40,7 @@
 #' @param ... Two or more data frames of events, one per coder, each with the
 #'   columns `code`, `start`, and `stop`, and optionally `id`, as
 #'   [events_to_bins()] takes them. Either all have an `id` column or none
-#'   has one.
+#'   has one, and `id` must have no `NA`.
 #' @param scheme An object created by [scheme()]. Only the codes in
 #'   `scheme$occurrence` are compared.
 #' @param tolerance One or more tolerances, each a finite number of 0 or
@@ -129,9 +131,12 @@ agree_timing <- function(
     }
     check_columns(x, c("code", "start", "stop"), call = env)
     check_id(x, call = env)
+    if ("id" %in% names(x) && anyNA(x$id)) {
+      cli::cli_abort("{.field id} must have no {.code NA}.", call = env)
+    }
     ev <- prep_events(x, time, call = env)
     check_event_overlaps(ev, exact = time == "frames", call = env)
-    ev$id <- if (all(has_id)) as.character(ev$id) else rep("", nrow(ev))
+    ev$id <- if (all(has_id)) as.character(ev$id) else rep("1", nrow(ev))
     ev[ev$num %in% scheme$occurrence, , drop = FALSE]
   })
 
@@ -170,8 +175,14 @@ agree_timing <- function(
 # Pairs one code's events from two coders, the longest overlaps first, and
 # gives one row per tolerance
 timing_code <- function(a, b, tolerance, exact) {
-  cand <- expand.grid(i = seq_len(nrow(a)), j = seq_len(nrow(b)))
-  cand <- cand[a$id[cand$i] == b$id[cand$j], , drop = FALSE]
+  # Candidate pairs: events of the two coders with the same ID
+  by_a <- split(seq_len(nrow(a)), a$id)
+  by_b <- split(seq_len(nrow(b)), b$id)
+  ids <- intersect(names(by_a), names(by_b))
+  cand <- do.call(rbind, c(
+    list(data.frame(i = integer(), j = integer())),
+    lapply(ids, function(id) expand.grid(i = by_a[[id]], j = by_b[[id]]))
+  ))
   overlap <- pmin(a$stop[cand$i], b$stop[cand$j]) -
     pmax(a$start[cand$i], b$start[cand$j])
   keep <- overlap > 0 & !near(overlap, 0, exact)

@@ -16,7 +16,7 @@ agree_timing(
 \item{...}{Two or more data frames of events, one per coder, each with the
 columns \code{code}, \code{start}, and \code{stop}, and optionally \code{id}, as
 \code{\link[=events_to_bins]{events_to_bins()}} takes them. Either all have an \code{id} column or none
-has one.}
+has one, and \code{id} must have no \code{NA}.}
 
 \item{scheme}{An object created by \code{\link[=scheme]{scheme()}}. Only the codes in
 \code{scheme$occurrence} are compared.}
@@ -61,8 +61,10 @@ events are first paired one to one: two events can be paired when they
 have the same ID (when there is an \code{id} column) and code number, ignoring
 prefix and intensity letters, and overlap in time. Among the events that
 can be paired, those that overlap the longest are paired first, and among
-equal overlaps, those whose starts are closest. An event left unpaired is
-one that the other coder missed.
+equal overlaps, those whose starts are closest. An event left unpaired
+counts as one the other coder missed, even when it overlaps an event of
+the other coder that was paired with a longer overlap, as when one coder
+scored an action as one event and the other split it in two.
 
 The onset of a pair agrees within a tolerance when the two events' starts
 differ by no more than it, and the offset likewise for their stops. The

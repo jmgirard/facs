@@ -106,6 +106,28 @@ testthat::test_that("agree_intensity() matches irrCAC", {
   )
 })
 
+testthat::test_that("agree_intensity() uses a letter only one coder gave for chance agreement, as irrCAC does", {
+  # Event 2 has a letter from coder 1 only, so it is not compared, but its E
+  # counts in Scott's pi and Gwet's AC's estimate of how often each letter is
+  # used. Expected values are from irrCAC 1.4 with categ.labels = 1:5.
+  c1 <- coding(c("12A", "12E", "12C", "12B"))
+  c2 <- coding(c("12B", "1", "12C", "1"))
+  c3 <- coding(c("1", "1", "12D", "12B"))
+  s <- scheme(list(occurrence = 12, intensity = 12, asymmetry = 12))
+  out <- agree_intensity(c1, c2, c3, scheme = s)
+  testthat::expect_identical(out$events[[1]], 3L)
+  testthat::expect_equal(
+    out$estimate,
+    c(4 / 9, 1, 0.30556, 0.25581, 0.29412, 0.31697),
+    tolerance = 1e-4
+  )
+  out <- agree_intensity(c1, c2, c3, scheme = s, weights = "quadratic")
+  testthat::expect_equal(
+    out$estimate[3:6], c(0.86111, 0.85803, 0.70000, 0.88431),
+    tolerance = 1e-4
+  )
+})
+
 testthat::test_that("agree_intensity() with two coders is the Guide's exact agreement", {
   s <- scheme(list(occurrence = 12, intensity = 12, asymmetry = 12))
   out <- agree_intensity(
@@ -280,6 +302,11 @@ testthat::test_that("agree_timing() checks its input", {
     "id"
   )
   testthat::expect_error(
+    agree_timing(cbind(id = NA, ev), cbind(id = "a", ev),
+      scheme = timing_scheme, tolerance = 1),
+    "id"
+  )
+  testthat::expect_error(
     agree_timing(ev, ev, scheme = timing_scheme, tolerance = 1,
       coder_names = c("a", "a")),
     "coder_names"
@@ -296,4 +323,11 @@ testthat::test_that("agree_timing() takes a coder with no events", {
   out <- agree_timing(none, ev, scheme = timing_scheme, tolerance = 1)
   testthat::expect_identical(out$events, 1L)
   testthat::expect_equal(out$both, 0)
+})
+
+testthat::test_that("agree_timing() pairs events within each of many IDs", {
+  ev <- data.frame(id = seq_len(3000), code = "12", start = 0, stop = 1)
+  out <- agree_timing(ev, ev, scheme = timing_scheme, tolerance = 0)
+  testthat::expect_identical(out$paired, 3000L)
+  testthat::expect_equal(out$both, 1)
 })

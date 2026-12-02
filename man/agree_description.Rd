@@ -73,7 +73,8 @@ With \code{match_intensity = TRUE}, a code in both \code{scheme$occurrence} and
 \code{scheme$intensity} counts as agreed only when coders mark it present with
 the same intensity letter, and a code given without a letter matches only
 another without one. So \code{"12B"} against \code{"12C"}, or \code{"12"} against
-\code{"12C"}, counts as one coder scoring 12 and the other not. This is how the
+\code{"12C"}, counts as a disagreement on 12: both coders' marks count toward
+the total, and neither is matched. This is how the
 FACS Investigator's Guide recalculated its agreement ratios with a
 difference in intensity counted as a disagreement (Ekman, Friesen, &
 Hager, 2002, p. 21). Codes outside \code{scheme$intensity} are compared on
