@@ -117,9 +117,11 @@ that way. A code number that is not in `facs_codes` gives a warning.
 
 If your study coded all codes or all AUs, you can use a ready-made scheme
 instead. `scheme_full` covers all 73 codes for occurrence, intensity, and
-asymmetry. `scheme_all_oi` covers them for occurrence and intensity, and
-`scheme_all_o` for occurrence only. `scheme_aus_oia`, `scheme_aus_oi`, and
-`scheme_aus_o` do the same for the 33 AUs.
+asymmetry, except that it leaves out of intensity the codes that FACS does
+not rate for intensity, such as 0 (neutral) and 45 (blink); `?scheme_full`
+lists them. `scheme_all_oi` covers the same codes for occurrence and intensity, and
+`scheme_all_o` all 73 for occurrence only. `scheme_aus_oia`, `scheme_aus_oi`,
+and `scheme_aus_o` do the same for the 33 AUs.
 
 ## Turning codings into matrices
 
