@@ -89,3 +89,26 @@ testthat::test_that("coding() and scheme() messages name them", {
     "scheme"
   )
 })
+
+testthat::test_that("agree_timing() and agree_intensity() errors name themselves", {
+  s <- scheme(list(occurrence = 12, intensity = 12, asymmetry = 12))
+  ev <- data.frame(code = "12", start = 0, stop = 1)
+  expect_call_name(
+    agree_timing(ev, data.frame(code = "12", start = 1, stop = 0),
+      scheme = s, tolerance = 1),
+    "agree_timing"
+  )
+  expect_call_name(
+    agree_timing(ev, data.frame(code = "abc", start = 0, stop = 1),
+      scheme = s, tolerance = 1),
+    "agree_timing"
+  )
+  expect_call_name(
+    agree_intensity(coding(c("12A", "12B")), coding("12A"), scheme = s),
+    "agree_intensity"
+  )
+  expect_call_name(
+    agree_intensity(events_to_bins(ev, width = 1), coding("12A"), scheme = s),
+    "agree_intensity"
+  )
+})

@@ -153,3 +153,147 @@ testthat::test_that("agree_intensity() checks its input", {
     "same length"
   )
 })
+
+# agree_timing() ---------------------------------------------------------------
+
+timing_scheme <- scheme(list(occurrence = c(1, 2, 6, 12), intensity = 12,
+  asymmetry = 12))
+
+testthat::test_that("agree_timing() pairs overlapping events and counts misses", {
+  a <- data.frame(
+    code = c("12", "12B", "12", "6"),
+    start = c(0, 5, 10, 0),
+    stop = c(2, 6, 11, 1)
+  )
+  b <- data.frame(
+    code = c("12C", "12", "12"),
+    start = c(0.1, 5.5, 20),
+    stop = c(2.4, 7, 21)
+  )
+  out <- agree_timing(a, b, scheme = timing_scheme, tolerance = c(0.1, 0.5, 1))
+  testthat::expect_named(out, c("coder1", "coder2", "code", "tolerance",
+    "events", "paired", "onset", "offset", "both"))
+  testthat::expect_identical(out$code, rep(c(6L, 12L), each = 3))
+  testthat::expect_equal(out$tolerance, rep(c(0.1, 0.5, 1), 2))
+  testthat::expect_identical(unique(out$coder1), "C1")
+  testthat::expect_identical(unique(out$coder2), "C2")
+  # Code 6: one event that coder 2 missed
+  testthat::expect_identical(out$events[1:3], rep(1L, 3))
+  testthat::expect_identical(out$paired[1:3], rep(0L, 3))
+  testthat::expect_equal(out$onset[1:3], rep(0, 3))
+  # Code 12: two pairs (onsets 0.1 and 0.5 apart, offsets 0.4 and 1 apart)
+  # and one miss for each coder, so 4 events
+  testthat::expect_identical(out$events[4:6], rep(4L, 3))
+  testthat::expect_identical(out$paired[4:6], rep(2L, 3))
+  testthat::expect_equal(out$onset[4:6], c(1, 2, 2) / 4)
+  testthat::expect_equal(out$offset[4:6], c(0, 1, 2) / 4)
+  testthat::expect_equal(out$both[4:6], c(0, 1, 2) / 4)
+})
+
+testthat::test_that("agree_timing() pairs the events that overlap most", {
+  a <- data.frame(code = "12", start = 0, stop = 10)
+  b <- data.frame(code = c("12", "12"), start = c(0, 3), stop = c(2, 10))
+  out <- agree_timing(a, b, scheme = timing_scheme, tolerance = 0)
+  # [0, 10) overlaps [3, 10) by 7 and [0, 2) by 2
+  testthat::expect_identical(out$events, 2L)
+  testthat::expect_equal(c(out$onset, out$offset, out$both), c(0, 0.5, 0))
+  # Events that only touch do not overlap
+  out <- agree_timing(
+    data.frame(code = "12", start = 0, stop = 1),
+    data.frame(code = "12", start = 1, stop = 2),
+    scheme = timing_scheme, tolerance = 1
+  )
+  testthat::expect_identical(out$paired, 0L)
+  testthat::expect_identical(out$events, 2L)
+})
+
+testthat::test_that("agree_timing() reads frames, splits combinations, and keeps IDs apart", {
+  a <- data.frame(id = c("x", "y"), code = c("1+12", "12"),
+    start = c(10, 0), stop = c(20, 5))
+  b <- data.frame(id = c("x", "x"), code = c("12", "1"),
+    start = c(12, 21), stop = c(20, 30))
+  out <- agree_timing(a, b, scheme = timing_scheme, tolerance = c(0, 2),
+    time = "frames")
+  # 1: frames 10-20 against 21-30 do not overlap; 12 in x pairs (onsets 2
+  # apart, offsets equal), and 12 in y has no partner
+  testthat::expect_identical(out$code, c(1L, 1L, 12L, 12L))
+  testthat::expect_identical(out$paired, c(0L, 0L, 1L, 1L))
+  testthat::expect_identical(out$events, c(2L, 2L, 2L, 2L))
+  testthat::expect_equal(out$onset, c(0, 0, 0, 0.5))
+  testthat::expect_equal(out$offset, c(0, 0, 0.5, 0.5))
+  # Frames 10 to 20 and 20 to 25 share frame 20, so they overlap
+  out <- agree_timing(
+    data.frame(code = "12", start = 10, stop = 20),
+    data.frame(code = "12", start = 20, stop = 25),
+    scheme = timing_scheme, tolerance = 10, time = "frames"
+  )
+  testthat::expect_identical(out$paired, 1L)
+  testthat::expect_equal(out$both, 1)
+})
+
+testthat::test_that("agree_timing() compares each pair of coders", {
+  a <- data.frame(code = "12", start = 0, stop = 2)
+  b <- data.frame(code = "12", start = 0.2, stop = 2)
+  c3 <- data.frame(code = "6", start = 0, stop = 2)
+  out <- agree_timing(a, b, c3, scheme = timing_scheme, tolerance = 0.5,
+    coder_names = c("ann", "bo", "cy"))
+  testthat::expect_identical(out$coder1, c("ann", "ann", "ann", "bo", "bo"))
+  testthat::expect_identical(out$coder2, c("bo", "cy", "cy", "cy", "cy"))
+  testthat::expect_identical(out$code, c(12L, 6L, 12L, 6L, 12L))
+  testthat::expect_equal(out$both, c(1, 0, 0, 0, 0))
+  testthat::expect_identical(out$events, c(1L, 1L, 1L, 1L, 1L))
+})
+
+testthat::test_that("agree_timing() leaves out codes outside the scheme", {
+  out <- agree_timing(
+    data.frame(code = "4", start = 0, stop = 1),
+    data.frame(code = "4", start = 0, stop = 1),
+    scheme = timing_scheme, tolerance = 0
+  )
+  testthat::expect_identical(nrow(out), 0L)
+  testthat::expect_named(out, c("coder1", "coder2", "code", "tolerance",
+    "events", "paired", "onset", "offset", "both"))
+})
+
+testthat::test_that("agree_timing() checks its input", {
+  ev <- data.frame(code = "12", start = 0, stop = 1)
+  testthat::expect_error(
+    agree_timing(ev, scheme = timing_scheme, tolerance = 1), "two or more"
+  )
+  testthat::expect_error(
+    agree_timing(ev, ev, scheme = timing_scheme, tolerance = -1), "tolerance"
+  )
+  testthat::expect_error(
+    agree_timing(ev, ev, scheme = timing_scheme, tolerance = Inf), "tolerance"
+  )
+  testthat::expect_error(
+    agree_timing(ev, ev, scheme = timing_scheme), "tolerance"
+  )
+  testthat::expect_error(
+    agree_timing(ev, data.frame(code = c("12", "12"), start = c(0, 0.5),
+      stop = c(1, 2)), scheme = timing_scheme, tolerance = 1),
+    "overlap"
+  )
+  testthat::expect_error(
+    agree_timing(ev, cbind(id = "a", ev), scheme = timing_scheme,
+      tolerance = 1),
+    "id"
+  )
+  testthat::expect_error(
+    agree_timing(ev, ev, scheme = timing_scheme, tolerance = 1,
+      coder_names = c("a", "a")),
+    "coder_names"
+  )
+  testthat::expect_error(
+    agree_timing(ev, 1, scheme = timing_scheme, tolerance = 1),
+    "data frame"
+  )
+})
+
+testthat::test_that("agree_timing() takes a coder with no events", {
+  none <- data.frame(code = character(), start = numeric(), stop = numeric())
+  ev <- data.frame(code = "12", start = 0, stop = 1)
+  out <- agree_timing(none, ev, scheme = timing_scheme, tolerance = 1)
+  testthat::expect_identical(out$events, 1L)
+  testthat::expect_equal(out$both, 0)
+})
