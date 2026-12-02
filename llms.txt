@@ -146,7 +146,7 @@ has each intensity letter and prefix, and which codes occur together.
 Measure how well coders agree on which codes were present, on their
 intensity, and on when events start and stop.
 
-- [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+- [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
   : Measure agreement between coders on FACS occurrence
 - [`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md)
   : Measure agreement between coders on FACS intensity

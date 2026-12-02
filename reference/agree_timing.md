@@ -112,7 +112,7 @@ system: Investigator's guide. Research Nexus.
 
 ## See also
 
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 for agreement on which codes occurred.
 
 ## Examples

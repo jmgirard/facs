@@ -64,7 +64,7 @@ type), then `start` and `stop` (with `time = "continuous"`) or `frame`
 and
 [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md).
 To compare coders, give each coder's result to
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md),
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md),
 which matches the bins by ID and time with
 [`align_bins()`](https://jmgirard.github.io/facs/reference/align_bins.md),
 so the coders' events need not span the same bins.

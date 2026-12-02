@@ -10,7 +10,7 @@ code with a visibility code such as 73 (see
 [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md)).
 So intensity agreement is kept apart from agreement on whether the code
 occurred, which
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 measures.
 
 ## Usage
@@ -120,7 +120,7 @@ quadratic weights \\1 - (k - l)^2 / 16\\, with A to E numbered 1 to 5.
 To compare binned codings, such as the output of
 [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md),
 give each coder's data frame of bins instead of a coding, as with
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md).
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md).
 Each bin is then an event.
 
 ## References
@@ -134,7 +134,7 @@ coefficients (CAC) (R package version 1.4).
 
 ## See also
 
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 for agreement on occurrence, and its `match_intensity` argument to count
 a difference in letter as a disagreement there.
 

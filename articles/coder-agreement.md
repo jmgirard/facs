@@ -2,11 +2,11 @@
 
 When two or more coders code the same events, you need to know how often
 they agree on which codes were present.
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 measures this with specific agreement, the same ratio the FACS
 Investigator’s Guide used in its reliability study (Ekman, Friesen, &
 Hager, 2002). This article explains what specific agreement is, how
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 applies it to several events, to three or more coders, to missing
 codings, and to bins, and how to read each part of its result. Later
 sections cover agreement on intensity, with
@@ -47,7 +47,7 @@ gives (Ekman, Friesen, & Hager, 2002, p. 18):
 
 ``` r
 
-agree_description(coding("1+5+7+22"), coding("1+7+16"), scheme = my_scheme)
+agree_occurrence(coding("1+5+7+22"), coding("1+7+16"), scheme = my_scheme)
 #> [1] 0.5714286
 ```
 
@@ -89,9 +89,9 @@ two events, each coder marked one code that the other did not:
 
 ``` r
 
-agree_description(coding("1+2"), coding("1+4"), scheme = my_scheme)
+agree_occurrence(coding("1+2"), coding("1+4"), scheme = my_scheme)
 #> [1] 0.5
-agree_description(coding("1+2+4+5+6"), coding("1+2+4+5+7"), scheme = my_scheme)
+agree_occurrence(coding("1+2+4+5+6"), coding("1+2+4+5+7"), scheme = my_scheme)
 #> [1] 0.8
 ```
 
@@ -103,7 +103,7 @@ and an event with four.
 ## Several events
 
 With more than one event, give
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 each coder’s codings of the same events in the same order. Codings of
 different lengths are an error. Here two coders coded five events:
 
@@ -111,8 +111,8 @@ different lengths are an error. Here two coders coded five events:
 
 coder1 <- coding(c("1+2+5", "6+12", "12+25", "0", "4+7"))
 coder2 <- coding(c("1+2", "6+12+25", "12+25", "0", "4+17"))
-ad <- agree_description(coder1, coder2, scheme = my_scheme)
-ad
+ao <- agree_occurrence(coder1, coder2, scheme = my_scheme)
+ao
 #> [1] 0.775
 ```
 
@@ -122,7 +122,7 @@ the agreement on each event. The result holds those values as
 
 ``` r
 
-ad$per_event
+ao$per_event
 #>  E1  E2  E3  E4  E5 
 #> 0.8 0.8 1.0 NaN 0.5
 ```
@@ -148,7 +148,7 @@ coders coded 0 has agreement 1 and counts toward the overall agreement:
 
 ``` r
 
-agree_description(coding("0"), coding("0"), scheme = scheme_all_o)
+agree_occurrence(coding("0"), coding("0"), scheme = scheme_all_o)
 #> [1] 1
 ```
 
@@ -168,7 +168,7 @@ names its columns:
 
 ``` r
 
-ad$per_code
+ao$per_code
 #>       O01       O02       O04       O05       O06       O07       O12       O15 
 #> 1.0000000 1.0000000 1.0000000 0.0000000 1.0000000 0.0000000 1.0000000        NA 
 #>       O16       O17       O22       O25       O26 
@@ -194,7 +194,7 @@ Printing the result shows only the overall agreement.
 
 ``` r
 
-summary(ad)
+summary(ao)
 #> # Counts
 #> Events = 5
 #> Codes  = 13
@@ -236,12 +236,12 @@ coder leaves nobody to compare with.
 it prints: the overall agreement to 3 decimal places and the other
 values to 3 significant digits. You can change this with `digits`. The
 result is a list, so to use a value in your own code, take it with `$`,
-as in `ad$overall` or `ad$per_code`.
+as in `ao$overall` or `ao$per_code`.
 
 ## Three or more coders
 
 Give
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 one set of codings per coder. Here a third coder codes the same five
 events, and `coder_names` names the coders (without it, they are `C1`,
 `C2`, and `C3`):
@@ -249,12 +249,12 @@ events, and `coder_names` names the coders (without it, they are `C1`,
 ``` r
 
 coder3 <- coding(c("1+2+5", "12", "12+25", "0", "4+7+17"))
-ad3 <- agree_description(
+ao3 <- agree_occurrence(
   coder1, coder2, coder3,
   scheme = my_scheme,
   coder_names = c("Ana", "Ben", "Cal")
 )
-summary(ad3)
+summary(ao3)
 #> # Counts
 #> Events = 5
 #> Codes  = 13
@@ -311,7 +311,7 @@ pairs:
 
 ``` r
 
-mean(ad3$per_pair)
+mean(ao3$per_pair)
 #> [1] 0.8055556
 ```
 
@@ -349,7 +349,7 @@ for every code.
 
 ``` r
 
-summary(agree_description(d1, d2, scheme = my_scheme))
+summary(agree_occurrence(d1, d2, scheme = my_scheme))
 #> # Counts
 #> Events = 3
 #> Codes  = 13
@@ -394,7 +394,7 @@ coder still leaves the others to compare.
 ## Binned codings
 
 For timed events, give
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 each coder’s bins from
 [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
 in place of their codings. The [Timed events and
@@ -429,7 +429,7 @@ align_bins(bins1, bins2)
 #> 7   3.0  3.5 <NA>       0
 ```
 
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 calls
 [`align_bins()`](https://jmgirard.github.io/facs/reference/align_bins.md)
 itself, so the coders’ events need not span the same bins. Each bin any
@@ -441,7 +441,7 @@ in the same way:
 
 ``` r
 
-summary(agree_description(bins1, bins2, scheme = my_scheme))
+summary(agree_occurrence(bins1, bins2, scheme = my_scheme))
 #> # Counts
 #> Events = 7
 #> Codes  = 13
@@ -491,14 +491,14 @@ and the same `width`. If the bins have an `id` column, the bins of all
 videos are pooled into one set of events, and the overall agreement is
 the mean over all of them, so a video with more bins that give a value
 counts for more. To get agreement for each video, call
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 on each video’s bins in turn.
 
 ## Matching intensity letters
 
 FACS scores the intensity of some codes with a letter from A to E, as in
 12B. By default,
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 compares occurrence only, so a coder who scored 12B and one who scored
 12C agree on 12. To count a difference in intensity letter as a
 disagreement, set `match_intensity = TRUE`. This works on the codes in
@@ -523,16 +523,16 @@ Here two coders coded six events:
 
 i1 <- coding(c("6B+12C", "6C+12D", "12B", "12A+25", "6+12B", "12C"))
 i2 <- coding(c("6B+12B", "6C+12D", "12B", "12A+25B", "12B", "12E"))
-ad_occ <- agree_description(i1, i2, scheme = int_scheme)
-ad_int <- agree_description(
+ao_occ <- agree_occurrence(i1, i2, scheme = int_scheme)
+ao_int <- agree_occurrence(
   i1, i2,
   scheme = int_scheme,
   match_intensity = TRUE
 )
-ad_occ$per_event
+ao_occ$per_event
 #>        E1        E2        E3        E4        E5        E6 
 #> 1.0000000 1.0000000 1.0000000 1.0000000 0.6666667 1.0000000
-ad_int$per_event
+ao_int$per_event
 #>        E1        E2        E3        E4        E5        E6 
 #> 0.5000000 1.0000000 1.0000000 0.5000000 0.6666667 0.0000000
 ```
@@ -557,9 +557,9 @@ to (0.5 + 1 + 1 + 0.5 + 0.667 + 0) / 6 = 0.611:
 
 ``` r
 
-ad_occ$overall
+ao_occ$overall
 #> [1] 0.9444444
-ad_int$overall
+ao_int$overall
 #> [1] 0.6111111
 ```
 
@@ -685,12 +685,12 @@ when every coder gave every event the same letter. The result gives each
 code on its own and has no row that pools the codes.
 [`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md)
 also takes each coder’s data frame of bins, as
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 does, and then each bin is an event.
 
 ## Agreement on timing
 
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 on bins measures whether coders agree on which codes are present at each
 moment.
 [`agree_timing()`](https://jmgirard.github.io/facs/reference/agree_timing.md)
@@ -785,14 +785,17 @@ Code 6 has 1 event with `both` at 1, and code 12 has 3 events with
 
 ## Specific agreement on your own matrix
 
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
-computes each of its values with
-[`calc_specific_agreement()`](https://jmgirard.github.io/facs/reference/calc_specific_agreement.md).
-You can use it on any matrix with one row per thing coded (such as a
-code or an event) and one column per coder, with `NA` for a thing a
-coder did not code. By default it measures agreement on the value 1,
-which in an occurrence matrix means present. Here the rows are the codes
-from the Investigator’s Guide example:
+By default,
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
+gives the same values as
+[`calc_specific_agreement()`](https://jmgirard.github.io/facs/reference/calc_specific_agreement.md)
+on occurrence matrices. You can use
+[`calc_specific_agreement()`](https://jmgirard.github.io/facs/reference/calc_specific_agreement.md)
+on any matrix with one row per thing coded (such as a code or an event)
+and one column per coder, with `NA` for a thing a coder did not code. By
+default it measures agreement on the value 1, which in an occurrence
+matrix means present. Here the rows are the codes from the
+Investigator’s Guide example:
 
 ``` r
 

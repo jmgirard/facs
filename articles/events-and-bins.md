@@ -514,27 +514,27 @@ you make each one with
 and the same `width`. Tables with different widths are an error.
 
 To measure agreement, you do not need to line up the bins first.
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 calls
 [`align_bins()`](https://jmgirard.github.io/facs/reference/align_bins.md)
 itself when you give it each coder’s bins:
 
 ``` r
 
-ad <- agree_description(coder1, coder2, scheme = my_scheme)
-ad
+ao <- agree_occurrence(coder1, coder2, scheme = my_scheme)
+ao
 #> [1] 0.6666667
 ```
 
 Here `my_scheme` is the scheme from the section on bins with no action
 scored.
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 measures specific agreement on which codes were present, and each bin
 counts as one of the events it compares:
 
 ``` r
 
-ad$per_event
+ao$per_event
 #>  [0, 0.5)  [0.5, 1)  [1, 1.5)  [1.5, 2)  [2, 2.5)  [2.5, 3) 
 #>       NaN       NaN 0.6666667 0.6666667       NaN       NaN
 ```
@@ -545,7 +545,7 @@ those bins are `NaN`, and only the two bins from 1 to 2 seconds, which
 both coders have, count toward agreement. In each of them, the first
 coder marked 12 and the second marked 6 and 12. They share one code out
 of 1 + 2 = 3 marks, so agreement is 2 × 1 / 3 = 0.67. See
-[`?agree_description`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`?agree_occurrence`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 for what else the result holds, and
 [`summary()`](https://rdrr.io/r/base/summary.html) to print it all.
 

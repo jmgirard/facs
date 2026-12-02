@@ -7,8 +7,9 @@ that one coder assigns an object to the category given that the other
 coder does. With more coders, it is the probability that a randomly
 chosen coder assigns an object to the category given that another
 randomly chosen coder does.
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
-uses it with category 1 on occurrence matrices.
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
+gives the same values as this function with category 1 on occurrence
+matrices, unless `match_intensity = TRUE`.
 
 ## Usage
 

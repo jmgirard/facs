@@ -5,7 +5,7 @@ occurrence (present or absent), for intensity (letters A to E), and for
 asymmetry (prefix letters such as L and R). Functions such as
 [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
 and
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 use it to know which codes to report. Ready-made schemes are listed in
 [scheme_full](https://jmgirard.github.io/facs/reference/scheme_full.md).
 

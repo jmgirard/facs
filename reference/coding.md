@@ -5,7 +5,7 @@ them as a `facs_coding` object for use with
 [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
 [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md),
 [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md),
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md),
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md),
 and
 [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md).
 

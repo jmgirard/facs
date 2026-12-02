@@ -70,11 +70,11 @@
     
 <p>When two or more coders code the same events, you need to know how
 often they agree on which codes were present.
-<code><a href="../reference/agree_description.html">agree_description()</a></code> measures this with specific agreement,
+<code><a href="../reference/agree_occurrence.html">agree_occurrence()</a></code> measures this with specific agreement,
 the same ratio the FACS Investigator’s Guide used in its reliability
 study (Ekman, Friesen, &amp; Hager, 2002). This article explains what
-specific agreement is, how <code><a href="../reference/agree_description.html">agree_description()</a></code> applies it
-to several events, to three or more coders, to missing codings, and to
+specific agreement is, how <code><a href="../reference/agree_occurrence.html">agree_occurrence()</a></code> applies it to
+several events, to three or more coders, to missing codings, and to
 bins, and how to read each part of its result. Later sections cover
 agreement on intensity, with <code><a href="../reference/agree_intensity.html">agree_intensity()</a></code>, and on when
 an action starts and stops, with <code><a href="../reference/agree_timing.html">agree_timing()</a></code>. The
@@ -101,7 +101,7 @@ one scheme, which covers 13 AUs for occurrence:</p>
 and the second scored 1+7+16. This is the example the Investigator’s
 Guide gives (Ekman, Friesen, &amp; Hager, 2002, p. 18):</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+5+7+22"</span><span class="op">)</span>, <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+7+16"</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/agree_occurrence.html">agree_occurrence</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+5+7+22"</span><span class="op">)</span>, <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+7+16"</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.5714286</span></span></code></pre></div>
 <p>Both coders marked 1 and 7 present, so they agree on 2 codes. Between
 them they marked 4 + 3 = 7 codes. Specific agreement is twice the number
@@ -137,9 +137,9 @@ the agreement coders would reach by chance, as Cohen’s kappa does.</p>
 in an event with few codes than in one with many (p. 18). In each of
 these two events, each coder marked one code that the other did not:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+2"</span><span class="op">)</span>, <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+4"</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/agree_occurrence.html">agree_occurrence</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+2"</span><span class="op">)</span>, <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+4"</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.5</span></span>
-<span><span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+2+4+5+6"</span><span class="op">)</span>, <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+2+4+5+7"</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/agree_occurrence.html">agree_occurrence</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+2+4+5+6"</span><span class="op">)</span>, <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+2+4+5+7"</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8</span></span></code></pre></div>
 <p>The first pair agrees on 1 code out of 2 + 2 = 4, so 2 × 1 / 4 = 0.5.
 The second agrees on 4 codes out of 5 + 5 = 10, so 2 × 4 / 10 = 0.8.
@@ -149,20 +149,20 @@ and an event with four.</p>
 <div class="section level2">
 <h2 id="several-events">Several events<a class="anchor" aria-label="anchor" href="#several-events"></a>
 </h2>
-<p>With more than one event, give <code><a href="../reference/agree_description.html">agree_description()</a></code> each
+<p>With more than one event, give <code><a href="../reference/agree_occurrence.html">agree_occurrence()</a></code> each
 coder’s codings of the same events in the same order. Codings of
 different lengths are an error. Here two coders coded five events:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">coder1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1+2+5"</span>, <span class="st">"6+12"</span>, <span class="st">"12+25"</span>, <span class="st">"0"</span>, <span class="st">"4+7"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">coder2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1+2"</span>, <span class="st">"6+12+25"</span>, <span class="st">"12+25"</span>, <span class="st">"0"</span>, <span class="st">"4+17"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ad</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span><span class="va">coder1</span>, <span class="va">coder2</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span></span>
-<span><span class="va">ad</span></span>
+<span><span class="va">ao</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_occurrence.html">agree_occurrence</a></span><span class="op">(</span><span class="va">coder1</span>, <span class="va">coder2</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span></span>
+<span><span class="va">ao</span></span>
 <span><span class="co">#&gt; [1] 0.775</span></span></code></pre></div>
 <p>Printing the result shows the overall agreement, which is the mean of
 the agreement on each event. The result holds those values as
 <code>per_event</code>:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ad</span><span class="op">$</span><span class="va">per_event</span></span>
+<code class="sourceCode R"><span><span class="va">ao</span><span class="op">$</span><span class="va">per_event</span></span>
 <span><span class="co">#&gt;  E1  E2  E3  E4  E5 </span></span>
 <span><span class="co">#&gt; 0.8 0.8 1.0 NaN 0.5</span></span></code></pre></div>
 <p>The events are named <code>E1</code> to <code>E5</code>, or with the
@@ -184,7 +184,7 @@ ready-made schemes, such as <code>scheme_all_o</code> and
 a code like any other. An event that both coders coded 0 has agreement 1
 and counts toward the overall agreement:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"0"</span><span class="op">)</span>, <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"0"</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="va">scheme_all_o</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/agree_occurrence.html">agree_occurrence</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"0"</span><span class="op">)</span>, <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"0"</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="va">scheme_all_o</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
 <p>If you want events that both coders saw as neutral left out, leave 0
 out of your scheme’s occurrence vector.</p>
@@ -199,7 +199,7 @@ event with many.</p>
 events. Its values are named with an O and the code number, as
 <code><a href="../reference/occurrence.html">occurrence()</a></code> names its columns:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ad</span><span class="op">$</span><span class="va">per_code</span></span>
+<code class="sourceCode R"><span><span class="va">ao</span><span class="op">$</span><span class="va">per_code</span></span>
 <span><span class="co">#&gt;       O01       O02       O04       O05       O06       O07       O12       O15 </span></span>
 <span><span class="co">#&gt; 1.0000000 1.0000000 1.0000000 0.0000000 1.0000000 0.0000000 1.0000000        NA </span></span>
 <span><span class="co">#&gt;       O16       O17       O22       O25       O26 </span></span>
@@ -223,7 +223,7 @@ overall agreement is high.</p>
 <p>Printing the result shows only the overall agreement.
 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> prints all of it:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">ad</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">ao</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # Counts</span></span>
 <span><span class="co">#&gt; Events = 5</span></span>
 <span><span class="co">#&gt; Codes  = 13</span></span>
@@ -261,23 +261,23 @@ because leaving out one coder leaves nobody to compare with.</p>
 agreement to 3 decimal places and the other values to 3 significant
 digits. You can change this with <code>digits</code>. The result is a
 list, so to use a value in your own code, take it with <code>$</code>,
-as in <code>ad$overall</code> or <code>ad$per_code</code>.</p>
+as in <code>ao$overall</code> or <code>ao$per_code</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="three-or-more-coders">Three or more coders<a class="anchor" aria-label="anchor" href="#three-or-more-coders"></a>
 </h2>
-<p>Give <code><a href="../reference/agree_description.html">agree_description()</a></code> one set of codings per coder.
+<p>Give <code><a href="../reference/agree_occurrence.html">agree_occurrence()</a></code> one set of codings per coder.
 Here a third coder codes the same five events, and
 <code>coder_names</code> names the coders (without it, they are
 <code>C1</code>, <code>C2</code>, and <code>C3</code>):</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">coder3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1+2+5"</span>, <span class="st">"12"</span>, <span class="st">"12+25"</span>, <span class="st">"0"</span>, <span class="st">"4+7+17"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ad3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span></span>
+<span><span class="va">ao3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_occurrence.html">agree_occurrence</a></span><span class="op">(</span></span>
 <span>  <span class="va">coder1</span>, <span class="va">coder2</span>, <span class="va">coder3</span>,</span>
 <span>  scheme <span class="op">=</span> <span class="va">my_scheme</span>,</span>
 <span>  coder_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ana"</span>, <span class="st">"Ben"</span>, <span class="st">"Cal"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">ad3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">ao3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # Counts</span></span>
 <span><span class="co">#&gt; Events = 5</span></span>
 <span><span class="co">#&gt; Codes  = 13</span></span>
@@ -326,7 +326,7 @@ and <code>coder2</code> coded in the last section, so
 <code>Ana_Ben</code> is 0.775 again. The overall agreement takes all
 three coders together, so it is not the mean of the pairs:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ad3</span><span class="op">$</span><span class="va">per_pair</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ao3</span><span class="op">$</span><span class="va">per_pair</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8055556</span></span></code></pre></div>
 <p>“# Drop One” gives the overall agreement with each coder left out.
 With three coders, leaving one out leaves a pair, so
@@ -356,7 +356,7 @@ visibility code hides, which for 72 in this scheme are 12, 15, 16, 17,
 visibility code hides. An <code>NA</code> coding gives <code>NA</code>
 for every code.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span><span class="va">d1</span>, <span class="va">d2</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="../reference/agree_occurrence.html">agree_occurrence</a></span><span class="op">(</span><span class="va">d1</span>, <span class="va">d2</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # Counts</span></span>
 <span><span class="co">#&gt; Events = 3</span></span>
 <span><span class="co">#&gt; Codes  = 13</span></span>
@@ -398,7 +398,7 @@ agreement is 2 × 1 / 2 = 1. With three or more coders, an
 <div class="section level2">
 <h2 id="binned-codings">Binned codings<a class="anchor" aria-label="anchor" href="#binned-codings"></a>
 </h2>
-<p>For timed events, give <code><a href="../reference/agree_description.html">agree_description()</a></code> each coder’s
+<p>For timed events, give <code><a href="../reference/agree_occurrence.html">agree_occurrence()</a></code> each coder’s
 bins from <code><a href="../reference/events_to_bins.html">events_to_bins()</a></code> in place of their codings. The
 <a href="events-and-bins.html">Timed events and bins</a> article
 explains bins and <code><a href="../reference/align_bins.html">align_bins()</a></code>. You cannot mix bins and
@@ -424,14 +424,14 @@ to 2, and neutral from 2.5 to 3.5. The bins are half a second wide, and
 <span><span class="co">#&gt; 5   2.0  2.5    0    &lt;NA&gt;</span></span>
 <span><span class="co">#&gt; 6   2.5  3.0    0       0</span></span>
 <span><span class="co">#&gt; 7   3.0  3.5 &lt;NA&gt;       0</span></span></code></pre></div>
-<p><code><a href="../reference/agree_description.html">agree_description()</a></code> calls <code><a href="../reference/align_bins.html">align_bins()</a></code>
+<p><code><a href="../reference/agree_occurrence.html">agree_occurrence()</a></code> calls <code><a href="../reference/align_bins.html">align_bins()</a></code>
 itself, so the coders’ events need not span the same bins. Each bin any
 coder has becomes one event, and a coder without that bin is left out of
 it, as with an <code>NA</code> coding. A bin that
 <code><a href="../reference/events_to_bins.html">events_to_bins()</a></code> leaves <code>NA</code>, for a stretch the
 coder did not code, leaves that coder out in the same way:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span><span class="va">bins1</span>, <span class="va">bins2</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="../reference/agree_occurrence.html">agree_occurrence</a></span><span class="op">(</span><span class="va">bins1</span>, <span class="va">bins2</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # Counts</span></span>
 <span><span class="co">#&gt; Events = 7</span></span>
 <span><span class="co">#&gt; Codes  = 13</span></span>
@@ -478,13 +478,13 @@ same <code>width</code>. If the bins have an <code>id</code> column, the
 bins of all videos are pooled into one set of events, and the overall
 agreement is the mean over all of them, so a video with more bins that
 give a value counts for more. To get agreement for each video, call
-<code><a href="../reference/agree_description.html">agree_description()</a></code> on each video’s bins in turn.</p>
+<code><a href="../reference/agree_occurrence.html">agree_occurrence()</a></code> on each video’s bins in turn.</p>
 </div>
 <div class="section level2">
 <h2 id="matching-intensity-letters">Matching intensity letters<a class="anchor" aria-label="anchor" href="#matching-intensity-letters"></a>
 </h2>
 <p>FACS scores the intensity of some codes with a letter from A to E, as
-in 12B. By default, <code><a href="../reference/agree_description.html">agree_description()</a></code> compares occurrence
+in 12B. By default, <code><a href="../reference/agree_occurrence.html">agree_occurrence()</a></code> compares occurrence
 only, so a coder who scored 12B and one who scored 12C agree on 12. To
 count a difference in intensity letter as a disagreement, set
 <code>match_intensity = TRUE</code>. This works on the codes in both the
@@ -503,16 +503,16 @@ intensity:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">i1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6B+12C"</span>, <span class="st">"6C+12D"</span>, <span class="st">"12B"</span>, <span class="st">"12A+25"</span>, <span class="st">"6+12B"</span>, <span class="st">"12C"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">i2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6B+12B"</span>, <span class="st">"6C+12D"</span>, <span class="st">"12B"</span>, <span class="st">"12A+25B"</span>, <span class="st">"12B"</span>, <span class="st">"12E"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ad_occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span><span class="va">i1</span>, <span class="va">i2</span>, scheme <span class="op">=</span> <span class="va">int_scheme</span><span class="op">)</span></span>
-<span><span class="va">ad_int</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span></span>
+<span><span class="va">ao_occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_occurrence.html">agree_occurrence</a></span><span class="op">(</span><span class="va">i1</span>, <span class="va">i2</span>, scheme <span class="op">=</span> <span class="va">int_scheme</span><span class="op">)</span></span>
+<span><span class="va">ao_int</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_occurrence.html">agree_occurrence</a></span><span class="op">(</span></span>
 <span>  <span class="va">i1</span>, <span class="va">i2</span>,</span>
 <span>  scheme <span class="op">=</span> <span class="va">int_scheme</span>,</span>
 <span>  match_intensity <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">ad_occ</span><span class="op">$</span><span class="va">per_event</span></span>
+<span><span class="va">ao_occ</span><span class="op">$</span><span class="va">per_event</span></span>
 <span><span class="co">#&gt;        E1        E2        E3        E4        E5        E6 </span></span>
 <span><span class="co">#&gt; 1.0000000 1.0000000 1.0000000 1.0000000 0.6666667 1.0000000</span></span>
-<span><span class="va">ad_int</span><span class="op">$</span><span class="va">per_event</span></span>
+<span><span class="va">ao_int</span><span class="op">$</span><span class="va">per_event</span></span>
 <span><span class="co">#&gt;        E1        E2        E3        E4        E5        E6 </span></span>
 <span><span class="co">#&gt; 0.5000000 1.0000000 1.0000000 0.5000000 0.6666667 0.0000000</span></span></code></pre></div>
 <p>With <code>match_intensity = TRUE</code>, a code in both the
@@ -533,9 +533,9 @@ code 25’s from 1 to 0.</p>
 <p>The overall agreement falls from (1 + 1 + 1 + 1 + 0.667 + 1) / 6 =
 0.944 to (0.5 + 1 + 1 + 0.5 + 0.667 + 0) / 6 = 0.611:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ad_occ</span><span class="op">$</span><span class="va">overall</span></span>
+<code class="sourceCode R"><span><span class="va">ao_occ</span><span class="op">$</span><span class="va">overall</span></span>
 <span><span class="co">#&gt; [1] 0.9444444</span></span>
-<span><span class="va">ad_int</span><span class="op">$</span><span class="va">overall</span></span>
+<span><span class="va">ao_int</span><span class="op">$</span><span class="va">overall</span></span>
 <span><span class="co">#&gt; [1] 0.6111111</span></span></code></pre></div>
 <p>The Investigator’s Guide recalculated its agreement ratios in this
 way, with a difference in intensity counted as a total disagreement.
@@ -647,23 +647,23 @@ AC2, his name for the statistic with weights.</p>
 agreement is 1, as when every coder gave every event the same letter.
 The result gives each code on its own and has no row that pools the
 codes. <code><a href="../reference/agree_intensity.html">agree_intensity()</a></code> also takes each coder’s data frame
-of bins, as <code><a href="../reference/agree_description.html">agree_description()</a></code> does, and then each bin is
+of bins, as <code><a href="../reference/agree_occurrence.html">agree_occurrence()</a></code> does, and then each bin is
 an event.</p>
 </div>
 <div class="section level2">
 <h2 id="agreement-on-timing">Agreement on timing<a class="anchor" aria-label="anchor" href="#agreement-on-timing"></a>
 </h2>
-<p><code><a href="../reference/agree_description.html">agree_description()</a></code> on bins measures whether coders
-agree on which codes are present at each moment.
-<code><a href="../reference/agree_timing.html">agree_timing()</a></code> asks how often two coders placed an event’s
-start (onset) and end (offset) at the same time, within a tolerance you
-choose, and counts an event that only one of them scored as a
-disagreement. Give it each coder’s timed events as data frames with the
-columns <code>code</code>, <code>start</code>, and <code>stop</code>,
-and optionally <code>id</code>, as <code><a href="../reference/events_to_bins.html">events_to_bins()</a></code> takes
-them. Here the first coder scored 6+12 from 1 to 3 seconds and 12 from 5
-to 6. The second scored 12 from 1.05 to 3.4, 6 from 1.3 to 2.95, 12 from
-5.6 to 6.05, and 12 again from 8 to 8.5:</p>
+<p><code><a href="../reference/agree_occurrence.html">agree_occurrence()</a></code> on bins measures whether coders agree
+on which codes are present at each moment. <code><a href="../reference/agree_timing.html">agree_timing()</a></code>
+asks how often two coders placed an event’s start (onset) and end
+(offset) at the same time, within a tolerance you choose, and counts an
+event that only one of them scored as a disagreement. Give it each
+coder’s timed events as data frames with the columns <code>code</code>,
+<code>start</code>, and <code>stop</code>, and optionally
+<code>id</code>, as <code><a href="../reference/events_to_bins.html">events_to_bins()</a></code> takes them. Here the
+first coder scored 6+12 from 1 to 3 seconds and 12 from 5 to 6. The
+second scored 12 from 1.05 to 3.4, 6 from 1.3 to 2.95, 12 from 5.6 to
+6.05, and 12 again from 8 to 8.5:</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6+12"</span>, <span class="st">"12"</span><span class="op">)</span>, start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>, stop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">t2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -738,13 +738,14 @@ events with <code>both</code> at 0.333, so the pooled share is (1 × 1 +
 <div class="section level2">
 <h2 id="specific-agreement-on-your-own-matrix">Specific agreement on your own matrix<a class="anchor" aria-label="anchor" href="#specific-agreement-on-your-own-matrix"></a>
 </h2>
-<p><code><a href="../reference/agree_description.html">agree_description()</a></code> computes each of its values with
-<code><a href="../reference/calc_specific_agreement.html">calc_specific_agreement()</a></code>. You can use it on any matrix
-with one row per thing coded (such as a code or an event) and one column
-per coder, with <code>NA</code> for a thing a coder did not code. By
-default it measures agreement on the value 1, which in an occurrence
-matrix means present. Here the rows are the codes from the
-Investigator’s Guide example:</p>
+<p>By default, <code><a href="../reference/agree_occurrence.html">agree_occurrence()</a></code> gives the same values as
+<code><a href="../reference/calc_specific_agreement.html">calc_specific_agreement()</a></code> on occurrence matrices. You can
+use <code><a href="../reference/calc_specific_agreement.html">calc_specific_agreement()</a></code> on any matrix with one row
+per thing coded (such as a code or an event) and one column per coder,
+with <code>NA</code> for a thing a coder did not code. By default it
+measures agreement on the value 1, which in an occurrence matrix means
+present. Here the rows are the codes from the Investigator’s Guide
+example:</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
 <span>  Ana <span class="op">=</span> <span class="fu"><a href="../reference/occurrence.html">occurrence</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"1+5+7+22"</span><span class="op">)</span>, <span class="va">my_scheme</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span>,</span>

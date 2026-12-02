@@ -47,9 +47,9 @@ columns are `id` (only when the tables have one), then `start` and
 The result has every bin that any coder has. Where a coder has no bin,
 as when the coders' events span different stretches, that coder's coding
 is `NA` (uncoded), so
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 leaves that coder out of that bin.
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 calls `align_bins()` itself when it is given the coders' bins, so
 `align_bins()` is needed only to see or use the lined-up table.
 
@@ -65,7 +65,7 @@ same bin twice is an error.
 
 ## See also
 
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 to measure agreement on the bins.
 
 ## Examples

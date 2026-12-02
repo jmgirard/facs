@@ -109,7 +109,7 @@ the code is present or absent), for intensity (letters A to E), and for
 asymmetry (prefix letters such as L and R). Functions such as
 [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
 and
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 use the scheme to know which codes to report.
 
 You make a scheme with
@@ -361,7 +361,7 @@ set of rows per video.
 
 ## Agreement between coders
 
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 measures how well two or more coders agree on which codes were present.
 It uses specific agreement: for two coders, the chance that one coder
 marks a code present given that the other coder does. Give it each
@@ -372,8 +372,8 @@ the codes in the scheme’s occurrence vector are compared.
 
 coder1 <- coding(c("1+2+5", "6+12", "12+25"))
 coder2 <- coding(c("1+2+5+26", "6+12", "12"))
-ad <- agree_description(coder1, coder2, scheme = my_scheme)
-ad
+ao <- agree_occurrence(coder1, coder2, scheme = my_scheme)
+ao
 #> [1] 0.8412698
 ```
 
@@ -385,7 +385,7 @@ except 25 and 26, which only one coder marked:
 
 ``` r
 
-ad$per_code
+ao$per_code
 #> O01 O02 O05 O06 O12 O25 O26 
 #>   1   1   1   1   1   0   0
 ```
@@ -396,7 +396,7 @@ needs three or more coders, so it is `NA` here). For timed events, you
 can give each coder’s
 [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
 data frame in place of their codings. See
-[`?agree_description`](https://jmgirard.github.io/facs/reference/agree_description.md)
+[`?agree_occurrence`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 for details, and
 [`calc_specific_agreement()`](https://jmgirard.github.io/facs/reference/calc_specific_agreement.md)
 to compute specific agreement on a matrix of your own. The [Agreement
@@ -409,7 +409,7 @@ which measures agreement on intensity letters,
 [`agree_timing()`](https://jmgirard.github.io/facs/reference/agree_timing.md),
 which measures agreement on when events start and stop, and the
 `match_intensity` argument of
-[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md).
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md).
 For a code in both the scheme’s occurrence and intensity vectors,
 `match_intensity = TRUE` counts a disagreement when the coders give it
 different intensity letters, or when only one of them gives it a letter.

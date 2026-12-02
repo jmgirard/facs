@@ -2,6 +2,25 @@
 
 ## facs (development version)
 
+- `agree_description()` is now
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md).
+  Code that calls `agree_description()` must use the new name, because
+  there is no alias. This affects only the development version from
+  GitHub, since the package is not yet on CRAN. The arguments, the
+  result, and the computation are unchanged. The new name says what the
+  function compares, as
+  [`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md)
+  and
+  [`agree_timing()`](https://jmgirard.github.io/facs/reference/agree_timing.md)
+  do, and matches
+  [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  whose 0/1 matrices it compares. The old name came from the FACS
+  Investigator’s Guide, which calls agreement on which AUs were scored
+  “description” reliability (p. 15). The help page is now
+  [`?agree_occurrence`](https://jmgirard.github.io/facs/reference/agree_occurrence.md),
+  and the articles, other help pages, and earlier NEWS entries use the
+  new name.
+
 - [`coding()`](https://jmgirard.github.io/facs/reference/coding.md) now
   refuses a string that scores a visibility code (70 to 74) with a code
   from the part of the face that it marks as not visible or unscorable,
@@ -143,7 +162,7 @@
   [`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md),
   [`agree_timing()`](https://jmgirard.github.io/facs/reference/agree_timing.md),
   and the `match_intensity` argument of
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md).
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md).
   The overview in the README and in DESCRIPTION now says that the
   package describes how often codes occur and occur together, and the
   README adds that it measures agreement on intensity and timing as well
@@ -294,7 +313,7 @@
   chance-adjusted statistics partial credit for close letters. So for
   one coder’s “12C”, “12D”, and “12B” and another’s “12B”, “12D”, and
   “12B”, code 12 has `exact` 0.667 and `within_one` 1. Like
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md),
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md),
   it also takes each coder’s data frame of bins.
 
 - New
@@ -371,7 +390,7 @@
   and
   [`cooccur_codes()`](https://jmgirard.github.io/facs/reference/cooccur_codes.md).
 
-- [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+- [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
   has a new argument, `match_intensity`. With `match_intensity = TRUE`,
   a code in both `scheme$occurrence` and `scheme$intensity` counts as
   agreed only when the coders gave it the same intensity letter, so
@@ -397,7 +416,7 @@
   [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
   [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md),
   [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md),
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md),
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md),
   and
   [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
   are faster, because they now parse all codings together and do their
@@ -414,14 +433,14 @@
   14.8 s and 0.1 s;
   [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md)
   14.0 s and 0.1 s;
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
   with two coders 379 s and 0.5 s.
   [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
   with all 586 prototypes took 66 s for 10,000 codings and now takes 3.3
   s for 100,000. For scale, one hour of video at 30 frames per second is
   108,000 frames. Tests compare the new code with copies of the old on
   3,000 random codings (400 for
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
   and 300 for
   [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md))
   and find the same results, apart from the three changes in the next
@@ -594,7 +613,7 @@
 - A new article, “Agreement between coders”, at
   <https://jmgirard.github.io/facs/articles/coder-agreement.html>,
   explains specific agreement as
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
   computes it and relates it to the agreement ratio in the FACS
   Investigator’s Guide. It shows how to read agreement per event, per
   code, per pair of coders, and with each coder left out, with two and
@@ -625,7 +644,7 @@
   choose a scheme, and get the occurrence, intensity, and asymmetry
   matrices, with a short example each of
   [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md),
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md),
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md),
   and
   [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md).
   The README is shorter and links to Get started and the function
@@ -683,7 +702,7 @@
   width across coders, with edges at multiples of it counted from 0, as
   [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
   makes them with one `width`.
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
   now also takes these data frames directly and lines them up with
   [`align_bins()`](https://jmgirard.github.io/facs/reference/align_bins.md).
   A bin that only one coder has gets `NaN` agreement in `per_event` and
@@ -691,7 +710,7 @@
   already is. Events are named by time, such as “\[0, 0.5)” or “frame
   10”, with the ID in front when the bins have an `id` column, unless
   `event_names` is given. Given codings,
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
   still compares them by position, so two coders’
   `events_to_bins()$coding` columns of the same length are compared bin
   1 with bin 1 even when those bins are at different times, with no
@@ -723,7 +742,7 @@
   The
   [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
   help page lists the codes each visibility code hides. Because
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
   uses
   [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
   a coder whose coding hides a code is now left out of the agreement on
@@ -787,7 +806,7 @@
   [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
   [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md),
   [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md),
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md),
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md),
   and
   [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
   now work when called as `facs::fn()` without first running
@@ -808,7 +827,7 @@
   [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
   [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md),
   [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md),
-  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md),
+  [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md),
   [`expand_optional()`](https://jmgirard.github.io/facs/reference/expand_optional.md),
   and
   [`pull_numcodes()`](https://jmgirard.github.io/facs/reference/pull_numcodes.md).
