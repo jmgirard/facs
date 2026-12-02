@@ -152,8 +152,7 @@ du2014 has one prototype per emotion. For sad, the required codes are
 <span><span class="co">#&gt;  [1] "4+15"           "1+4+15"         "4+6+15"         "4+11+15"       </span></span>
 <span><span class="co">#&gt;  [5] "4+15+17"        "1+4+6+15"       "1+4+11+15"      "1+4+15+17"     </span></span>
 <span><span class="co">#&gt;  [9] "4+6+11+15"      "4+6+15+17"      "4+11+15+17"     "1+4+6+11+15"   </span></span>
-<span><span class="co">#&gt; [13] "1+4+6+15+17"    "1+4+11+15+17"   "4+6+11+15+17"   "1+4+6+11+15+17"</span></span>
-<span><span class="co">#&gt; FACS Coding</span></span></code></pre></div>
+<span><span class="co">#&gt; [13] "1+4+6+15+17"    "1+4+11+15+17"   "4+6+11+15+17"   "1+4+6+11+15+17"</span></span></code></pre></div>
 <p>fig2002 comes from Table 10-1 of the FACS Investigator’s Guide
 (Ekman, Friesen, &amp; Hager, 2002, p. 174), which lists prototypes for
 six emotions (surprise, fear, happy, sadness, disgust, and anger) and
@@ -219,19 +218,34 @@ compared to the 21 du2014 prototypes:</p>
 <code>scheme_all_o</code>, which covers every code, so that every
 configuration can be scored. The section on codes your study did not
 code explains why the scheme matters.</p>
-<p>The result is a list with one element per coding. Each element is a
-vector of scores named by emotion and <code>config_num</code>, as in
-<code>happy_1</code>. With <code>output = "all"</code>, the default,
-every element has the same names, so you can bind them into a matrix
-with one row per coding and one column per configuration. Here are its
-first four columns:</p>
+<p>The result is a data frame with one row per coding and configuration,
+so the 4 codings and 21 prototypes give 84 rows. <code>event</code> is
+the position of the coding in <code>x</code>. <code>source</code>,
+<code>emotion</code>, and <code>config_num</code> are copied from the
+configuration’s row of <code>proto</code>, and <code>score</code>, which
+the next section explains, is in the last column. Here are the rows for
+the happy and fearful prototypes:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">r</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span></span>
-<span><span class="co">#&gt;      happy_1 sad_1 fearful_1 angry_1</span></span>
-<span><span class="co">#&gt; [1,]     0.8   0.0      0.29    0.00</span></span>
-<span><span class="co">#&gt; [2,]     0.0   0.0      0.25    0.00</span></span>
-<span><span class="co">#&gt; [3,]     0.0   0.8      0.29    0.33</span></span>
-<span><span class="co">#&gt; [4,]     0.0   0.5      0.67    0.40</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 84</span></span>
+<span><span class="va">r_hf</span> <span class="op">&lt;-</span> <span class="va">r</span><span class="op">[</span><span class="va">r</span><span class="op">$</span><span class="va">emotion</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"happy"</span>, <span class="st">"fearful"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">r_hf</span><span class="op">$</span><span class="va">score</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">r_hf</span><span class="op">$</span><span class="va">score</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">r_hf</span></span>
+<span><span class="co">#&gt;    event source emotion config_num score</span></span>
+<span><span class="co">#&gt; 1      1 du2014   happy          1  0.80</span></span>
+<span><span class="co">#&gt; 3      1 du2014 fearful          1  0.29</span></span>
+<span><span class="co">#&gt; 22     2 du2014   happy          1  0.00</span></span>
+<span><span class="co">#&gt; 24     2 du2014 fearful          1  0.25</span></span>
+<span><span class="co">#&gt; 43     3 du2014   happy          1  0.00</span></span>
+<span><span class="co">#&gt; 45     3 du2014 fearful          1  0.29</span></span>
+<span><span class="co">#&gt; 64     4 du2014   happy          1  0.00</span></span>
+<span><span class="co">#&gt; 66     4 du2014 fearful          1  0.67</span></span></code></pre></div>
+<p>With <code>output = "all"</code>, the default, the rows run through
+every configuration for the first coding, then every configuration for
+the second, and so on, in the order of the rows of <code>proto</code>.
+So <code>matrix(r$score, nrow = length(x), byrow = TRUE)</code> gives a
+matrix with one row per coding and one column per configuration, without
+row or column names.</p>
 </div>
 <div class="section level2">
 <h2 id="reading-the-scores">Reading the scores<a class="anchor" aria-label="anchor" href="#reading-the-scores"></a>
@@ -239,60 +253,51 @@ first four columns:</p>
 <p>The score is the Dice coefficient: twice the number of codes the
 coding and the configuration share, divided by the total number of codes
 in both. It is 1 when they hold the same codes and 0 when they share
-none. The first coding, 6+12+25, shares 12 and 25 with
-<code>happy_1</code>, which is 12+25, so its score is 2 × 2 / (3 + 2) =
-0.8. The fourth coding, 1+4, shares 1 and 4 with <code>fearful_1</code>,
-which is 1+4+20+25, so its score is 2 × 2 / (2 + 4) = 0.67.</p>
-<p>With <code>output = "closest"</code>, each element keeps only the
-configurations with the highest score:</p>
+none. The first coding, 6+12+25, shares 12 and 25 with the happy
+prototype, 12+25, so its score is 2 × 2 / (3 + 2) = 0.8. The fourth
+coding, 1+4, shares 1 and 4 with the fearful prototype, 1+4+20+25, so
+its score is 2 × 2 / (2 + 4) = 0.67.</p>
+<p>With <code>output = "closest"</code>, only each coding’s rows with
+its highest score are kept:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/compare_to_prototypes.html">compare_to_prototypes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">scheme_all_o</span>, proto <span class="op">=</span> <span class="va">du</span>, output <span class="op">=</span> <span class="st">"closest"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; happy_1 </span></span>
-<span><span class="co">#&gt;     0.8 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt;             surprised_1 disgustedly.surprised_1                  awed_1 </span></span>
-<span><span class="co">#&gt;                    0.75                    0.75                    0.75 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; [[3]]</span></span>
-<span><span class="co">#&gt;         sad_1 sadly.angry_1 </span></span>
-<span><span class="co">#&gt;           0.8           0.8 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; [[4]]</span></span>
-<span><span class="co">#&gt;         fearful_1   sadly.fearful_1 sadly.surprised_1 </span></span>
-<span><span class="co">#&gt;         0.6666667         0.6666667         0.6666667</span></span></code></pre></div>
+<span><span class="co">#&gt;   event source               emotion config_num     score</span></span>
+<span><span class="co">#&gt; 1     1 du2014                 happy          1 0.8000000</span></span>
+<span><span class="co">#&gt; 2     2 du2014             surprised          1 0.7500000</span></span>
+<span><span class="co">#&gt; 3     2 du2014 disgustedly.surprised          1 0.7500000</span></span>
+<span><span class="co">#&gt; 4     2 du2014                  awed          1 0.7500000</span></span>
+<span><span class="co">#&gt; 5     3 du2014                   sad          1 0.8000000</span></span>
+<span><span class="co">#&gt; 6     3 du2014           sadly.angry          1 0.8000000</span></span>
+<span><span class="co">#&gt; 7     4 du2014               fearful          1 0.6666667</span></span>
+<span><span class="co">#&gt; 8     4 du2014         sadly.fearful          1 0.6666667</span></span>
+<span><span class="co">#&gt; 9     4 du2014       sadly.surprised          1 0.6666667</span></span></code></pre></div>
 <p>Ties keep every tied configuration. The second coding, 1+2+5+26,
-shares 3 codes with each of three configurations, so all three score
-0.75. Some du2014 prototypes hold the same codes, so they always tie.
-Both <code>sad_1</code> and <code>sadly.angry_1</code> are 4+15, and
-both <code>fearful_1</code> and <code>sadly.fearful_1</code> are
-1+4+20+25, so the third and fourth codings cannot tell them apart. The
-fourth coding also scores 0.67 with <code>sadly.surprised_1</code>,
+shares 3 codes with each of three prototypes, so it has three rows, all
+scoring 0.75. Some du2014 prototypes hold the same codes, so they always
+tie. Sad and sadly.angry are both 4+15, and fearful and sadly.fearful
+are both 1+4+20+25, so the third and fourth codings cannot tell them
+apart. The fourth coding also scores 0.67 with sadly.surprised,
 1+4+25+26, which shares 1 and 4 with it as well. <code>"closest"</code>
-returns nothing for a coding whose best score is 0, since it shares no
-code with any configuration. With <code>output = "exact"</code>, each
-element keeps only the configurations that score 1, and none of these
-four codings has one.</p>
+gives no rows for a coding whose best score is 0, since it shares no
+code with any configuration. With <code>output = "exact"</code>, only
+the rows that score 1 are kept, and none of these four codings has
+one.</p>
 <p>An <code>NA</code> coding, for an event that was not coded, scores
 <code>NA</code> for every configuration, so <code>"closest"</code> and
-<code>"exact"</code> return nothing for it:</p>
+<code>"exact"</code> give no rows for it. Here event 2 has none:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/compare_to_prototypes.html">compare_to_prototypes</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6+12+25"</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span>, <span class="va">scheme_all_o</span>, proto <span class="op">=</span> <span class="va">du</span>,</span>
 <span>  output <span class="op">=</span> <span class="st">"closest"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; happy_1 </span></span>
-<span><span class="co">#&gt;     0.8 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt; named numeric(0)</span></span></code></pre></div>
+<span><span class="co">#&gt;   event source emotion config_num score</span></span>
+<span><span class="co">#&gt; 1     1 du2014   happy          1   0.8</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="mixing-sources">Mixing sources<a class="anchor" aria-label="anchor" href="#mixing-sources"></a>
 </h2>
 <p>When <code>proto</code> holds rows from more than one source, the
-source goes in front of each name. Here are the du2014 happy
-configurations and the keltner2019 happiness configuration:</p>
+<code>source</code> column of the result says which source each row
+comes from. Here are the du2014 happy configurations and the keltner2019
+happiness configuration:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">two</span> <span class="op">&lt;-</span> <span class="va">prototypes</span><span class="op">[</span></span>
 <span>  <span class="va">prototypes</span><span class="op">$</span><span class="va">emotion</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"happy"</span>, <span class="st">"happiness"</span><span class="op">)</span> <span class="op">&amp;</span></span>
@@ -300,11 +305,11 @@ configurations and the keltner2019 happiness configuration:</p>
 <span><span class="op">]</span></span>
 <span><span class="va">two</span><span class="op">$</span><span class="va">code</span></span>
 <span><span class="co">#&gt; [1] "12+25"        "6+12+25"      "6+7+12+25+26"</span></span>
-<span><span class="co">#&gt; FACS Coding</span></span>
 <span><span class="fu"><a href="../reference/compare_to_prototypes.html">compare_to_prototypes</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"6+12+25"</span><span class="op">)</span>, <span class="va">scheme_all_o</span>, proto <span class="op">=</span> <span class="va">two</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt;          du2014_happy_1          du2014_happy_2 keltner2019_happiness_1 </span></span>
-<span><span class="co">#&gt;                    0.80                    1.00                    0.75</span></span></code></pre></div>
+<span><span class="co">#&gt;   event      source   emotion config_num score</span></span>
+<span><span class="co">#&gt; 1     1      du2014     happy          1  0.80</span></span>
+<span><span class="co">#&gt; 2     1      du2014     happy          2  1.00</span></span>
+<span><span class="co">#&gt; 3     1 keltner2019 happiness          1  0.75</span></span></code></pre></div>
 <p>The coding matches the second du2014 configuration exactly. The
 keltner2019 configuration, 6+7+12+25+26, holds all three of its codes
 and two more, so the score is 2 × 3 / (3 + 5) = 0.75.</p>
@@ -345,14 +350,14 @@ configurations, and compare a coding to them with
 <span>    <span class="va">prototypes</span><span class="op">$</span><span class="va">emotion</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"amusement"</span>, <span class="st">"happiness"</span>, <span class="st">"pride"</span><span class="op">)</span>,</span>
 <span><span class="op">]</span></span>
 <span><span class="va">k</span><span class="op">$</span><span class="va">code</span></span>
-<span><span class="co">#&gt; [1] "6+7+12+25+26+53" "6+7+12+25+26"    "53+64"          </span></span>
-<span><span class="co">#&gt; FACS Coding</span></span>
+<span><span class="co">#&gt; [1] "6+7+12+25+26+53" "6+7+12+25+26"    "53+64"</span></span>
 <span><span class="fu"><a href="../reference/compare_to_prototypes.html">compare_to_prototypes</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"6+12+25"</span><span class="op">)</span>, <span class="va">scheme_aus_o</span>, proto <span class="op">=</span> <span class="va">k</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: These codes appear in prototypes but not your scheme: [53,64]. Affected match</span></span>
 <span><span class="co">#&gt; scores will be NA.</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; amusement_1 happiness_1     pride_1 </span></span>
-<span><span class="co">#&gt;          NA        0.75          NA</span></span></code></pre></div>
+<span><span class="co">#&gt;   event      source   emotion config_num score</span></span>
+<span><span class="co">#&gt; 1     1 keltner2019 amusement          1    NA</span></span>
+<span><span class="co">#&gt; 2     1 keltner2019 happiness          1  0.75</span></span>
+<span><span class="co">#&gt; 3     1 keltner2019     pride          1    NA</span></span></code></pre></div>
 <p>By default (<code>uncoded = "warn"</code>), a configuration that
 holds a code outside the scheme gets an <code>NA</code> score, and a
 warning lists those codes. Amusement holds 53 and pride holds 53 and 64,
@@ -370,13 +375,11 @@ with no codes is dropped with a message:</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Dropped 1 prototype(s) with no in-scheme AUs (unassessable in this scheme):</span></span>
 <span><span class="co">#&gt; [pride_1].</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; amusement_1 happiness_1 </span></span>
-<span><span class="co">#&gt;        0.75        0.75 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt; amusement_1 happiness_1 </span></span>
-<span><span class="co">#&gt;           1           1</span></span></code></pre></div>
+<span><span class="co">#&gt;   event      source   emotion config_num score</span></span>
+<span><span class="co">#&gt; 1     1 keltner2019 amusement          1  0.75</span></span>
+<span><span class="co">#&gt; 2     1 keltner2019 happiness          1  0.75</span></span>
+<span><span class="co">#&gt; 3     2 keltner2019 amusement          1  1.00</span></span>
+<span><span class="co">#&gt; 4     2 keltner2019 happiness          1  1.00</span></span></code></pre></div>
 <p>Pride had only 53 and 64, so it is gone. Without 53, amusement holds
 the same codes as happiness, so the two always get the same score, and a
 coding of 6+7+12+25+26 matches both exactly. <code>"omit"</code>
@@ -384,9 +387,9 @@ compares your codings to shortened configurations, which can match one
 another or match nothing the source gave, so choose it knowingly.</p>
 <p>If you compare codings to all 586 rows with
 <code>scheme_aus_o</code>, 46 configurations get <code>NA</code>. With
-<code>"omit"</code>, 3 are dropped: <code>cordaro2018_interest_1</code>,
-<code>keltner2019_pride_1</code>, and
-<code>keltner2019_shame_1</code>.</p>
+<code>"omit"</code>, 3 are dropped, and the message names them
+<code>cordaro2018_interest_1</code>, <code>keltner2019_pride_1</code>,
+and <code>keltner2019_shame_1</code>.</p>
 <p>Pass the scheme your study actually used. Then the warning lists the
 codes your data cannot show, and with <code>output = "all"</code> the
 <code>NA</code> scores mark the configurations that hold them. Use
@@ -398,11 +401,11 @@ codes your data cannot show, and with <code>output = "all"</code> the
 <p><code>proto</code> can be any data frame with the columns
 <code>code</code>, <code>emotion</code>, and <code>config_num</code>, as
 long as each <code>code</code> is a valid coding string. An optional
-<code>source</code> column names the configurations when it holds more
-than one source. <code><a href="../reference/expand_optional.html">expand_optional()</a></code> lists every combination
-of some required codes and some optional ones, from none of the optional
-codes to all of them, so there are 2<sup>n</sup> combinations for n
-optional codes:</p>
+<code>source</code> column is copied into the result; without one, the
+result’s <code>source</code> is <code>NA</code>.
+<code><a href="../reference/expand_optional.html">expand_optional()</a></code> lists every combination of some required
+codes and some optional ones, from none of the optional codes to all of
+them, so there are 2<sup>n</sup> combinations for n optional codes:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/expand_optional.html">expand_optional</a></span><span class="op">(</span>required <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">12</span><span class="op">)</span>, optional <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">25</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "6+12"      "6+7+12"    "6+12+25"   "6+7+12+25"</span></span></code></pre></div>
@@ -438,16 +441,13 @@ them with <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link
 <span>  proto <span class="op">=</span> <span class="va">my</span>,</span>
 <span>  output <span class="op">=</span> <span class="st">"closest"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; happy_3 </span></span>
-<span><span class="co">#&gt;       1 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt; surprise_1 surprise_2 </span></span>
-<span><span class="co">#&gt;  0.8571429  0.8571429</span></span></code></pre></div>
-<p>The first coding matches <code>happy_3</code> exactly. The second
-shares 3 codes with each surprise configuration, so both score 2 × 3 /
-(3 + 4) = 0.86.</p>
+<span><span class="co">#&gt;   event source  emotion config_num     score</span></span>
+<span><span class="co">#&gt; 1     1   &lt;NA&gt;    happy          3 1.0000000</span></span>
+<span><span class="co">#&gt; 2     2   &lt;NA&gt; surprise          1 0.8571429</span></span>
+<span><span class="co">#&gt; 3     2   &lt;NA&gt; surprise          2 0.8571429</span></span></code></pre></div>
+<p>The first coding matches the third happy configuration, 6+12+25,
+exactly. The second shares 3 codes with each surprise configuration, so
+both score 2 × 3 / (3 + 4) = 0.86.</p>
 <p>Surprise is listed by hand because 26 and 27 cannot occur together.
 They are one of the pairs in <code>facs_exclusives</code>.
 <code>expand_optional(c(1, 2, 5), c(26, 27))</code> would include
@@ -488,9 +488,10 @@ Take the columns <code>source</code>, <code>emotion</code>,
 <span><span class="op">]</span></span>
 <span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">du_happy</span>, <span class="va">mine</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/compare_to_prototypes.html">compare_to_prototypes</a></span><span class="op">(</span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="st">"6+12"</span><span class="op">)</span>, <span class="va">scheme_aus_o</span>, proto <span class="op">=</span> <span class="va">both</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; du2014_happy_1 du2014_happy_2   mine_happy_1 </span></span>
-<span><span class="co">#&gt;            0.5            0.8            1.0</span></span></code></pre></div>
+<span><span class="co">#&gt;   event source emotion config_num score</span></span>
+<span><span class="co">#&gt; 1     1 du2014   happy          1   0.5</span></span>
+<span><span class="co">#&gt; 2     1 du2014   happy          2   0.8</span></span>
+<span><span class="co">#&gt; 3     1   mine   happy          1   1.0</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

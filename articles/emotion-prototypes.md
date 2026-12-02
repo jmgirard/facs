@@ -103,7 +103,6 @@ sad$code
 #>  [5] "4+15+17"        "1+4+6+15"       "1+4+11+15"      "1+4+15+17"     
 #>  [9] "4+6+11+15"      "4+6+15+17"      "4+11+15+17"     "1+4+6+11+15"   
 #> [13] "1+4+6+15+17"    "1+4+11+15+17"   "4+6+11+15+17"   "1+4+6+11+15+17"
-#> FACS Coding
 ```
 
 fig2002 comes from Table 10-1 of the FACS Investigator’s Guide (Ekman,
@@ -182,86 +181,94 @@ which covers every code, so that every configuration can be scored. The
 section on codes your study did not code explains why the scheme
 matters.
 
-The result is a list with one element per coding. Each element is a
-vector of scores named by emotion and `config_num`, as in `happy_1`.
-With `output = "all"`, the default, every element has the same names, so
-you can bind them into a matrix with one row per coding and one column
-per configuration. Here are its first four columns:
+The result is a data frame with one row per coding and configuration, so
+the 4 codings and 21 prototypes give 84 rows. `event` is the position of
+the coding in `x`. `source`, `emotion`, and `config_num` are copied from
+the configuration’s row of `proto`, and `score`, which the next section
+explains, is in the last column. Here are the rows for the happy and
+fearful prototypes:
 
 ``` r
 
-round(do.call(rbind, r), 2)[, 1:4]
-#>      happy_1 sad_1 fearful_1 angry_1
-#> [1,]     0.8   0.0      0.29    0.00
-#> [2,]     0.0   0.0      0.25    0.00
-#> [3,]     0.0   0.8      0.29    0.33
-#> [4,]     0.0   0.5      0.67    0.40
+nrow(r)
+#> [1] 84
+r_hf <- r[r$emotion %in% c("happy", "fearful"), ]
+r_hf$score <- round(r_hf$score, 2)
+r_hf
+#>    event source emotion config_num score
+#> 1      1 du2014   happy          1  0.80
+#> 3      1 du2014 fearful          1  0.29
+#> 22     2 du2014   happy          1  0.00
+#> 24     2 du2014 fearful          1  0.25
+#> 43     3 du2014   happy          1  0.00
+#> 45     3 du2014 fearful          1  0.29
+#> 64     4 du2014   happy          1  0.00
+#> 66     4 du2014 fearful          1  0.67
 ```
+
+With `output = "all"`, the default, the rows run through every
+configuration for the first coding, then every configuration for the
+second, and so on, in the order of the rows of `proto`. So
+`matrix(r$score, nrow = length(x), byrow = TRUE)` gives a matrix with
+one row per coding and one column per configuration, without row or
+column names.
 
 ## Reading the scores
 
 The score is the Dice coefficient: twice the number of codes the coding
 and the configuration share, divided by the total number of codes in
 both. It is 1 when they hold the same codes and 0 when they share none.
-The first coding, 6+12+25, shares 12 and 25 with `happy_1`, which is
+The first coding, 6+12+25, shares 12 and 25 with the happy prototype,
 12+25, so its score is 2 × 2 / (3 + 2) = 0.8. The fourth coding, 1+4,
-shares 1 and 4 with `fearful_1`, which is 1+4+20+25, so its score is 2 ×
-2 / (2 + 4) = 0.67.
+shares 1 and 4 with the fearful prototype, 1+4+20+25, so its score is 2
+× 2 / (2 + 4) = 0.67.
 
-With `output = "closest"`, each element keeps only the configurations
-with the highest score:
+With `output = "closest"`, only each coding’s rows with its highest
+score are kept:
 
 ``` r
 
 compare_to_prototypes(x, scheme_all_o, proto = du, output = "closest")
-#> [[1]]
-#> happy_1 
-#>     0.8 
-#> 
-#> [[2]]
-#>             surprised_1 disgustedly.surprised_1                  awed_1 
-#>                    0.75                    0.75                    0.75 
-#> 
-#> [[3]]
-#>         sad_1 sadly.angry_1 
-#>           0.8           0.8 
-#> 
-#> [[4]]
-#>         fearful_1   sadly.fearful_1 sadly.surprised_1 
-#>         0.6666667         0.6666667         0.6666667
+#>   event source               emotion config_num     score
+#> 1     1 du2014                 happy          1 0.8000000
+#> 2     2 du2014             surprised          1 0.7500000
+#> 3     2 du2014 disgustedly.surprised          1 0.7500000
+#> 4     2 du2014                  awed          1 0.7500000
+#> 5     3 du2014                   sad          1 0.8000000
+#> 6     3 du2014           sadly.angry          1 0.8000000
+#> 7     4 du2014               fearful          1 0.6666667
+#> 8     4 du2014         sadly.fearful          1 0.6666667
+#> 9     4 du2014       sadly.surprised          1 0.6666667
 ```
 
 Ties keep every tied configuration. The second coding, 1+2+5+26, shares
-3 codes with each of three configurations, so all three score 0.75. Some
-du2014 prototypes hold the same codes, so they always tie. Both `sad_1`
-and `sadly.angry_1` are 4+15, and both `fearful_1` and `sadly.fearful_1`
-are 1+4+20+25, so the third and fourth codings cannot tell them apart.
-The fourth coding also scores 0.67 with `sadly.surprised_1`, 1+4+25+26,
-which shares 1 and 4 with it as well. `"closest"` returns nothing for a
+3 codes with each of three prototypes, so it has three rows, all scoring
+0.75. Some du2014 prototypes hold the same codes, so they always tie.
+Sad and sadly.angry are both 4+15, and fearful and sadly.fearful are
+both 1+4+20+25, so the third and fourth codings cannot tell them apart.
+The fourth coding also scores 0.67 with sadly.surprised, 1+4+25+26,
+which shares 1 and 4 with it as well. `"closest"` gives no rows for a
 coding whose best score is 0, since it shares no code with any
-configuration. With `output = "exact"`, each element keeps only the
-configurations that score 1, and none of these four codings has one.
+configuration. With `output = "exact"`, only the rows that score 1 are
+kept, and none of these four codings has one.
 
 An `NA` coding, for an event that was not coded, scores `NA` for every
-configuration, so `"closest"` and `"exact"` return nothing for it:
+configuration, so `"closest"` and `"exact"` give no rows for it. Here
+event 2 has none:
 
 ``` r
 
 compare_to_prototypes(coding(c("6+12+25", NA)), scheme_all_o, proto = du,
   output = "closest")
-#> [[1]]
-#> happy_1 
-#>     0.8 
-#> 
-#> [[2]]
-#> named numeric(0)
+#>   event source emotion config_num score
+#> 1     1 du2014   happy          1   0.8
 ```
 
 ## Mixing sources
 
-When `proto` holds rows from more than one source, the source goes in
-front of each name. Here are the du2014 happy configurations and the
-keltner2019 happiness configuration:
+When `proto` holds rows from more than one source, the `source` column
+of the result says which source each row comes from. Here are the du2014
+happy configurations and the keltner2019 happiness configuration:
 
 ``` r
 
@@ -271,11 +278,11 @@ two <- prototypes[
 ]
 two$code
 #> [1] "12+25"        "6+12+25"      "6+7+12+25+26"
-#> FACS Coding
 compare_to_prototypes(coding("6+12+25"), scheme_all_o, proto = two)
-#> [[1]]
-#>          du2014_happy_1          du2014_happy_2 keltner2019_happiness_1 
-#>                    0.80                    1.00                    0.75
+#>   event      source   emotion config_num score
+#> 1     1      du2014     happy          1  0.80
+#> 2     1      du2014     happy          2  1.00
+#> 3     1 keltner2019 happiness          1  0.75
 ```
 
 The coding matches the second du2014 configuration exactly. The
@@ -323,14 +330,14 @@ k <- prototypes[
     prototypes$emotion %in% c("amusement", "happiness", "pride"),
 ]
 k$code
-#> [1] "6+7+12+25+26+53" "6+7+12+25+26"    "53+64"          
-#> FACS Coding
+#> [1] "6+7+12+25+26+53" "6+7+12+25+26"    "53+64"
 compare_to_prototypes(coding("6+12+25"), scheme_aus_o, proto = k)
 #> Warning: These codes appear in prototypes but not your scheme: [53,64]. Affected match
 #> scores will be NA.
-#> [[1]]
-#> amusement_1 happiness_1     pride_1 
-#>          NA        0.75          NA
+#>   event      source   emotion config_num score
+#> 1     1 keltner2019 amusement          1    NA
+#> 2     1 keltner2019 happiness          1  0.75
+#> 3     1 keltner2019     pride          1    NA
 ```
 
 By default (`uncoded = "warn"`), a configuration that holds a code
@@ -353,13 +360,11 @@ compare_to_prototypes(
 )
 #> Dropped 1 prototype(s) with no in-scheme AUs (unassessable in this scheme):
 #> [pride_1].
-#> [[1]]
-#> amusement_1 happiness_1 
-#>        0.75        0.75 
-#> 
-#> [[2]]
-#> amusement_1 happiness_1 
-#>           1           1
+#>   event      source   emotion config_num score
+#> 1     1 keltner2019 amusement          1  0.75
+#> 2     1 keltner2019 happiness          1  0.75
+#> 3     2 keltner2019 amusement          1  1.00
+#> 4     2 keltner2019 happiness          1  1.00
 ```
 
 Pride had only 53 and 64, so it is gone. Without 53, amusement holds the
@@ -369,8 +374,8 @@ codings to shortened configurations, which can match one another or
 match nothing the source gave, so choose it knowingly.
 
 If you compare codings to all 586 rows with `scheme_aus_o`, 46
-configurations get `NA`. With `"omit"`, 3 are dropped:
-`cordaro2018_interest_1`, `keltner2019_pride_1`, and
+configurations get `NA`. With `"omit"`, 3 are dropped, and the message
+names them `cordaro2018_interest_1`, `keltner2019_pride_1`, and
 `keltner2019_shame_1`.
 
 Pass the scheme your study actually used. Then the warning lists the
@@ -382,8 +387,8 @@ coded every code.
 
 `proto` can be any data frame with the columns `code`, `emotion`, and
 `config_num`, as long as each `code` is a valid coding string. An
-optional `source` column names the configurations when it holds more
-than one source.
+optional `source` column is copied into the result; without one, the
+result’s `source` is `NA`.
 [`expand_optional()`](https://jmgirard.github.io/facs/reference/expand_optional.md)
 lists every combination of some required codes and some optional ones,
 from none of the optional codes to all of them, so there are 2^(n)
@@ -429,17 +434,15 @@ compare_to_prototypes(
   proto = my,
   output = "closest"
 )
-#> [[1]]
-#> happy_3 
-#>       1 
-#> 
-#> [[2]]
-#> surprise_1 surprise_2 
-#>  0.8571429  0.8571429
+#>   event source  emotion config_num     score
+#> 1     1   <NA>    happy          3 1.0000000
+#> 2     2   <NA> surprise          1 0.8571429
+#> 3     2   <NA> surprise          2 0.8571429
 ```
 
-The first coding matches `happy_3` exactly. The second shares 3 codes
-with each surprise configuration, so both score 2 × 3 / (3 + 4) = 0.86.
+The first coding matches the third happy configuration, 6+12+25,
+exactly. The second shares 3 codes with each surprise configuration, so
+both score 2 × 3 / (3 + 4) = 0.86.
 
 Surprise is listed by hand because 26 and 27 cannot occur together. They
 are one of the pairs in `facs_exclusives`.
@@ -486,9 +489,10 @@ du_happy <- prototypes[
 ]
 both <- rbind(du_happy, mine)
 compare_to_prototypes(coding("6+12"), scheme_aus_o, proto = both)
-#> [[1]]
-#> du2014_happy_1 du2014_happy_2   mine_happy_1 
-#>            0.5            0.8            1.0
+#>   event source emotion config_num score
+#> 1     1 du2014   happy          1   0.5
+#> 2     1 du2014   happy          2   0.8
+#> 3     1   mine   happy          1   1.0
 ```
 
 ## References

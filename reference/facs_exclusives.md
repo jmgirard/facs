@@ -61,6 +61,6 @@ head(facs_exclusives)
 #> 6     8    34
 coding(c("1+2", "5+43", "R5+L43", "5+7D", "16+T28"), error = FALSE)
 #> ✖ The following elements of `x` contain mutually-exclusive FACS codes: (2) "5+43", (3) "R5+L43". Check `facs_exclusives` for the full list of exclusive codes.
-#> [1] "1+2"    NA       NA       "5+7D"   "16+T28"
-#> FACS Coding
+#> <facs_coding[5]>
+#> [1] 1+2    <NA>   <NA>   5+7D   16+T28
 ```

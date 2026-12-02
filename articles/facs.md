@@ -50,8 +50,8 @@ by number. An `NA` marks an event that was not coded.
 
 x <- coding(c("1+2+5+26", " 12B+ 6 +L2", "12c+25", NA))
 x
-#> [1] "1+2+5+26" "L2+6+12B" "12C+25"   NA        
-#> FACS Coding
+#> <facs_coding[4]>
+#> [1] 1+2+5+26 L2+6+12B 12C+25   <NA>
 ```
 
 [`coding()`](https://jmgirard.github.io/facs/reference/coding.md) also
@@ -69,8 +69,8 @@ strings are reported and set to `NA` instead:
 coding(c("12+12", "5+43", "6+12"), error = FALSE)
 #> ✖ The following elements of `x` contain repeated FACS codes: (1) "12+12"
 #> ✖ The following elements of `x` contain mutually-exclusive FACS codes: (2) "5+43". Check `facs_exclusives` for the full list of exclusive codes.
-#> [1] NA     NA     "6+12"
-#> FACS Coding
+#> <facs_coding[3]>
+#> [1] <NA> <NA> 6+12
 ```
 
 [`coding()`](https://jmgirard.github.io/facs/reference/coding.md) checks
@@ -203,8 +203,8 @@ columns_to_coding(
   intensity(x, my_scheme),
   asymmetry(x, my_scheme)
 )
-#> [1] "1+2+5+26" "L2+6+12B" "12C+25"   NA        
-#> FACS Coding
+#> <facs_coding[4]>
+#> [1] 1+2+5+26 L2+6+12B 12C+25   <NA>
 ```
 
 It also reads tables made elsewhere, such as a spreadsheet with one
@@ -222,8 +222,8 @@ au <- data.frame(
   AU12  = c(0, 3, 4, NA)
 )
 columns_to_coding(intensity = au[-1])
-#> [1] "0"      "6B+12C" "6C+12D" NA      
-#> FACS Coding
+#> <facs_coding[4]>
+#> [1] 0      6B+12C 6C+12D <NA>
 ```
 
 The first row has no code, so it gets `fill`, which is `"0"` (neutral)
@@ -367,20 +367,19 @@ compare_to_prototypes(
   proto = du,
   output = "closest"
 )
-#> [[1]]
-#> happy_2 
-#>     0.8 
-#> 
-#> [[2]]
-#> surprised_2      awed_4 
-#>   0.8888889   0.8888889
+#>   event source   emotion config_num     score
+#> 1     1 du2014     happy          2 0.8000000
+#> 2     2 du2014 surprised          2 0.8888889
+#> 3     2 du2014      awed          4 0.8888889
 ```
 
-The result is a list with one element per coding, each a vector of
-scores named by emotion and configuration number. The first coding comes
-closest to `happy_2`, the second du2014 configuration for happiness,
-which is 6+12+25. They share 2 codes out of 2 + 3 = 5, so the score is 2
-× 2 / 5 = 0.8. The second coding ties between two configurations.
+The result is a data frame with one row per coding and configuration,
+here only the closest ones. `event` is the position of the coding, and
+`source`, `emotion`, and `config_num` say which configuration the row is
+for. The first coding comes closest to the second du2014 configuration
+for happiness, which is 6+12+25. They share 2 codes out of 2 + 3 = 5, so
+the score is 2 × 2 / 5 = 0.8. The second coding ties between two
+configurations, so it has two rows.
 
 The scheme matters here because a coding cannot show a code that was not
 coded. By default, a configuration that holds a code outside the

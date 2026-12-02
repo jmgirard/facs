@@ -87,12 +87,10 @@ says which codes were coded, which <code>uncoded</code> uses.</p></dd>
 <dd><p>A data frame of prototypes, one row per configuration, with the
 columns <code>code</code> (a FACS coding string, as in <code>"6+12"</code>), <code>emotion</code>, and
 <code>config_num</code> (a number that tells apart the configurations of one
-emotion). Each result is named by emotion and <code>config_num</code>, as in
-<code>"joy_1"</code>; an optional <code>source</code> column, when it holds more than one
-source, puts the source in front, as in <code>"du2014_joy_1"</code>. Defaults to
-<a href="prototypes.html">prototypes</a>; to use some of them, give rows of it, as in
-<code>prototypes[prototypes$source == "du2014", ]</code>. To make your own, build a
-data frame with these columns; <code><a href="expand_optional.html">expand_optional()</a></code> lists the
+emotion), and optionally <code>source</code>. These columns are copied into the
+result. Defaults to <a href="prototypes.html">prototypes</a>; to use some of them, give rows of it,
+as in <code>prototypes[prototypes$source == "du2014", ]</code>. To make your own,
+build a data frame with these columns; <code><a href="expand_optional.html">expand_optional()</a></code> lists the
 combinations of a configuration with optional codes.</p></dd>
 
 
@@ -106,19 +104,24 @@ left with no codes, with a message.</p></dd>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
-<dd><p>What to return: <code>"all"</code> (the default) for every
+<dd><p>Which rows to return: <code>"all"</code> (the default) for every
 configuration's score, <code>"exact"</code> for only the configurations that score
-1, or <code>"closest"</code> for only the configurations with the highest score
-(none when the highest score is 0).</p></dd>
+1, or <code>"closest"</code> for only the configurations with each coding's highest
+score (none when the highest score is 0). Ties keep every tied
+configuration.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list the same length as <code>x</code>. Each element is a named numeric
-vector of scores, one per configuration kept by <code>output</code>, named as
-described under <code>proto</code>. An <code>NA</code> coding, for an event that was not
-coded, scores <code>NA</code> for every configuration, so <code>"exact"</code> and
-<code>"closest"</code> keep none for it.</p>
+    <p>A data frame with one row per coding and configuration, in the
+order of the codings and then of the rows of <code>proto</code>, keeping the rows
+that <code>output</code> asks for. It has five columns: <code>event</code> (integer) is the
+position of the coding in <code>x</code>; <code>source</code>, <code>emotion</code>, and <code>config_num</code>
+come from the configuration's row of <code>proto</code>, with <code>source</code> <code>NA</code> when
+<code>proto</code> has no <code>source</code> column; and <code>score</code> is the Dice coefficient. An
+<code>NA</code> coding, for an event that was not coded, scores <code>NA</code> for every
+configuration, so <code>"exact"</code> and <code>"closest"</code> keep no rows for it. Names
+on <code>x</code> are not kept.</p>
     </div>
 
     <div class="section level2">
@@ -126,14 +129,10 @@ coded, scores <code>NA</code> for every configuration, so <code>"exact"</code> a
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6+12"</span>, <span class="st">"1+2+5+26"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">du</span> <span class="op">&lt;-</span> <span class="va">prototypes</span><span class="op">[</span><span class="va">prototypes</span><span class="op">$</span><span class="va">source</span> <span class="op">==</span> <span class="st">"du2014"</span>, <span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu">compare_to_prototypes</span><span class="op">(</span><span class="va">x</span>, <span class="va">scheme_all_o</span>, proto <span class="op">=</span> <span class="va">du</span>, output <span class="op">=</span> <span class="st">"closest"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> happy_2 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     0.8 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> surprised_2      awed_4 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.8888889   0.8888889 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   event source   emotion config_num     score</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 du2014     happy          2 0.8000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2 du2014 surprised          2 0.8888889</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     2 du2014      awed          4 0.8888889</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A scheme without 6 cannot score a configuration that contains it</span></span></span>
 <span class="r-in"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="scheme.html">scheme</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>occurrence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">25</span><span class="op">)</span>, intensity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
@@ -141,19 +140,18 @@ coded, scores <code>NA</code> for every configuration, so <code>"exact"</code> a
 <span class="r-in"><span><span class="va">happy</span> <span class="op">&lt;-</span> <span class="va">du</span><span class="op">[</span><span class="va">du</span><span class="op">$</span><span class="va">emotion</span> <span class="op">==</span> <span class="st">"happy"</span>, <span class="op">]</span></span></span>
 <span class="r-in"><span><span class="va">happy</span><span class="op">$</span><span class="va">code</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "12+25"   "6+12+25"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> FACS Coding</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "facs_coding"</span>
 <span class="r-in"><span><span class="fu">compare_to_prototypes</span><span class="op">(</span><span class="fu"><a href="coding.html">coding</a></span><span class="op">(</span><span class="st">"12+25"</span><span class="op">)</span>, <span class="va">s</span>, proto <span class="op">=</span> <span class="va">happy</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>These codes appear in prototypes but not your scheme: [6]. Affected match</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> scores will be NA.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> happy_1 happy_2 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       1      NA </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   event source emotion config_num score</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 du2014   happy          1     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     1 du2014   happy          2    NA</span>
 <span class="r-in"><span><span class="fu">compare_to_prototypes</span><span class="op">(</span><span class="fu"><a href="coding.html">coding</a></span><span class="op">(</span><span class="st">"12+25"</span><span class="op">)</span>, <span class="va">s</span>, proto <span class="op">=</span> <span class="va">happy</span>, uncoded <span class="op">=</span> <span class="st">"omit"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> happy_1 happy_2 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       1       1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   event source emotion config_num score</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 du2014   happy          1     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     1 du2014   happy          2     1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

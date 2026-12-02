@@ -107,8 +107,8 @@ event that was not coded.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1+2+5+26"</span>, <span class="st">" 12B+ 6 +L2"</span>, <span class="st">"12c+25"</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">x</span></span>
-<span><span class="co">#&gt; [1] "1+2+5+26" "L2+6+12B" "12C+25"   NA        </span></span>
-<span><span class="co">#&gt; FACS Coding</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;facs_coding[4]&gt;</span></span>
+<span><span class="co">#&gt; [1] 1+2+5+26 L2+6+12B 12C+25   &lt;NA&gt;</span></span></code></pre></div>
 <p><code><a href="../reference/coding.html">coding()</a></code> also checks each string. A string is invalid if
 it does not have the form of a coding, if it repeats a code number, or
 if it holds one of the 46 pairs of codes listed in
@@ -122,8 +122,8 @@ strings are reported and set to <code>NA</code> instead:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/coding.html">coding</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"12+12"</span>, <span class="st">"5+43"</span>, <span class="st">"6+12"</span><span class="op">)</span>, error <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> The following elements of `x` contain repeated FACS codes: (1) "12+12"</span></span>
 <span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> The following elements of `x` contain mutually-exclusive FACS codes: (2) "5+43". Check `facs_exclusives` for the full list of exclusive codes.</span></span>
-<span><span class="co">#&gt; [1] NA     NA     "6+12"</span></span>
-<span><span class="co">#&gt; FACS Coding</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;facs_coding[3]&gt;</span></span>
+<span><span class="co">#&gt; [1] &lt;NA&gt; &lt;NA&gt; 6+12</span></span></code></pre></div>
 <p><code><a href="../reference/coding.html">coding()</a></code> checks the form of each code, not whether its
 number is an official FACS code. To look up a code’s name, use
 <code>facs_codes</code>, which lists the 73 official codes.</p>
@@ -229,8 +229,8 @@ per row. Given the three matrices above, it gives back
 <span>  <span class="fu"><a href="../reference/occurrence.html">intensity</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">my_scheme</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/occurrence.html">asymmetry</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">my_scheme</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "1+2+5+26" "L2+6+12B" "12C+25"   NA        </span></span>
-<span><span class="co">#&gt; FACS Coding</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;facs_coding[4]&gt;</span></span>
+<span><span class="co">#&gt; [1] 1+2+5+26 L2+6+12B 12C+25   &lt;NA&gt;</span></span></code></pre></div>
 <p>It also reads tables made elsewhere, such as a spreadsheet with one
 column per AU. It takes each column’s code number from its name, so
 <code>AU06</code> is code 6, and it reads intensities as whole numbers
@@ -244,8 +244,8 @@ such as <code>frame</code>:</p>
 <span>  AU12  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/columns_to_coding.html">columns_to_coding</a></span><span class="op">(</span>intensity <span class="op">=</span> <span class="va">au</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "0"      "6B+12C" "6C+12D" NA      </span></span>
-<span><span class="co">#&gt; FACS Coding</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;facs_coding[4]&gt;</span></span>
+<span><span class="co">#&gt; [1] 0      6B+12C 6C+12D &lt;NA&gt;</span></span></code></pre></div>
 <p>The first row has no code, so it gets <code>fill</code>, which is
 <code>"0"</code> (neutral) by default. Use <code>fill = NA</code> if
 such rows were not coded. The last row is <code>NA</code> in every
@@ -365,19 +365,18 @@ this below):</p>
 <span>  proto <span class="op">=</span> <span class="va">du</span>,</span>
 <span>  output <span class="op">=</span> <span class="st">"closest"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; happy_2 </span></span>
-<span><span class="co">#&gt;     0.8 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt; surprised_2      awed_4 </span></span>
-<span><span class="co">#&gt;   0.8888889   0.8888889</span></span></code></pre></div>
-<p>The result is a list with one element per coding, each a vector of
-scores named by emotion and configuration number. The first coding comes
-closest to <code>happy_2</code>, the second du2014 configuration for
+<span><span class="co">#&gt;   event source   emotion config_num     score</span></span>
+<span><span class="co">#&gt; 1     1 du2014     happy          2 0.8000000</span></span>
+<span><span class="co">#&gt; 2     2 du2014 surprised          2 0.8888889</span></span>
+<span><span class="co">#&gt; 3     2 du2014      awed          4 0.8888889</span></span></code></pre></div>
+<p>The result is a data frame with one row per coding and configuration,
+here only the closest ones. <code>event</code> is the position of the
+coding, and <code>source</code>, <code>emotion</code>, and
+<code>config_num</code> say which configuration the row is for. The
+first coding comes closest to the second du2014 configuration for
 happiness, which is 6+12+25. They share 2 codes out of 2 + 3 = 5, so the
 score is 2 × 2 / 5 = 0.8. The second coding ties between two
-configurations.</p>
+configurations, so it has two rows.</p>
 <p>The scheme matters here because a coding cannot show a code that was
 not coded. By default, a configuration that holds a code outside the
 scheme’s occurrence vector gets an <code>NA</code> score and a warning.

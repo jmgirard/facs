@@ -76,10 +76,10 @@ table(prototypes$source)
 #>            33           352           154            18            29 
 prototypes[prototypes$emotion == "happy", c("source", "config_type", "code")]
 #> # A tibble: 4 × 3
-#>   source  config_type code      
-#>   <chr>   <chr>       <fcs_cdng>
-#> 1 du2014  prototype   12+25     
-#> 2 du2014  variant     6+12+25   
-#> 3 fig2002 prototype   6+12      
-#> 4 fig2002 prototype   12        
+#>   source  config_type code    
+#>   <chr>   <chr>       <coding>
+#> 1 du2014  prototype   12+25   
+#> 2 du2014  variant     6+12+25 
+#> 3 fig2002 prototype   6+12    
+#> 4 fig2002 prototype   12      
 ```

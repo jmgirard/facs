@@ -63,6 +63,15 @@ such as 99 or the 1978 codes 41, 42, and 44, gives a warning that lists
 those numbers, and the strings that hold them are kept unless they are
 invalid for another reason.
 
+A coding keeps its class under [`c()`](https://rdrr.io/r/base/c.html)
+(with a coding first), [`rep()`](https://rdrr.io/r/base/rep.html),
+[`unique()`](https://rdrr.io/r/base/unique.html), subsetting, and dplyr
+verbs such as `if_else()`, `coalesce()`, and `bind_rows()`. A string or
+number combined with a coding, or assigned into one, is read with
+`coding()`, so it is cleaned and checked, and an invalid one is an
+error. Comparisons such as `x == "12+6"` also read the other side with
+`coding()`; a string that `coding()` refuses matches no coding.
+
 ## References
 
 Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial action coding
@@ -72,11 +81,11 @@ system: The manual. Research Nexus.
 
 ``` r
 coding(c("1+2+L12C", "12", NA, " 4 + 1b", "AU1+AU12B"))
-#> [1] "1+2+L12C" "12"       NA         "1B+4"     "1+12B"   
-#> FACS Coding
+#> <facs_coding[5]>
+#> [1] 1+2+L12C 12       <NA>     1B+4     1+12B   
 coding(c("12", "12+12", "0+12"), error = FALSE)
 #> ✖ The following elements of `x` contain repeated FACS codes: (2) "12+12"
 #> ✖ The following elements of `x` score 0 (neutral) with an AU or AD, or give 0 or 74 (unscorable) a prefix letter: (3) "0+12".
-#> [1] "12" NA   NA  
-#> FACS Coding
+#> <facs_coding[3]>
+#> [1] 12   <NA> <NA>
 ```

@@ -94,6 +94,13 @@ string are sorted by number.</p>
 <p>A code number that is not in <a href="facs_codes.html">facs_codes</a>, such as 99 or the 1978 codes
 41, 42, and 44, gives a warning that lists those numbers, and the strings
 that hold them are kept unless they are invalid for another reason.</p>
+<p>A coding keeps its class under <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> (with a coding first), <code><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep()</a></code>,
+<code><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique()</a></code>, subsetting, and dplyr verbs such as <code>if_else()</code>, <code>coalesce()</code>,
+and <code>bind_rows()</code>. A string or number combined with a coding, or assigned
+into one, is read with <code>coding()</code>, so it is cleaned and checked, and an
+invalid one is an error. Comparisons such as <code>x == "12+6"</code> also read the
+other side with <code>coding()</code>; a string that <code>coding()</code> refuses matches no
+coding.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -104,13 +111,13 @@ action coding system: The manual. Research Nexus.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">coding</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1+2+L12C"</span>, <span class="st">"12"</span>, <span class="cn">NA</span>, <span class="st">" 4 + 1b"</span>, <span class="st">"AU1+AU12B"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1+2+L12C" "12"       NA         "1B+4"     "1+12B"   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> FACS Coding</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;facs_coding[5]&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1+2+L12C 12       &lt;NA&gt;     1B+4     1+12B   </span>
 <span class="r-in"><span><span class="fu">coding</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"12"</span>, <span class="st">"12+12"</span>, <span class="st">"0+12"</span><span class="op">)</span>, error <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">✖</span> The following elements of `x` contain repeated FACS codes: (2) "12+12"</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">✖</span> The following elements of `x` score 0 (neutral) with an AU or AD, or give 0 or 74 (unscorable) a prefix letter: (3) "0+12".</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "12" NA   NA  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> FACS Coding</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;facs_coding[3]&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 12   &lt;NA&gt; &lt;NA&gt;</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

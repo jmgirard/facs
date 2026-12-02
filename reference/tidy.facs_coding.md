@@ -1,13 +1,8 @@
 # Split FACS codings into their codes
 
-Splits each coding in a `facs_coding` object into a data frame with one
-row per code, so the parts of each code can be used directly. This is
-the form that
-[`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
-[`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md),
-and
-[`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md)
-read before they build their matrices.
+Splits the codings in a `facs_coding` object into one data frame with
+one row per code, so the parts of each code can be used directly, as in
+counting how often each code was scored.
 [`tidy()`](https://generics.r-lib.org/reference/tidy.html) is the
 generic from the generics package, which facs re-exports.
 
@@ -31,12 +26,13 @@ tidy(x, ...)
 
 ## Value
 
-A list the same length as `x`, with one data frame per coding. Each data
-frame has one row per code and three character columns: `occurrence`
-holds the code number (as in `"12"`), `intensity` holds the intensity
-letter from A to E or `NA`, and `asymmetry` holds the prefix letter (as
-in `"L"`) or `NA`. Where the coding is `NA`, the data frame has one row
-of `NA`.
+A data frame with one row per code, in the order of the codings and of
+the codes within each coding, and four columns: `event` (integer) is the
+position of the coding in `x`, `number` (integer) is the code number,
+`prefix` is the prefix letter (as in `"L"`) or `NA`, and `intensity` is
+the intensity letter from A to E or `NA`. An `NA` coding, for an event
+that was not coded, has one row with `NA` in all but `event`, so every
+event appears. Names on `x` are not kept.
 
 ## See also
 
@@ -49,14 +45,9 @@ to get the code numbers from a single string.
 
 ``` r
 tidy(coding(c("1+2+L12C", NA)))
-#> [[1]]
-#>   occurrence intensity asymmetry
-#> 1          1      <NA>      <NA>
-#> 2          2      <NA>      <NA>
-#> 3         12         C         L
-#> 
-#> [[2]]
-#>   occurrence intensity asymmetry
-#> 1       <NA>      <NA>      <NA>
-#> 
+#>   event number prefix intensity
+#> 1     1      1   <NA>      <NA>
+#> 2     1      2   <NA>      <NA>
+#> 3     1     12      L         C
+#> 4     2     NA   <NA>      <NA>
 ```

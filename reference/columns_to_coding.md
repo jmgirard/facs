@@ -127,15 +127,15 @@ for the reverse.
 x <- coding(c("1+2+L12C", "12", NA))
 s <- scheme(list(occurrence = c(1, 2, 12), intensity = 12, asymmetry = 12))
 columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))
-#> [1] "1+2+L12C" "12"       NA        
-#> FACS Coding
+#> <facs_coding[3]>
+#> [1] 1+2+L12C 12       <NA>    
 
 # One column per action unit, with intensities as numbers from 0 to 5
 au <- data.frame(AU01 = c(0, 2, 0), AU12 = c(3, 0, 0))
 columns_to_coding(intensity = au)
-#> [1] "12C" "1B"  "0"  
-#> FACS Coding
+#> <facs_coding[3]>
+#> [1] 12C 1B  0  
 columns_to_coding(intensity = au, fill = NA)
-#> [1] "12C" "1B"  NA   
-#> FACS Coding
+#> <facs_coding[3]>
+#> [1] 12C  1B   <NA>
 ```

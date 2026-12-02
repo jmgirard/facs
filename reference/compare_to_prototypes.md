@@ -40,9 +40,8 @@ compare_to_prototypes(
   A data frame of prototypes, one row per configuration, with the
   columns `code` (a FACS coding string, as in `"6+12"`), `emotion`, and
   `config_num` (a number that tells apart the configurations of one
-  emotion). Each result is named by emotion and `config_num`, as in
-  `"joy_1"`; an optional `source` column, when it holds more than one
-  source, puts the source in front, as in `"du2014_joy_1"`. Defaults to
+  emotion), and optionally `source`. These columns are copied into the
+  result. Defaults to
   [prototypes](https://jmgirard.github.io/facs/reference/prototypes.md);
   to use some of them, give rows of it, as in
   `prototypes[prototypes$source == "du2014", ]`. To make your own, build
@@ -61,17 +60,23 @@ compare_to_prototypes(
 
 - output:
 
-  What to return: `"all"` (the default) for every configuration's score,
-  `"exact"` for only the configurations that score 1, or `"closest"` for
-  only the configurations with the highest score (none when the highest
-  score is 0).
+  Which rows to return: `"all"` (the default) for every configuration's
+  score, `"exact"` for only the configurations that score 1, or
+  `"closest"` for only the configurations with each coding's highest
+  score (none when the highest score is 0). Ties keep every tied
+  configuration.
 
 ## Value
 
-A list the same length as `x`. Each element is a named numeric vector of
-scores, one per configuration kept by `output`, named as described under
-`proto`. An `NA` coding, for an event that was not coded, scores `NA`
-for every configuration, so `"exact"` and `"closest"` keep none for it.
+A data frame with one row per coding and configuration, in the order of
+the codings and then of the rows of `proto`, keeping the rows that
+`output` asks for. It has five columns: `event` (integer) is the
+position of the coding in `x`; `source`, `emotion`, and `config_num`
+come from the configuration's row of `proto`, with `source` `NA` when
+`proto` has no `source` column; and `score` is the Dice coefficient. An
+`NA` coding, for an event that was not coded, scores `NA` for every
+configuration, so `"exact"` and `"closest"` keep no rows for it. Names
+on `x` are not kept.
 
 ## Examples
 
@@ -79,14 +84,10 @@ for every configuration, so `"exact"` and `"closest"` keep none for it.
 x <- coding(c("6+12", "1+2+5+26"))
 du <- prototypes[prototypes$source == "du2014", ]
 compare_to_prototypes(x, scheme_all_o, proto = du, output = "closest")
-#> [[1]]
-#> happy_2 
-#>     0.8 
-#> 
-#> [[2]]
-#> surprised_2      awed_4 
-#>   0.8888889   0.8888889 
-#> 
+#>   event source   emotion config_num     score
+#> 1     1 du2014     happy          2 0.8000000
+#> 2     2 du2014 surprised          2 0.8888889
+#> 3     2 du2014      awed          4 0.8888889
 
 # A scheme without 6 cannot score a configuration that contains it
 s <- scheme(list(occurrence = c(12, 25), intensity = numeric(),
@@ -94,17 +95,16 @@ s <- scheme(list(occurrence = c(12, 25), intensity = numeric(),
 happy <- du[du$emotion == "happy", ]
 happy$code
 #> [1] "12+25"   "6+12+25"
-#> FACS Coding
+#> attr(,"class")
+#> [1] "facs_coding"
 compare_to_prototypes(coding("12+25"), s, proto = happy)
 #> Warning: These codes appear in prototypes but not your scheme: [6]. Affected match
 #> scores will be NA.
-#> [[1]]
-#> happy_1 happy_2 
-#>       1      NA 
-#> 
+#>   event source emotion config_num score
+#> 1     1 du2014   happy          1     1
+#> 2     1 du2014   happy          2    NA
 compare_to_prototypes(coding("12+25"), s, proto = happy, uncoded = "omit")
-#> [[1]]
-#> happy_1 happy_2 
-#>       1       1 
-#> 
+#>   event source emotion config_num score
+#> 1     1 du2014   happy          1     1
+#> 2     1 du2014   happy          2     1
 ```

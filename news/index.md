@@ -2,6 +2,104 @@
 
 ## facs (development version)
 
+- [`tidy()`](https://generics.r-lib.org/reference/tidy.html) on codings
+  now returns one data frame with one row per code, in the order of the
+  codings and of the codes within each coding. Its columns are `event`
+  (the position of the coding in `x`), `number` (the code number, as an
+  integer), `prefix` (a prefix letter such as “L”, or `NA`), and
+  `intensity` (a letter from A to E, or `NA`). An `NA` coding, for an
+  event that was not coded, gets one row that is `NA` in all but
+  `event`, so every event appears. So `tidy(coding(c("1+2+L12C", NA)))`
+  has four rows: codes 1, 2, and 12 for event 1, and one `NA` row for
+  event 2. Names on `x` are not kept. Before,
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) returned a
+  list the same length as `x`, with one small data frame per coding and
+  three character columns: `occurrence` (the code number as a string, as
+  in “12”), `intensity`, and `asymmetry` (the prefix letter). Code
+  written for the list can get one data frame per coding with
+  `d <- tidy(x)` and `split(d, d$event)`, and needs `number` in place of
+  `occurrence` and `prefix` in place of `asymmetry`.
+
+- [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
+  now returns one data frame with one row per coding and configuration,
+  in the order of the codings and then of the rows of `proto`, keeping
+  the rows that `output` asks for. Its columns are `event` (the position
+  of the coding in `x`), `source`, `emotion`, and `config_num`, copied
+  from the configuration’s row of `proto` (`source` is `NA` when `proto`
+  has no `source` column), and `score`, the Dice coefficient.
+  `output = "exact"` keeps the rows that score 1, and `"closest"` keeps
+  each coding’s highest-scoring rows: all of them when there is a tie,
+  and none when the best score is 0. An `NA` coding scores `NA` on every
+  configuration with `output = "all"` and has no rows with `"exact"` or
+  `"closest"`. Names on `x` are not kept. Before, it returned a list the
+  same length as `x`, each element a vector of scores named by emotion
+  and `config_num`, as in “happy_1”, with the source in front
+  (“du2014_happy_1”) when `proto` held more than one source. Code
+  written for the list can pick out rows of a result `r` with `event`,
+  `source`, `emotion`, and `config_num`, as in `r[r$event == 1, ]`. With
+  `output = "all"`, `matrix(r$score, nrow = length(x), byrow = TRUE)`
+  gives the scores that binding the old list with `do.call(rbind, ...)`
+  gave, with one row per coding and one column per configuration scored,
+  but without row or column names. The message from `uncoded = "omit"`
+  still names dropped configurations in the old style, as in
+  `cordaro2018_interest_1`. With 100,000 codings of one to three codes
+  each and all 586 prototypes, the result has 58.6 million rows and
+  takes 1.7 GB, as
+  [`object.size()`](https://rdrr.io/r/utils/object.size.html) measures
+  it, where the list took 5.1 GB, and the function takes about 1.2 times
+  as long as before. `proto` given as a list now needs its columns to be
+  the same length; before, a shorter column was recycled for the names
+  and is now an error.
+
+- Codings (what
+  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md)
+  returns) are now built on the vctrs package, which becomes a
+  dependency, so they keep their class in more places.
+  [`c()`](https://rdrr.io/r/base/c.html) with a coding first,
+  [`rep()`](https://rdrr.io/r/base/rep.html), and
+  [`unique()`](https://rdrr.io/r/base/unique.html) now return a coding
+  ([`c()`](https://rdrr.io/r/base/c.html) with a plain string first
+  still returns a plain character vector, as base R dispatches on the
+  first argument;
+  [`vctrs::vec_c()`](https://vctrs.r-lib.org/reference/vec_c.html)
+  returns a coding in either order). Before, they returned a plain
+  character vector, which
+  [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md),
+  and
+  [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
+  refused with the error `class(x) == "facs_coding" is not TRUE`.
+  dplyr’s `if_else()`, `coalesce()`, `case_when()`, and `bind_rows()`
+  now return a coding when a plain string is mixed with one; before,
+  they failed with “Can’t combine and ”. A plain string combined with a
+  coding, as in `c(x, "12 + au6")`, or assigned into one, as in
+  `x[2] <- "4"`, is read with
+  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md), so
+  it is cleaned (here to “6+12”) and checked, and an invalid string is
+  an error that names it. This includes base
+  [`rbind()`](https://rdrr.io/r/base/cbind.html) of data frames when the
+  first one holds the coding column. A number is read as a code number,
+  so `c(x, 4L)` adds “4” and `x[i] <- NA_real_` marks an event as not
+  coded. Before, [`rbind()`](https://rdrr.io/r/base/cbind.html) in that
+  order and `x[i] <- value` kept the class without checking the new
+  strings, so an invalid string such as “1+1” passed as a coding. Code
+  that put such strings into a coding now gets an error; to get `NA` for
+  them instead, read them first with `coding(value, error = FALSE)`. A
+  code not in `facs_codes`, such as 99, now gets the warning that
+  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md)
+  gives. Comparisons such as `x == "12+6"` read the other side with
+  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md), so
+  it is `TRUE` where `x` is “6+12”; a string that
+  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md)
+  refuses is compared as it is, so it matches no coding, and the result
+  keeps the names of `x`. Printing changed: a coding prints a header
+  line, `<facs_coding[n]>`, above its strings without quotes, with `NA`
+  shown as `<NA>`. Before, it printed quoted strings followed by a line
+  “FACS Coding”. In a tibble the column type shows as `<coding>`.
+  [`lapply()`](https://rdrr.io/r/base/lapply.html) over a named coding
+  keeps the names.
+
 - New
   [`columns_to_coding()`](https://jmgirard.github.io/facs/reference/columns_to_coding.md)
   turns tables with one row per event and one column per code back into
@@ -50,7 +148,7 @@
   [`coding()`](https://jmgirard.github.io/facs/reference/coding.md) 3.6
   s and 0.4 s;
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) 12.5 s and
-  0.4 s;
+  0.1 s;
   [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
   13.9 s and 0.2 s;
   [`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md)
@@ -60,7 +158,7 @@
   [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
   with two coders 379 s and 0.5 s.
   [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
-  with all 586 prototypes took 66 s for 10,000 codings and now takes 2.7
+  with all 586 prototypes took 66 s for 10,000 codings and now takes 3.3
   s for 100,000. For scale, one hour of video at 30 frames per second is
   108,000 frames. Tests compare the new code with copies of the old on
   3,000 random codings (400 for
@@ -191,7 +289,7 @@
   [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
   gives for stretches no event covers, pulled down averages of scores
   across events. With `output = "closest"` or `"exact"`, an `NA` coding
-  still gets an empty vector. Scores for coded events are the same.
+  still gets no scores. Scores for coded events are the same.
 
 - Errors from
   [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md),
@@ -263,7 +361,7 @@
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) on codings
   has its own page,
   [`?tidy.facs_coding`](https://jmgirard.github.io/facs/reference/tidy.facs_coding.md),
-  that describes the list of data frames it returns.
+  that describes the data frame it returns.
 
 - Several help pages are rewritten.
   [`?compare_to_prototypes`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)

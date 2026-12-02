@@ -44,8 +44,8 @@ library("facs")
 
 x <- coding(c(" 12B+ 1 +L2", "6+12C+25"))
 x
-#> [1] "1+L2+12B" "6+12C+25"
-#> FACS Coding
+#> <facs_coding[2]>
+#> [1] 1+L2+12B 6+12C+25
 
 my_scheme <- scheme(
   list(
