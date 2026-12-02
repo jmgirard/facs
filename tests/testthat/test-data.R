@@ -11,6 +11,23 @@ testthat::test_that("fig2002 disgust uses 25, not 15, with 9+16", {
   testthat::expect_false(any(grepl("(^|\\+)15\\+16(\\+|$)", codes)))
 })
 
+# test matsumoto2008 prototypes -------------------------------------------------
+testthat::test_that("matsumoto2008 surprise is 1+2+5 with 25, 26, or both (#26)", {
+  # Table 13.1 gives surprise as "1; 2; 5; 25 or 26"
+  codes <- as.character(
+    prototypes$code[
+      prototypes$source == "matsumoto2008" & prototypes$emotion == "surprise"
+    ]
+  )
+  testthat::expect_setequal(codes, c("1+2+5+25", "1+2+5+26", "1+2+5+25+26"))
+})
+
+testthat::test_that("no two prototypes repeat source, emotion, code, and special", {
+  key <- as.data.frame(prototypes)[c("source", "emotion", "code", "special")]
+  key$code <- as.character(key$code)
+  testthat::expect_false(any(duplicated(key)))
+})
+
 # test exported data sets ------------------------------------------------------
 testthat::test_that("the package exports the documented data sets only", {
   exported <- utils::data(package = "facs")$results[, "Item"]
