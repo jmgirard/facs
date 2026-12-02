@@ -7,6 +7,16 @@
   give "`x` must be a list." in place of "is.list(x) is not TRUE". Results
   are the same; only the messages change (#21).
 
+* A new article, "Emotion prototypes", at
+  <https://jmgirard.github.io/facs/articles/emotion-prototypes.html>, shows
+  how to compare codings to the configurations in `prototypes` with
+  `compare_to_prototypes()`. It describes the five sources, how to choose
+  the rows to compare to, how to read the scores and the `output` choices,
+  what the scheme and `uncoded` do with configurations that hold codes your
+  study did not code, and how to build your own configurations with
+  `expand_optional()`. "Get started" links to it from its section on
+  emotion prototypes. No function changed.
+
 * A new article, "Agreement between coders", at
   <https://jmgirard.github.io/facs/articles/coder-agreement.html>, explains
   specific agreement as `agree_description()` computes it and relates it to

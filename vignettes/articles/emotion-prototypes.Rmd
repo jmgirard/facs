@@ -1,0 +1,323 @@
+---
+title: "Emotion prototypes"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+Several published sources list the facial configurations they link to
+emotions. A configuration is a coding string that a source gives for an
+emotion, such as 6+12 for happiness. `compare_to_prototypes()` scores how
+closely each of your codings matches each configuration. This article
+describes the `prototypes` data that come with the package and its five
+sources, how to choose the rows to compare to, how to read the scores, what
+happens when a configuration holds codes your study did not code, and how to
+build your own configurations with `expand_optional()`. It covers occurrence
+only: the comparison uses code numbers and ignores letters, so intensity and
+side play no part. It expands on the "Comparing codings to emotion
+prototypes" section of the [Get started](facs.html) article, and it assumes
+you know coding strings, schemes, and `occurrence()` from there.
+
+```{r setup}
+library(facs)
+```
+
+## The prototypes data
+
+`prototypes` is a data frame with one row per configuration. Its columns are
+`source`, `emotion`, `emotion_type`, `config_num`, `config_type`, `code`, and
+`special`. The `source` column says which of the five sources a
+configuration comes from:
+
+```{r}
+table(prototypes$source)
+```
+
+Each source names its emotions in its own way, so the same emotion can have
+different names in different sources:
+
+```{r}
+happy <- prototypes$emotion %in% c("happy", "happiness", "joy")
+prototypes[happy, c("source", "emotion", "config_num", "code")]
+```
+
+du2014 and fig2002 say "happy", and cordaro2018, keltner2019, and
+matsumoto2008 say "happiness". matsumoto2008 lists both "happiness" and
+"joy", each as 6+12. To pick out one emotion across sources, you need to
+list all of its names, as above.
+
+du2014 has 21 emotions. `emotion_type` marks 6 of them as basic, such as
+"happy" and "sad", and 15 as compound. Most compound names join two basic
+emotions, as in "sadly.fearful", and three do not: "appalled", "hatred", and
+"awed". `emotion_type` is `NA` for the other sources.
+
+`config_num` tells apart the configurations of one emotion within one
+source, and `config_type` says what kind each one is:
+
+```{r}
+table(prototypes$source, prototypes$config_type)
+```
+
+du2014 gives each emotion some codes that are required and some that are
+optional, and the data list every combination. The first configuration of
+each emotion, with only the required codes, is its prototype, and the rest
+are variants that add optional codes to it. So du2014 has one prototype per
+emotion. For sad, the required codes are 4+15 and the optional codes are 1,
+6, 11, and 17, which gives 2^4^ = 16 configurations:
+
+```{r}
+sad <- prototypes[prototypes$source == "du2014" & prototypes$emotion == "sad", ]
+sad$code
+```
+
+fig2002 comes from Table 10-1 of the FACS Investigator's Guide (Ekman,
+Friesen, & Hager, 2002, p. 174), which lists prototypes for six emotions
+(surprise, fear, happy, sadness, disgust, and anger) and variants for four
+of them, all but happy and disgust.
+`config_type` keeps the table's labels. keltner2019 and matsumoto2008 give
+only prototypes, and every cordaro2018 configuration is labeled "ICP".
+
+The `special` column holds information a source gives that the comparison
+does not use. Some of it is behavior with no FACS code, such as "deep
+breath" and "fist in air" in cordaro2018 or "slouched posture, head on hand"
+in keltner2019. Some of it is a code's intensity or side, such as "5B",
+"U20", or "12CD" in fig2002. Because only code numbers are compared,
+configurations that differ only in `special` get the same score. In fig2002,
+for example, the first fear prototype and the first fear variant hold the
+same codes, and the variant adds that 20 is on one side only (U20):
+
+```{r}
+fear <- prototypes[prototypes$source == "fig2002" & prototypes$emotion == "fear", ]
+fear[c(1, 11), c("config_num", "config_type", "code", "special")]
+```
+
+## Choosing rows
+
+By default, `compare_to_prototypes()` compares each coding to all
+`r nrow(prototypes)` rows of `prototypes`, which gives `r nrow(prototypes)`
+scores per coding. To compare to one source, or to only its prototypes,
+give the `proto` argument those rows of `prototypes`. You can pick rows by
+`source`, `emotion`, and `config_type` with ordinary indexing.
+Here four codings are compared to the 21 du2014 prototypes:
+
+```{r}
+x <- coding(c("6+12+25", "1+2+5+26", "4+15+17", "1+4"))
+du <- prototypes[
+  prototypes$source == "du2014" & prototypes$config_type == "prototype",
+]
+r <- compare_to_prototypes(x, scheme_all_o, proto = du)
+```
+
+The examples in this section and the two after it use `scheme_all_o`, which covers
+every code, so that every configuration can be scored. The section on codes
+your study did not code explains why the scheme matters.
+
+The result is a list with one element per coding. Each element is a vector
+of scores named by emotion and `config_num`, as in `happy_1`. With
+`output = "all"`, the default, every element has the same names, so you can
+bind them into a matrix with one row per coding and one column per
+configuration. Here are its first four columns:
+
+```{r}
+round(do.call(rbind, r), 2)[, 1:4]
+```
+
+## Reading the scores
+
+The score is the Dice coefficient: twice the number of codes the coding and
+the configuration share, divided by the total number of codes in both. It is
+1 when they hold the same codes and 0 when they share none. The first
+coding, 6+12+25, shares 12 and 25 with `happy_1`, which is 12+25, so its
+score is 2 × 2 / (3 + 2) = 0.8. The fourth coding, 1+4, shares 1 and 4 with
+`fearful_1`, which is 1+4+20+25, so its score is 2 × 2 / (2 + 4) = 0.67.
+
+With `output = "closest"`, each element keeps only the configurations with
+the highest score:
+
+```{r}
+compare_to_prototypes(x, scheme_all_o, proto = du, output = "closest")
+```
+
+Ties keep every tied configuration. The second coding, 1+2+5+26, shares 3
+codes with each of three configurations, so all three score 0.75. Some
+du2014 prototypes hold the same codes, so they always tie. Both `sad_1` and
+`sadly.angry_1` are 4+15, and both `fearful_1` and `sadly.fearful_1` are
+1+4+20+25, so the third and fourth codings cannot tell them apart. The
+fourth coding also scores 0.67 with `sadly.surprised_1`, 1+4+25+26, which
+shares 1 and 4 with it as well.
+`"closest"` returns nothing for a coding whose best score is 0, since it
+shares no code with any configuration. With `output = "exact"`, each element
+keeps only the configurations that score 1, and none of these four codings
+has one.
+
+## Mixing sources
+
+When `proto` holds rows from more than one source, the source goes in front
+of each name. Here are the du2014 happy configurations and the keltner2019
+happiness configuration:
+
+```{r}
+two <- prototypes[
+  prototypes$emotion %in% c("happy", "happiness") &
+    prototypes$source %in% c("du2014", "keltner2019"),
+]
+two$code
+compare_to_prototypes(coding("6+12+25"), scheme_all_o, proto = two)
+```
+
+The coding matches the second du2014 configuration exactly. The keltner2019
+configuration, 6+7+12+25+26, holds all three of its codes and two more, so
+the score is 2 × 3 / (3 + 5) = 0.75.
+
+## Codes your study did not code
+
+A coding cannot show a code that was not coded. If your study coded only
+the 33 AUs, a coding never holds 53 (head up), even when the head went up.
+So a configuration that holds 53 cannot be scored fairly against your
+codings: a low score could mean the head did not go up or that nobody
+looked.
+
+`compare_to_prototypes()` uses the scheme's occurrence vector to find these
+configurations. du2014 and matsumoto2008 use only AUs, but three sources
+also use other codes. Most are head and eye positions:
+
+```{r}
+other <- c(19, 52:57, 61, 64, 85)
+facs_codes[facs_codes$number %in% other, c("number", "name")]
+```
+
+cordaro2018 uses 53, 54, 57, and 85. fig2002 uses 54 and 64. keltner2019
+uses all of them except 85. Take three keltner2019 configurations, and
+compare a coding to them with `scheme_aus_o`, which covers the 33 AUs:
+
+```{r}
+k <- prototypes[
+  prototypes$source == "keltner2019" &
+    prototypes$emotion %in% c("amusement", "happiness", "pride"),
+]
+k$code
+compare_to_prototypes(coding("6+12+25"), scheme_aus_o, proto = k)
+```
+
+By default (`uncoded = "warn"`), a configuration that holds a code outside
+the scheme gets an `NA` score, and a warning lists those codes. Amusement
+holds 53 and pride holds 53 and 64, so both are `NA`. With
+`uncoded = "error"`, the function stops instead, with the same list of
+codes.
+
+With `uncoded = "omit"`, the codes outside the scheme are dropped from the
+configurations before scoring, and a configuration left with no codes is
+dropped with a message:
+
+```{r}
+compare_to_prototypes(
+  coding(c("6+12+25", "6+7+12+25+26")),
+  scheme_aus_o,
+  proto = k,
+  uncoded = "omit"
+)
+```
+
+Pride had only 53 and 64, so it is gone. Without 53, amusement holds the
+same codes as happiness, so the two always get the same score, and a coding
+of 6+7+12+25+26 matches both exactly. `"omit"` compares your codings to a
+shortened configuration that the source did not give, so choose it
+knowingly.
+
+If you compare codings to all `r nrow(prototypes)` rows with
+`scheme_aus_o`, 46 configurations get `NA`. With `"omit"`, 3 are dropped:
+`cordaro2018_interest_1`, `keltner2019_pride_1`, and `keltner2019_shame_1`.
+
+Pass the scheme your study actually used. Then the warning tells you which
+configurations your data cannot speak to. Use `scheme_all_o` only if you
+coded every code.
+
+## Building your own configurations
+
+`proto` can be any data frame with the columns `code`, `emotion`, and
+`config_num`. An optional `source` column names the configurations when it
+holds more than one source. `expand_optional()` lists every combination of
+some required codes and some optional ones, from none of the optional codes
+to all of them, so there are 2^n^ combinations for n optional codes:
+
+```{r}
+expand_optional(required = c(6, 12), optional = c(7, 25))
+```
+
+One way to build the data frame is to make one data frame per emotion, with
+`config_num = seq_along(code)`, and combine them with `rbind()`:
+
+```{r}
+happy_codes <- expand_optional(required = c(6, 12), optional = c(7, 25))
+surprise_codes <- c("1+2+5+26", "1+2+5+27")
+my <- rbind(
+  data.frame(
+    emotion = "happy",
+    config_num = seq_along(happy_codes),
+    code = happy_codes
+  ),
+  data.frame(
+    emotion = "surprise",
+    config_num = seq_along(surprise_codes),
+    code = surprise_codes
+  )
+)
+my
+compare_to_prototypes(
+  coding(c("6+12+25", "1+2+5")),
+  scheme_aus_o,
+  proto = my,
+  output = "closest"
+)
+```
+
+The first coding matches `happy_3` exactly. The second shares 3 codes with
+each surprise configuration, so both score 2 × 3 / (3 + 4) = 0.86.
+
+Surprise is listed by hand because 26 and 27 cannot occur together. They
+are one of the pairs in `facs_exclusives`. `expand_optional(c(1, 2, 5),
+c(26, 27))` would include 1+2+5+26+27, and `compare_to_prototypes()` stops
+with an error that names that string:
+
+```{r, error = TRUE}
+bad <- expand_optional(c(1, 2, 5), c(26, 27))
+bad
+compare_to_prototypes(
+  coding("1+2+5"),
+  scheme_aus_o,
+  proto = data.frame(emotion = "surprise", config_num = 1:4, code = bad)
+)
+```
+
+To keep the other combinations, `coding(bad, error = FALSE)` sets the
+invalid strings to `NA`, which you can then drop. For "26 or 27 but not
+both", list the two configurations yourself, as above.
+
+You can also add your own configurations to some of the bundled ones. Take
+the columns `source`, `emotion`, `config_num`, and `code` from the rows of
+`prototypes` you want, give your data frame a `source` of its own, and bind
+them:
+
+```{r}
+mine <- data.frame(
+  source = "mine",
+  emotion = "happy",
+  config_num = 1,
+  code = "6+12"
+)
+du_happy <- prototypes[
+  prototypes$source == "du2014" & prototypes$emotion == "happy",
+  c("source", "emotion", "config_num", "code")
+]
+both <- rbind(du_happy, mine)
+compare_to_prototypes(coding("6+12"), scheme_aus_o, proto = both)
+```
+
+## References
+
+Ekman, P., Friesen, W. V., & Hager, J. C. (2002). *Facial action coding
+system: Investigator's guide*. Research Nexus.
