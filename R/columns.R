@@ -15,23 +15,33 @@
 #' `occurrence` column is in the coding when its `intensity` cell is above 0,
 #' and a code with neither column when its `asymmetry` cell holds a letter.
 #' The `intensity` cell then gives the code's intensity letter, and the
-#' `asymmetry` cell its prefix letter. A cell that contradicts this is an
-#' error that names its rows: an intensity above 0 or a prefix letter for a
-#' code that is not in the coding, or an intensity of 0 for a code that
-#' `occurrence` marks present.
+#' `asymmetry` cell its prefix letter. Cells that contradict each other are an
+#' error that names their rows:
 #'
-#' An `NA` cell adds nothing to the coding, so a code that is `NA` in
-#' `occurrence` is left out, a code present with an `NA` intensity has no
-#' intensity letter, and one with an `NA` asymmetry has no prefix. A row that
-#' is `NA` in every column becomes an `NA` coding, which marks an event that
-#' was not coded. These match what [occurrence()] and its siblings write: `NA`
-#' for an uncoded event and for codes that a visibility code hides, and `NA`
-#' intensity for a code coded without an intensity letter. A row with no code
-#' in its coding, and not `NA` in every column, gets `fill`.
+#' * an `intensity` above 0 where `occurrence` is 0 or `NA`,
+#' * an `intensity` of 0 where `occurrence` is 1, or
+#' * an `asymmetry` letter for a code that is not in the coding.
+#'
+#' An `NA` cell adds nothing to the coding. A code that is `NA` in
+#' `occurrence` is left out, a code that is in the coding with an `NA`
+#' intensity has no intensity letter, and one with an `NA` asymmetry has no
+#' prefix. A row that is `NA` in every column becomes an `NA` coding, which
+#' marks an event that was not coded. This matches what [occurrence()] and its
+#' siblings write: `NA` for an uncoded event and for the codes a visibility
+#' code hides, and an `NA` intensity for a code coded without an intensity
+#' letter. A row that has no code in its coding, and is not `NA` in every
+#' column, gets `fill`.
 #'
 #' The strings are then read with [coding()], so its checks apply: for
 #' example, a row with both 26 and 27 is an error, or `NA` with
-#' `error = FALSE`.
+#' `error = FALSE`. These errors name `columns_to_coding()` rather than
+#' `coding()`.
+#'
+#' A round trip gives back the codings. For a `facs_coding` object `x` and
+#' `s <- scheme_full`,
+#' `columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))`
+#' returns `x`, except that a code written with an S prefix comes back
+#' without it, and a code not in [facs_codes] has no column and is lost.
 #'
 #' @param occurrence,intensity,asymmetry Matrices or data frames with one row
 #'   per event and one column per code, all with the same number of rows. Any
@@ -41,20 +51,22 @@
 #'     as `TRUE` and `FALSE`.
 #'   * `intensity` cells are whole numbers from 0 (absent) to 5, where 1 to 5
 #'     stand for the intensity letters A to E, or the strings `"0"` and `"A"`
-#'     to `"E"`, as [intensity()] writes them, or `NA`. Other numbers, such
-#'     as the continuous intensities some software estimates, are an error:
-#'     round or threshold them first.
+#'     to `"E"`, as `intensity(type = "character")` writes them, or `NA`.
+#'     Other numbers, such as the continuous intensities some software
+#'     estimates, are an error. The package does not choose a threshold for
+#'     you, so round or threshold them first.
 #'   * `asymmetry` cells are prefix letters from [facs_prefixes], `"S"`, or
 #'     `NA`. `"S"` gives no prefix, since [asymmetry()] writes `"S"` for a
 #'     code coded without one.
 #' @param fill The coding given to a row with no code in its coding: `"0"`
-#'   (neutral, the default) or `NA` (uncoded).
+#'   (neutral, the default) or `NA` (uncoded). Any other value is an error.
 #' @param error If `TRUE` (the default), a row that [coding()] finds invalid
 #'   is an error. If `FALSE`, it is reported in a message and set to `NA`.
 #' @return An object of class `facs_coding`, like the output of [coding()],
 #'   with one coding per row.
 #' @seealso [occurrence()], [intensity()], and [asymmetry()] for the reverse.
 #' @examples
+#' # The matrices from occurrence() and its siblings give back the codings
 #' x <- coding(c("1+2+L12C", "12", NA))
 #' s <- scheme(list(occurrence = c(1, 2, 12), intensity = 12, asymmetry = 12))
 #' columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))

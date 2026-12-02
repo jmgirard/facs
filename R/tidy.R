@@ -130,6 +130,8 @@ find_matches <- function(x, pattern) {
 #' @param type For `intensity()`, either `"numerical"` (the default) or
 #'   `"character"`.
 #' @return A matrix with one row per element of `x`.
+#' @seealso [columns_to_coding()] to turn these matrices, or other tables with
+#'   one column per code, back into codings.
 #' @references Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
 #'   action coding system: The manual. Research Nexus.
 #' @examples

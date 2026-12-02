@@ -1,5 +1,44 @@
 # facs (development version)
 
+* New `columns_to_coding()` turns tables with one row per event and one
+  column per code back into codings. It is the reverse of `occurrence()`,
+  `intensity()`, and `asymmetry()`, and reads their matrices or a spreadsheet
+  with columns such as AU01 and AU02, taking each column's code number from
+  its name. So `columns_to_coding(intensity = data.frame(AU06 = c(0, 2),
+  AU12 = c(0, 3)))` gives "0" and "6B+12C". Intensities must be whole numbers
+  from 0 to 5; continuous intensities are an error and need to be rounded or
+  thresholded first. For codings `x` and `s <- scheme_full`,
+  `columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))`
+  gives back `x`, except that an S prefix is dropped. On 100,000 rows with
+  all 73 codes in each of the three tables, it takes about 3 seconds.
+  `?columns_to_coding` describes how cells are read, including `NA` cells and
+  cells that contradict each other.
+
+* `coding()` now drops an "AU" or "AD" label before a code number, so
+  "AU1+AU12B+AD19" reads as "1+12B+19" and "au 6 + au12" as "6+12". Before,
+  these strings were invalid. `check_coding()`, which does no cleaning, still
+  returns `FALSE` for "AU12".
+
+* `coding()`, `tidy()`, `occurrence()`, `intensity()`, `asymmetry()`,
+  `agree_description()`, and `compare_to_prototypes()` are faster, because
+  they now work on all codings at once instead of one at a time. Times on
+  100,000 codings, before and after: `coding()` 3.6 s and 0.4 s; `tidy()`
+  12.5 s and 0.4 s; `occurrence()` 13.9 s and 0.2 s; `intensity()` 14.8 s and
+  0.1 s; `asymmetry()` 14.0 s and 0.1 s; `agree_description()` with two
+  coders 379 s and 0.5 s. `compare_to_prototypes()` with all 586 prototypes
+  took 66 s for 10,000 codings and now takes 2.7 s for 100,000. For scale,
+  one hour of video at 30 frames per second is 108,000 frames. Tests compare
+  the new code with copies of the old on thousands of random codings and
+  find the same results, apart from the three changes in the next item.
+
+* Three results change in small ways. `intensity(type = "character")` now
+  always returns a character matrix; before, when no row held a scheme code
+  and no row was `NA`, it returned a numeric matrix of 0. A code written with
+  a leading zero, such as "01" or "L01B", now counts as code 1 in
+  `occurrence()`, `intensity()`, and `asymmetry()`; before, it got no column.
+  `coding()` now counts "1+01" and "0+00" as repeating a code number and
+  refuses them; before, it accepted them.
+
 * `coding()` now matches mutually exclusive codes (the pairs in
   `facs_exclusives`) by code number, so a prefix or intensity letter in the
   string no longer lets a pair through, unless the table's entry carries a

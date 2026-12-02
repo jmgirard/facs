@@ -21,16 +21,17 @@ of them may be \code{NULL}, but not all three.
 as \code{TRUE} and \code{FALSE}.
 \item \code{intensity} cells are whole numbers from 0 (absent) to 5, where 1 to 5
 stand for the intensity letters A to E, or the strings \code{"0"} and \code{"A"}
-to \code{"E"}, as \code{\link[=intensity]{intensity()}} writes them, or \code{NA}. Other numbers, such
-as the continuous intensities some software estimates, are an error:
-round or threshold them first.
+to \code{"E"}, as \code{intensity(type = "character")} writes them, or \code{NA}.
+Other numbers, such as the continuous intensities some software
+estimates, are an error. The package does not choose a threshold for
+you, so round or threshold them first.
 \item \code{asymmetry} cells are prefix letters from \link{facs_prefixes}, \code{"S"}, or
 \code{NA}. \code{"S"} gives no prefix, since \code{\link[=asymmetry]{asymmetry()}} writes \code{"S"} for a
 code coded without one.
 }}
 
 \item{fill}{The coding given to a row with no code in its coding: \code{"0"}
-(neutral, the default) or \code{NA} (uncoded).}
+(neutral, the default) or \code{NA} (uncoded). Any other value is an error.}
 
 \item{error}{If \code{TRUE} (the default), a row that \code{\link[=coding]{coding()}} finds invalid
 is an error. If \code{FALSE}, it is reported in a message and set to \code{NA}.}
@@ -56,25 +57,37 @@ A code is in a row's coding when its \code{occurrence} cell is 1. A code with no
 \code{occurrence} column is in the coding when its \code{intensity} cell is above 0,
 and a code with neither column when its \code{asymmetry} cell holds a letter.
 The \code{intensity} cell then gives the code's intensity letter, and the
-\code{asymmetry} cell its prefix letter. A cell that contradicts this is an
-error that names its rows: an intensity above 0 or a prefix letter for a
-code that is not in the coding, or an intensity of 0 for a code that
-\code{occurrence} marks present.
+\code{asymmetry} cell its prefix letter. Cells that contradict each other are an
+error that names their rows:
+\itemize{
+\item an \code{intensity} above 0 where \code{occurrence} is 0 or \code{NA},
+\item an \code{intensity} of 0 where \code{occurrence} is 1, or
+\item an \code{asymmetry} letter for a code that is not in the coding.
+}
 
-An \code{NA} cell adds nothing to the coding, so a code that is \code{NA} in
-\code{occurrence} is left out, a code present with an \code{NA} intensity has no
-intensity letter, and one with an \code{NA} asymmetry has no prefix. A row that
-is \code{NA} in every column becomes an \code{NA} coding, which marks an event that
-was not coded. These match what \code{\link[=occurrence]{occurrence()}} and its siblings write: \code{NA}
-for an uncoded event and for codes that a visibility code hides, and \code{NA}
-intensity for a code coded without an intensity letter. A row with no code
-in its coding, and not \code{NA} in every column, gets \code{fill}.
+An \code{NA} cell adds nothing to the coding. A code that is \code{NA} in
+\code{occurrence} is left out, a code that is in the coding with an \code{NA}
+intensity has no intensity letter, and one with an \code{NA} asymmetry has no
+prefix. A row that is \code{NA} in every column becomes an \code{NA} coding, which
+marks an event that was not coded. This matches what \code{\link[=occurrence]{occurrence()}} and its
+siblings write: \code{NA} for an uncoded event and for the codes a visibility
+code hides, and an \code{NA} intensity for a code coded without an intensity
+letter. A row that has no code in its coding, and is not \code{NA} in every
+column, gets \code{fill}.
 
 The strings are then read with \code{\link[=coding]{coding()}}, so its checks apply: for
 example, a row with both 26 and 27 is an error, or \code{NA} with
-\code{error = FALSE}.
+\code{error = FALSE}. These errors name \code{columns_to_coding()} rather than
+\code{coding()}.
+
+A round trip gives back the codings. For a \code{facs_coding} object \code{x} and
+\code{s <- scheme_full},
+\code{columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))}
+returns \code{x}, except that a code written with an S prefix comes back
+without it, and a code not in \link{facs_codes} has no column and is lost.
 }
 \examples{
+# The matrices from occurrence() and its siblings give back the codings
 x <- coding(c("1+2+L12C", "12", NA))
 s <- scheme(list(occurrence = c(1, 2, 12), intensity = 12, asymmetry = 12))
 columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))
