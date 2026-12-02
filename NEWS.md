@@ -1,5 +1,70 @@
 # facs (development version)
 
+* `tidy()` on codings now returns one data frame with one row per code, in
+  the order of the codings and of the codes within each coding. Its columns
+  are `event` (the position of the coding in `x`), `number` (the code number,
+  as an integer), `prefix` (a prefix letter such as "L", or `NA`), and
+  `intensity` (a letter from A to E, or `NA`). An `NA` coding, for an event
+  that was not coded, gets one row that is `NA` in all but `event`, so every
+  event appears. So `tidy(coding(c("1+2+L12C", NA)))` has four rows: codes 1,
+  2, and 12 for event 1, and one `NA` row for event 2. Names on `x` are not
+  kept. Before, `tidy()` returned a list the same length as `x`, with one
+  small data frame per coding and three character columns: `occurrence` (the
+  code number as a string, as in "12"), `intensity`, and `asymmetry` (the
+  prefix letter). Code written for the list can get one data frame per coding
+  with `d <- tidy(x)` and `split(d, d$event)`, and needs `number` in place of
+  `occurrence` and `prefix` in place of `asymmetry`.
+
+* `compare_to_prototypes()` now returns one data frame with one row per
+  coding and configuration, in the order of the codings and then of the rows
+  of `proto`, keeping the rows that `output` asks for. Its columns are
+  `event` (the position of the coding in `x`), `source`, `emotion`, and
+  `config_num`, copied from the configuration's row of `proto` (`source` is
+  `NA` when `proto` has no `source` column), and `score`, the Dice
+  coefficient. `output = "exact"` keeps the rows that score 1, and
+  `"closest"` keeps each coding's highest-scoring rows: all of them when
+  there is a tie, and none when the best score is 0. An `NA` coding scores
+  `NA` on every configuration with `output = "all"` and has no rows with
+  `"exact"` or `"closest"`. Names on `x` are not kept. Before, it returned a
+  list the same length as `x`, each element a vector of scores named by
+  emotion and `config_num`, as in "happy_1", with the source in front
+  ("du2014_happy_1") when `proto` held more than one source. Code written for
+  the list can pick out rows of a result `r` with `event`, `source`,
+  `emotion`, and `config_num`, as in `r[r$event == 1, ]`. With
+  `output = "all"`, `matrix(r$score, nrow = length(x), byrow = TRUE)` gives
+  the matrix that binding the old list with `do.call(rbind, ...)` gave, with
+  one row per coding and one column per row of `proto`. The message from
+  `uncoded = "omit"` still names dropped configurations in the old style, as
+  in `cordaro2018_interest_1`. With
+  100,000 codings of one to three codes each and all 586 prototypes, the
+  result has 58.6 million rows and takes 1.8 GB, where the list took 5.3 GB,
+  and the function takes 4.6 s, where it took 3.7 s on the same computer.
+
+* Codings (what `coding()` returns) are now built on the vctrs package, which
+  becomes a dependency, so they keep their class in more places. `c()`,
+  `rep()`, and `unique()` now return a coding. Before, they returned a plain
+  character vector, which `occurrence()`, `intensity()`, `asymmetry()`, and
+  `compare_to_prototypes()` refused with the error
+  `class(x) == "facs_coding" is not TRUE`. dplyr's `if_else()`,
+  `coalesce()`, `case_when()`, and `bind_rows()` now return a coding when a
+  plain string is mixed with one; before, they failed with "Can't combine
+  <facs_coding> and <character>". A plain string combined with a coding, as
+  in `c(x, "12 + au6")`, or assigned into one, as in `x[2] <- "4"`, is read
+  with `coding()`, so it is cleaned (here to "6+12") and checked, and an
+  invalid string is an error that names it. This includes base `rbind()` of
+  data frames. Before, `rbind()` and `x[i] <- value` kept the class without
+  checking the new strings, so an invalid string such as "1+1" passed as a
+  coding.
+  Code that put such strings into a coding now gets an error; to get `NA` for
+  them instead, read them first with `coding(value, error = FALSE)`. A code
+  not in `facs_codes`, such as 99, now gets the warning that `coding()`
+  gives. `x == "12+6"` also reads the string with `coding()`, so it is `TRUE`
+  where `x` is "6+12". Printing changed: a coding prints a header line,
+  `<facs_coding[n]>`, above its strings without quotes, with `NA` shown as
+  `<NA>`. Before, it printed quoted strings followed by a line "FACS Coding".
+  In a tibble the column type shows as `<coding>`. `lapply()` over a named
+  coding keeps the names.
+
 * New `columns_to_coding()` turns tables with one row per event and one column
   per code back into codings. It is the reverse of `occurrence()`,
   `intensity()`, and `asymmetry()`, and reads their matrices or a spreadsheet
@@ -27,11 +92,11 @@
   they now parse all codings together and do their counting with vector and
   matrix operations instead of a loop over codings. Times on 100,000 codings
   of one to three codes each, before and after (times depend on the computer
-  and the codings): `coding()` 3.6 s and 0.4 s; `tidy()` 12.5 s and 0.4 s;
+  and the codings): `coding()` 3.6 s and 0.4 s; `tidy()` 12.5 s and 0.1 s;
   `occurrence()` 13.9 s and 0.2 s; `intensity()` 14.8 s and 0.1 s;
   `asymmetry()` 14.0 s and 0.1 s; `agree_description()` with two coders 379 s
   and 0.5 s. `compare_to_prototypes()` with all 586 prototypes took 66 s for
-  10,000 codings and now takes 2.7 s for 100,000. For scale, one hour of video
+  10,000 codings and now takes 3.3 s for 100,000. For scale, one hour of video
   at 30 frames per second is 108,000 frames. Tests compare the new code with
   copies of the old on 3,000 random codings (400 for `agree_description()` and
   300 for `compare_to_prototypes()`) and find the same results, apart from the
@@ -113,8 +178,8 @@
   event that shares no code with any configuration, so uncoded events, such
   as the `NA` bins that `events_to_bins()` gives for stretches no event
   covers, pulled down averages of scores across events. With
-  `output = "closest"` or `"exact"`, an `NA` coding still gets an empty
-  vector. Scores for coded events are the same.
+  `output = "closest"` or `"exact"`, an `NA` coding still gets no scores.
+  Scores for coded events are the same.
 
 * Errors from `events_to_bins()`, `bins_to_events()`, `align_bins()`,
   `coding()`, and `scheme()` now name the function you called, as in
@@ -160,7 +225,7 @@
   The README is shorter and links to Get started and the function reference,
   which now groups the help pages by task. `?facs` opens a package help page,
   and `tidy()` on codings has its own page, `?tidy.facs_coding`, that
-  describes the list of data frames it returns.
+  describes the data frame it returns.
 
 * Several help pages are rewritten. `?compare_to_prototypes` explains the
   Dice coefficient score and the `uncoded` and `output` arguments, and has
