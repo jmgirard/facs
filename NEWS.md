@@ -2,7 +2,7 @@
 
 * `coding()` now refuses an intensity letter (A to E) on 0 (neutral), on the
   visibility codes 70 to 73 (brows and forehead, eyes, lower face, or entire
-  face not visible), and on 74 (unscorable), with or without a prefix letter,
+  face not visible) with or without a prefix letter, and on 74 (unscorable),
   as in "0C", "74B", or "L70B". These codes say that no action was seen or
   that the face could not be seen, so there is no action to give a strength
   to. `coding()` gives an error for such strings, or `NA` and a message with
@@ -10,8 +10,7 @@
   and `columns_to_coding()` give the same error. Before, they were accepted.
 
 * `coding()` now gives a warning when a code that the FACS Manual does not
-  score for intensity has an intensity letter, and keeps the string as
-  written. These codes are 45 and 46 (pp. 39–40), 63 and 64 (p. 344), and 68,
+  score for intensity has an intensity letter, and keeps the letter. These codes are 45 and 46 (pp. 39–40), 63 and 64 (p. 344), and 68,
   69, and 83 (pp. 321, 323), with or without a prefix letter, and 57, 59, and
   60 only with the prefix M (p. 340), since 57 without M (head forward) may
   have an intensity. The warning lists the codes, so
@@ -21,8 +20,8 @@
   give 45 an intensity, and tables of such ratings passed to
   `columns_to_coding()` keep working. `events_to_bins()`, `bins_to_events()`,
   `align_bins()`, and `columns_to_coding()` give the warning once per call,
-  with their own name in it. Before, these strings were accepted without a
-  message.
+  with their own name in it. Before, these strings were accepted with no
+  message about intensity.
 
 * `scheme_full`, `scheme_all_oi`, `scheme_aus_oia`, and `scheme_aus_oi` no
   longer list 0, 45, 46, 63, 64, 68, 69, 70 to 74, or 83 for intensity, so

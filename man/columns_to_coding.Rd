@@ -87,9 +87,9 @@ A round trip gives back the codings. For a \code{facs_coding} object \code{x} an
 \code{columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))}
 returns the same codings as \code{x}, without its names, except that a code
 written with an S prefix comes back without it, a code not in
-\link{facs_codes} has no column and is lost, and an intensity letter on a code
-that the FACS Manual does not score for intensity (see \code{\link[=coding]{coding()}}) has no
-\code{intensity} column and is lost.
+\link{facs_codes} has no column and is lost, and an intensity letter on 45, 46,
+63, 64, 68, 69, or 83 is lost, since \code{scheme_full} has no \code{intensity}
+column for them.
 }
 \examples{
 # The matrices from occurrence() and its siblings give back the codings

@@ -154,7 +154,7 @@ validate_coding <- function(x, error = TRUE, warn = TRUE,
 #' that hold them are kept unless they are invalid for another reason.
 #' Likewise, an intensity letter on a code that the FACS Manual does not score
 #' for intensity gives a warning that lists those codes, and the strings are
-#' kept: 45 and 46 (pp. 39--40), 63 and 64 (p. 344), 68, 69, and 83 (pp. 321,
+#' kept unless they are invalid for another reason: 45 and 46 (pp. 39--40), 63 and 64 (p. 344), 68, 69, and 83 (pp. 321,
 #' 323), and 57, 59, and 60 with the prefix M (p. 340). Software that rates
 #' blinks, for example, may give 45 an intensity.
 #'
