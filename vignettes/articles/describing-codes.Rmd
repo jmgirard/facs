@@ -105,7 +105,8 @@ bins <- events_to_bins(ev, width = 0.5, fill = "0")
 describe_codes(bins, my_scheme)
 ```
 
-Each bin counts once toward `n` and `present`. When all bins have
+Each bin is read as one coding: it counts toward `n` when the code could be
+scored in it, and toward `present` when it holds the code. When all bins have
 the same width, `rate` is the share of the scored time. The two bins coded 72 hide AU 12,
 so 12 has `n` 14 where the other codes have 16.
 
@@ -187,7 +188,8 @@ letter, which gives the row with `intensity` `NA`. `share` is
 `count / present`, so it is out of the bins that hold the code, not all
 the bins. In `describe_intensity()`, every letter from A to E gets a row, even
 with `count` 0. `describe_asymmetry()` gives rows only for the prefixes the
-code was scored with. None of the bins has a prefix, and a code without a prefix counts as S
+code was scored with somewhere in the data, so with `by_id = TRUE` a video
+can have a prefix row with `count` 0. None of the bins has a prefix, and a code without a prefix counts as S
 (symmetrical), so all nine bins are S. Letters are counted bin by bin, so
 in an event that goes from B to C, the B bins count toward B and the C bins
 toward C.

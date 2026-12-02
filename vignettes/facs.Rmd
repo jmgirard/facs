@@ -286,8 +286,9 @@ article explains specific agreement and each part of the summary in more
 detail, with three coders, missing codings, and bins. It also covers
 `agree_intensity()`, which measures agreement on intensity letters,
 `agree_timing()`, which measures agreement on when events start and stop,
-and the `match_intensity` argument of `agree_description()`, which counts a
-code as a disagreement when the coders give it different intensity letters,
+and the `match_intensity` argument of `agree_description()`. For a code in
+both the scheme's occurrence and intensity vectors, `match_intensity = TRUE`
+counts a disagreement when the coders give it different intensity letters,
 or when only one of them gives it a letter.
 
 ## Comparing codings to emotion prototypes
