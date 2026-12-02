@@ -224,22 +224,23 @@ compare_to_prototypes(
 
 Pride had only 53 and 64, so it is gone. Without 53, amusement holds the
 same codes as happiness, so the two always get the same score, and a coding
-of 6+7+12+25+26 matches both exactly. `"omit"` compares your codings to a
-shortened configuration that the source did not give, so choose it
-knowingly.
+of 6+7+12+25+26 matches both exactly. `"omit"` compares your codings to
+shortened configurations, which can match one another or match nothing the
+source gave, so choose it knowingly.
 
 If you compare codings to all `r nrow(prototypes)` rows with
 `scheme_aus_o`, 46 configurations get `NA`. With `"omit"`, 3 are dropped:
 `cordaro2018_interest_1`, `keltner2019_pride_1`, and `keltner2019_shame_1`.
 
-Pass the scheme your study actually used. Then the warning tells you which
-configurations your data cannot speak to. Use `scheme_all_o` only if you
-coded every code.
+Pass the scheme your study actually used. Then the warning lists the codes
+your data cannot show, and with `output = "all"` the `NA` scores mark the
+configurations that hold them. Use `scheme_all_o` only if you coded every
+code.
 
 ## Building your own configurations
 
 `proto` can be any data frame with the columns `code`, `emotion`, and
-`config_num`. An optional `source` column names the configurations when it
+`config_num`, as long as each `code` is a valid coding string. An optional `source` column names the configurations when it
 holds more than one source. `expand_optional()` lists every combination of
 some required codes and some optional ones, from none of the optional codes
 to all of them, so there are 2^n^ combinations for n optional codes:
