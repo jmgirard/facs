@@ -1,7 +1,7 @@
 # ekman2002
 
 Citation: Ekman, P., Friesen, W. V., & Hager, J. C. (2002). *Facial action coding system: The manual* and *Facial action coding system: Investigator's guide*. Research Nexus. The shelf entry is the whole 2002 CD-ROM folder (both volumes, example and practice images and videos, and a prototype figure), linked from OneDrive rather than copied.
-Read: on 2026-12-01, the Manual's contents (pp. i–iii), its AU 16 section (pp. 113–117), and its 9+16+25 section (pp. 121–125), and the Investigator's Guide's contents (pp. i–ii) and Chapter 12 (pp. 173–175); on 2026-12-01, the Manual's visibility codes section (p. 322) and its Chapter 10 scoring rules for codes 0 and 70–74 (p. 350); on 2026-12-01, the Head Turn section on one-sided visibility codes (p. 331) and the Score Sheet's list of codes by area (p. 513, per the contents); on 2026-12-01, the Investigator's Guide's Chapter 2 sections A to G on reliability (pp. 15–19); on 2026-12-01, the Manual's description of alternative scores (p. 12), Table 2-3 (p. 71), Table 7-4 (p. 293), and Appendix IV, the Master Table of Alternative AUs (pp. 455–456); the rest is unread.
+Read: on 2026-12-01, the Manual's contents (pp. i–iii), its AU 16 section (pp. 113–117), and its 9+16+25 section (pp. 121–125), and the Investigator's Guide's contents (pp. i–ii) and Chapter 12 (pp. 173–175); on 2026-12-01, the Manual's visibility codes section (p. 322) and its Chapter 10 scoring rules for codes 0 and 70–74 (p. 350); on 2026-12-01, the Head Turn section on one-sided visibility codes (p. 331) and the Score Sheet's list of codes by area (p. 513, per the contents); on 2026-12-01, the Investigator's Guide's Chapter 2 sections A to G on reliability (pp. 15–19); on 2026-12-01, the Manual's description of alternative scores (p. 12), Table 2-3 (p. 71), Table 7-4 (p. 293), and Appendix IV, the Master Table of Alternative AUs (pp. 455–456); on 2026-12-02, the Investigator's Guide's Chapter 2 sections A (p. 15), J (p. 21), and M (pp. 23–24); the rest is unread.
 
 ## Taken from it
 
@@ -29,3 +29,8 @@ Read: on 2026-12-01, the Manual's contents (pp. i–iii), its AU 16 section (pp.
 - 16 @ B28 allows 16+25+28 when the 28 is in the upper lip only (Manual, pp. 293, 455).
 - 22 @ 28 applies when the two involve the same lip, and 22+28 may be scored when they are on different lips (Manual, pp. 293, 455).
 - The table gives no exception for actions on opposite sides of the face (Manual, pp. 455–456).
+- The Guide's reliability study treats description (which AUs) and location (when an action starts and stops, to the video frame) as two separate reliability questions (Investigator's Guide, p. 15).
+- In the study, exact agreement on intensity was reached on 55% of the scores of the intensity-scored AUs, and about half the disagreements were one-level differences (Investigator's Guide, p. 21).
+- Recomputing the agreement ratios with a difference in intensity counted as a total disagreement gave a mean of .778 across coders and events, against .822 when intensity was ignored (Investigator's Guide, p. 21).
+- Location agreement was reported as the percent of events whose beginning agreed within 1/10 and 1/2 second, whose end agreed within 1/10 and 1/2 second, and whose beginning and end both agreed within 1 and 2 seconds (Investigator's Guide, p. 24, Table 2-4).
+- That percent used as its denominator the total events scored by both coders, including events seen by only one (Investigator's Guide, p. 24).
