@@ -116,7 +116,11 @@ IDs, and the counts summed over IDs equal the counts with
 ## See also
 
 [`cooccur_codes()`](https://jmgirard.github.io/facs/reference/cooccur_codes.md)
-for how often codes occur together, and
+for how often codes occur together,
+[`describe_intensity()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
+and
+[`describe_asymmetry()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
+for how often each code has each intensity letter and prefix, and
 [`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
 for each event's codes.
 

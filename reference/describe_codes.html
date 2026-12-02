@@ -112,18 +112,18 @@ all of that code's counts, so <code>n</code> is the number of events where the c
 could be scored.</p>
 <p>With codings, each coding is one event, such as one photo or clip. So
 <code>events</code> equals <code>present</code>, and the duration columns are <code>NA</code>.</p>
-<p>With bins, each bin is one unit for <code>n</code>, <code>present</code>, and <code>rate</code>, so <code>rate</code>
-is the share of the scored bins that hold the code. For bins of one width,
-as <code><a href="events_to_bins.html">events_to_bins()</a></code> makes them, this is the share of the scored time.
-<code>events</code> counts runs of bins instead. An event is a run of consecutive bins
-that hold the code number, ignoring prefix and intensity letters, so
-<code>"12B"</code> followed by <code>"12C"</code> is one event, unlike in <code><a href="events_to_bins.html">bins_to_events()</a></code>,
-which splits a run where a letter changes. A run ends at a bin without the code, at a bin where the
-code is <code>NA</code>, or at a gap between bins (a bin whose <code>start</code> is not the
+<p>With bins, each bin is one unit for <code>n</code>, <code>present</code>, and <code>rate</code>, so <code>rate</code> is
+the share of the scored bins that hold the code. For bins of one width, as
+<code><a href="events_to_bins.html">events_to_bins()</a></code> makes them, this is the share of the scored time. <code>events</code>
+counts runs of bins instead. An event is a run of consecutive bins that hold
+the code number, ignoring prefix and intensity letters, so <code>"12B"</code> followed
+by <code>"12C"</code> is one event, unlike in <code><a href="events_to_bins.html">bins_to_events()</a></code>, which splits a run
+where a letter changes. A run ends at a bin without the code, at a bin where
+the code is <code>NA</code>, or at a gap between bins (a bin whose <code>start</code> is not the
 previous bin's <code>stop</code>, or a skipped frame number). Runs never join across
-IDs, even when <code>by_id = FALSE</code> pools them. The bins are sorted by ID and
-time first, so the order of the rows does not matter, and bins that
-overlap within an ID are an error.</p>
+IDs, even when <code>by_id = FALSE</code> pools them. The bins are sorted by ID and time
+first, so the order of the rows does not matter, and bins that overlap within
+an ID are an error.</p>
 <p>An event's duration is its length in the unit of the bins: from the
 <code>start</code> of its first bin to the <code>stop</code> of its last, or its number of
 frames, counting both the onset and offset frames as <code><a href="events_to_bins.html">events_to_bins()</a></code>
@@ -142,8 +142,10 @@ IDs equal the counts with <code>by_id = FALSE</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="cooccur_codes.html">cooccur_codes()</a></code> for how often codes occur together, and
-<code><a href="occurrence.html">occurrence()</a></code> for each event's codes.</p></div>
+    <div class="dont-index"><p><code><a href="cooccur_codes.html">cooccur_codes()</a></code> for how often codes occur together,
+<code><a href="describe_intensity.html">describe_intensity()</a></code> and <code><a href="describe_intensity.html">describe_asymmetry()</a></code> for how often each
+code has each intensity letter and prefix, and <code><a href="occurrence.html">occurrence()</a></code> for each
+event's codes.</p></div>
     </div>
 
     <div class="section level2">

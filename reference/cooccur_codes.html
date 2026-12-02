@@ -95,12 +95,12 @@ which is <code>NA</code> when there are no such events.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>x</code> is read as in <code><a href="describe_codes.html">describe_codes()</a></code>: codings, one per event, or a data
-frame of bins, where each bin counts once, as in <code>n</code> and <code>present</code> there. Each event's occurrence of a
-code is read as in <code><a href="occurrence.html">occurrence()</a></code>, and an event where either code of a
-pair is <code>NA</code>, because the coding is <code>NA</code> or a visibility code hides the
-code, is left out of that pair's counts. For bins of one width, <code>rate</code> is
-the share of the scored time when both codes are present.</p>
+    <p><code>x</code> is read as in <code><a href="describe_codes.html">describe_codes()</a></code>: codings, one per event, or a data frame
+of bins, where each bin counts once, as in <code>n</code> and <code>present</code> there. Each
+event's occurrence of a code is read as in <code><a href="occurrence.html">occurrence()</a></code>, and an event where
+either code of a pair is <code>NA</code>, because the coding is <code>NA</code> or a visibility
+code hides the code, is left out of that pair's counts. For bins of one
+width, <code>rate</code> is the share of the scored time when both codes are present.</p>
 <p>The result has one row per ordered pair of different codes, so each pair
 appears twice, as 1 then 12 and as 12 then 1. <code>n</code> and <code>both</code> are the same
 for both orders, but <code>conditional</code> can differ. For 1 then 12, it is the share

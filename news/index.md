@@ -198,6 +198,32 @@
   then 6 has 0.5. A scheme that lists a code twice in `occurrence` is an
   error in both functions.
 
+- New
+  [`describe_intensity()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
+  and
+  [`describe_asymmetry()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
+  count how often each code in `scheme$intensity` was scored with each
+  intensity letter (A to E), and each code in `scheme$asymmetry` with
+  each prefix letter. They take codings or bins and `by_id` as
+  [`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md)
+  does, and each needs at least one code in the part of the scheme it
+  reads. They count each coding or bin where the code is present, so for
+  a code also in `scheme$occurrence`, the counts add up to its `present`
+  in
+  [`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md).
+  [`describe_intensity()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
+  gives a row for every letter, and an `NA` row when a code was scored
+  without a letter anywhere in `x`.
+  [`describe_asymmetry()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
+  counts a code without a prefix as “S” (symmetrical). The columns are
+  `id` (with `by_id = TRUE`), `code`, `intensity` or `prefix`,
+  `present`, `count`, and `share`, which is `count / present`, or `NA`
+  when `present` is 0. A scheme whose part lists a code twice or holds
+  `NA` is an error in these two functions and in
+  [`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md)
+  and
+  [`cooccur_codes()`](https://jmgirard.github.io/facs/reference/cooccur_codes.md).
+
 - [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
   has a new argument, `match_intensity`. With `match_intensity = TRUE`,
   a code in both `scheme$occurrence` and `scheme$intensity` counts as
@@ -324,6 +350,21 @@
   supplementary codes (those with type “SC” in `facs_codes`) is still
   accepted, as in “0+50” (speech) or “0+70” (brows and forehead not
   visible).
+
+- [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md)
+  now gives a warning when an event coded 0 (neutral) overlaps in time
+  an event with an AU or AD.
+  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md)
+  refuses “0+12”, but before, the same thing in timed events passed
+  without a message. The warning lists up to five rows coded 0, each
+  with the rows it overlaps. The bins are unchanged: those the two
+  events share drop the 0, as before. Overlap follows the same rules as
+  the error for two events with the same code number, and supplementary
+  codes, such as 50 or 70 to 74, can overlap a 0 event without a
+  warning. The “Timed events and bins” article no longer suggests one 0
+  event for the whole video, and suggests instead coding the neutral
+  stretches before the first action and after the last one as 0 events,
+  with `fill = "0"` for the gaps between.
 
 - [`coding()`](https://jmgirard.github.io/facs/reference/coding.md) now
   gives a warning that lists code numbers not in `facs_codes`, such as

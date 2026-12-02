@@ -129,13 +129,16 @@ frames.
 
 ## Describing codes
 
-Count how often each code occurs, how long its events last, and which
-codes occur together.
+Count how often each code occurs, how long its events last, how often it
+has each intensity letter and prefix, and which codes occur together.
 
 - [`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md)
   : Describe how often each FACS code occurs
 - [`cooccur_codes()`](https://jmgirard.github.io/facs/reference/cooccur_codes.md)
   : Count how often FACS codes occur together
+- [`describe_intensity()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
+  [`describe_asymmetry()`](https://jmgirard.github.io/facs/reference/describe_intensity.md)
+  : Describe the intensity letters and prefixes of each FACS code
 
 ## Agreement between coders
 
