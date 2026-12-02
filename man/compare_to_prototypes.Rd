@@ -2,7 +2,7 @@
 % Please edit documentation in R/compare_proto.R
 \name{compare_to_prototypes}
 \alias{compare_to_prototypes}
-\title{Compare FACS Coding Objects to Emotion Prototypes}
+\title{Compare codings to emotion prototypes}
 \usage{
 compare_to_prototypes(
   x,
@@ -13,36 +13,57 @@ compare_to_prototypes(
 )
 }
 \arguments{
-\item{x}{An object created by \code{coding()} to contain one or more FACS codings.}
+\item{x}{An object created by \code{\link[=coding]{coding()}}.}
 
-\item{scheme}{An object created by \code{\link[=scheme]{scheme()}} to indicate which AUs were
-coded and in which ways (i.e., occurrence, intensity, asymmetry).}
+\item{scheme}{An object created by \code{\link[=scheme]{scheme()}}. Its \code{occurrence} element
+says which codes were coded, which \code{uncoded} uses.}
 
 \item{proto}{A data frame of prototypes, one row per configuration, with the
 columns \code{code} (a FACS coding string, as in \code{"6+12"}), \code{emotion}, and
 \code{config_num} (a number that tells apart the configurations of one
 emotion). Each result is named by emotion and \code{config_num}, as in
 \code{"joy_1"}; an optional \code{source} column, when it holds more than one
-source, puts the source in front, as in \code{"du2014_joy_1"}. Defaults to \link{prototypes}; to use some
-of them, give rows of it, as in \code{prototypes[prototypes$source == "du2014", ]}. To make your own, build a data frame with these columns;
-\code{\link[=expand_optional]{expand_optional()}} lists the combinations of a configuration with
-optional codes.}
+source, puts the source in front, as in \code{"du2014_joy_1"}. Defaults to
+\link{prototypes}; to use some of them, give rows of it, as in
+\code{prototypes[prototypes$source == "du2014", ]}. To make your own, build a
+data frame with these columns; \code{\link[=expand_optional]{expand_optional()}} lists the
+combinations of a configuration with optional codes.}
 
-\item{uncoded}{A string indicating how to handle the situation where a
-prototype or coding contains an AU that wasn't included in the scheme.
-"warn" provides a warning and an NA value, "error" provides an error and
-stops, and "omit" drops the uncoded AU before calculating the Dice coefficient.}
+\item{uncoded}{What to do when a configuration contains a code that is
+not in \code{scheme$occurrence}, so the coding could not have shown it:
+\code{"warn"} (the default) gives a warning and an \code{NA} score for each such
+configuration, \code{"error"} stops with an error, and \code{"omit"} drops those
+codes from the configurations before scoring, and drops a configuration
+left with no codes, with a message.}
 
-\item{output}{A string indicating what to return. "all" returns the Dice
-coefficients for all prototypes, "exact" returns only the prototypes where
-the Dice coefficient equals 1.0, and "closest" returns only the prototypes
-with the maximum observed Dice coefficient.}
+\item{output}{What to return: \code{"all"} (the default) for every
+configuration's score, \code{"exact"} for only the configurations that score
+1, or \code{"closest"} for only the configurations with the highest score
+(none when the highest score is 0).}
 }
 \value{
-A list the same length as \code{x} wherein each element contains a named
-vector containing zero or more prototypes and Dice coefficients quantifying
-their match to the coding in \code{x}.
+A list the same length as \code{x}. Each element is a named numeric
+vector of scores, one per configuration kept by \code{output}, named as
+described under \code{proto}.
 }
 \description{
-How similar is this coding to each emotion prototype?
+Scores how closely each coding matches each emotion configuration, such
+as those in \link{prototypes}. Codings and configurations are compared on
+occurrence only: which code numbers they contain, without prefix or
+intensity letters. The score is the Dice coefficient, twice the number of
+codes the two share divided by the total number of codes in both, so it
+is 1 when they hold the same codes and 0 when they share none.
+}
+\examples{
+x <- coding(c("6+12", "1+2+5+26"))
+du <- prototypes[prototypes$source == "du2014", ]
+compare_to_prototypes(x, scheme_all_o, proto = du, output = "closest")
+
+# A scheme without 6 cannot score a configuration that contains it
+s <- scheme(list(occurrence = c(12, 25), intensity = numeric(),
+  asymmetry = numeric()))
+happy <- du[du$emotion == "happy", ]
+happy$code
+compare_to_prototypes(coding("12+25"), s, proto = happy)
+compare_to_prototypes(coding("12+25"), s, proto = happy, uncoded = "omit")
 }

@@ -47,6 +47,10 @@ The letters \code{\link[=coding]{coding()}} accepts around a numeric code. A pre
 marks laterality, asymmetry, or movement, as in \code{L12} (left only), and a
 suffix letter gives intensity, as in \verb{12C}.
 }
+\examples{
+facs_prefixes
+facs_suffixes
+}
 \seealso{
 \code{\link[=intensity]{intensity()}} and \code{\link[=asymmetry]{asymmetry()}}, which read these letters.
 }

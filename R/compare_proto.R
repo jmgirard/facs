@@ -1,31 +1,50 @@
-#' Compare FACS Coding Objects to Emotion Prototypes
+#' Compare codings to emotion prototypes
 #'
-#' How similar is this coding to each emotion prototype?
+#' Scores how closely each coding matches each emotion configuration, such
+#' as those in [prototypes]. Codings and configurations are compared on
+#' occurrence only: which code numbers they contain, without prefix or
+#' intensity letters. The score is the Dice coefficient, twice the number of
+#' codes the two share divided by the total number of codes in both, so it
+#' is 1 when they hold the same codes and 0 when they share none.
 #'
-#' @param x An object created by `coding()` to contain one or more FACS codings.
-#' @param scheme An object created by [scheme()] to indicate which AUs were
-#'   coded and in which ways (i.e., occurrence, intensity, asymmetry).
+#' @param x An object created by [coding()].
+#' @param scheme An object created by [scheme()]. Its `occurrence` element
+#'   says which codes were coded, which `uncoded` uses.
 #' @param proto A data frame of prototypes, one row per configuration, with the
 #'   columns `code` (a FACS coding string, as in `"6+12"`), `emotion`, and
 #'   `config_num` (a number that tells apart the configurations of one
 #'   emotion). Each result is named by emotion and `config_num`, as in
 #'   `"joy_1"`; an optional `source` column, when it holds more than one
-#'   source, puts the source in front, as in `"du2014_joy_1"`. Defaults to [prototypes]; to use some
-#'   of them, give rows of it, as in `prototypes[prototypes$source ==
-#'   "du2014", ]`. To make your own, build a data frame with these columns;
-#'   [expand_optional()] lists the combinations of a configuration with
-#'   optional codes.
-#' @param uncoded A string indicating how to handle the situation where a
-#'   prototype or coding contains an AU that wasn't included in the scheme.
-#'   "warn" provides a warning and an NA value, "error" provides an error and
-#'   stops, and "omit" drops the uncoded AU before calculating the Dice coefficient.
-#' @param output A string indicating what to return. "all" returns the Dice
-#'   coefficients for all prototypes, "exact" returns only the prototypes where
-#'   the Dice coefficient equals 1.0, and "closest" returns only the prototypes
-#'   with the maximum observed Dice coefficient.
-#' @return A list the same length as `x` wherein each element contains a named
-#'   vector containing zero or more prototypes and Dice coefficients quantifying
-#'   their match to the coding in `x`.
+#'   source, puts the source in front, as in `"du2014_joy_1"`. Defaults to
+#'   [prototypes]; to use some of them, give rows of it, as in
+#'   `prototypes[prototypes$source == "du2014", ]`. To make your own, build a
+#'   data frame with these columns; [expand_optional()] lists the
+#'   combinations of a configuration with optional codes.
+#' @param uncoded What to do when a configuration contains a code that is
+#'   not in `scheme$occurrence`, so the coding could not have shown it:
+#'   `"warn"` (the default) gives a warning and an `NA` score for each such
+#'   configuration, `"error"` stops with an error, and `"omit"` drops those
+#'   codes from the configurations before scoring, and drops a configuration
+#'   left with no codes, with a message.
+#' @param output What to return: `"all"` (the default) for every
+#'   configuration's score, `"exact"` for only the configurations that score
+#'   1, or `"closest"` for only the configurations with the highest score
+#'   (none when the highest score is 0).
+#' @return A list the same length as `x`. Each element is a named numeric
+#'   vector of scores, one per configuration kept by `output`, named as
+#'   described under `proto`.
+#' @examples
+#' x <- coding(c("6+12", "1+2+5+26"))
+#' du <- prototypes[prototypes$source == "du2014", ]
+#' compare_to_prototypes(x, scheme_all_o, proto = du, output = "closest")
+#'
+#' # A scheme without 6 cannot score a configuration that contains it
+#' s <- scheme(list(occurrence = c(12, 25), intensity = numeric(),
+#'   asymmetry = numeric()))
+#' happy <- du[du$emotion == "happy", ]
+#' happy$code
+#' compare_to_prototypes(coding("12+25"), s, proto = happy)
+#' compare_to_prototypes(coding("12+25"), s, proto = happy, uncoded = "omit")
 #' @export
 compare_to_prototypes <- function(
   x,

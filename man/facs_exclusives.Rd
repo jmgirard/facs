@@ -23,4 +23,8 @@ coding that contains both codes in a row, or sets it to \code{NA} when
 \code{error = FALSE}. Codes are matched as written, so a code given with a letter
 (such as \verb{7E}) matches only that exact code.
 }
+\examples{
+head(facs_exclusives)
+coding(c("1+2", "5+43"), error = FALSE)
+}
 \keyword{datasets}

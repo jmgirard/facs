@@ -1,38 +1,56 @@
-#' List of Official FACS Codes
+#' Official FACS codes
 #'
-#' Information about each of the official FACS codes including action units
-#' (AUs), action descriptors (ADs), and supplementary codes (SCs).
+#' The official codes of the 2002 Facial Action Coding System, one row per
+#' code: the action units (AUs), the action descriptors (ADs) such as head
+#' and eye positions, and the supplementary codes (SCs) such as the
+#' visibility codes 70 to 74.
 #'
 #' @format ## `facs_codes`
 #' A data frame with 73 rows and 5 columns:
 #' \describe{
-#'   \item{type}{Code type}
-#'   \item{number}{Code number}
-#'   \item{name}{Code name}
-#'   \item{group}{Code group}
-#'   \item{chapter}{Primary chapter from FACS 2002 manual}
+#'   \item{type}{The kind of code: `"AU"`, `"AD"`, or `"SC"`.}
+#'   \item{number}{The code number, as written in a coding string.}
+#'   \item{name}{The code's name, such as `"inner brow raiser"`.}
+#'   \item{group}{The part of the face or kind of action, such as
+#'     `"Upper Face"` or `"Head Position"`.}
+#'   \item{chapter}{The chapter of the 2002 FACS Manual that describes the
+#'     code.}
 #' }
 #' @source Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial action
 #'   coding system: The manual. Research Nexus.
+#' @seealso [scheme_full] for ready-made schemes built from these codes.
+#' @examples
+#' head(facs_codes)
+#' facs_codes[facs_codes$group == "Upper Face", ]
 "facs_codes"
 
-#' List of all available emotion prototypes
+#' Emotion configurations from published sources
 #'
 #' Emotion configurations from five published sources, one row per
-#' configuration. The `source` column names the source (`"cordaro2018"`,
-#' `"du2014"`, `"fig2002"`, `"keltner2019"`, or `"matsumoto2008"`), so
-#' `prototypes[prototypes$source == "du2014", ]` gives one source's rows.
+#' configuration. Each configuration is a FACS coding string, such as
+#' `"6+12"`, that the source links to an emotion. [compare_to_prototypes()]
+#' compares codings to them. The `source` column names the source
+#' (`"cordaro2018"`, `"du2014"`, `"fig2002"`, `"keltner2019"`, or
+#' `"matsumoto2008"`), so `prototypes[prototypes$source == "du2014", ]` gives
+#' one source's rows.
 #'
 #' @format ## `prototypes`
 #' A data frame with 586 rows and 7 columns:
 #' \describe{
-#'   \item{source}{A string describing the source of the prototype.}
-#'   \item{emotion}{A string describing the name of the emotion.}
-#'   \item{emotion_type}{An optional string describing the emotion type.}
-#'   \item{config_num}{A numerical ID within each source-emotion combo.}
-#'   \item{config_type}{A string describing the configuration type.}
-#'   \item{code}{FACS coding string describing each configuration.}
-#'   \item{special}{A string with additional non-FACS information.}
+#'   \item{source}{The source of the configuration.}
+#'   \item{emotion}{The emotion's name, as the source gives it, such as
+#'     `"happy"` or `"sadly.fearful"`.}
+#'   \item{emotion_type}{For `du2014`, `"basic"` or `"compound"`; `NA` for
+#'     the other sources.}
+#'   \item{config_num}{A number that tells apart the configurations of one
+#'     emotion within one source.}
+#'   \item{config_type}{`"prototype"` or `"variant"`, as the source presents
+#'     the configuration (`du2014` and `fig2002` give variants, and
+#'     `keltner2019` and `matsumoto2008` give only prototypes), or `"ICP"` for
+#'     every `cordaro2018` configuration.}
+#'   \item{code}{The configuration as a FACS coding string.}
+#'   \item{special}{Behavior that goes with the configuration but has no FACS
+#'     code, such as `"deep breath"`; `NA` where there is none.}
 #' }
 #' @details The `fig2002` configurations come from Table 10-1 of the FACS
 #'   Investigator's Guide (Ekman, Friesen, & Hager, 2002, p. 174). The table
@@ -40,6 +58,9 @@
 #'   with 25, 26, or both, because the 15 is taken to be a misprint for 25.
 #'   The FACS Manual scores AU 16 as 16+25 when it parts the lips, which it
 #'   usually does (p. 113), and describes the combination 9+16+25 (p. 121).
+#' @examples
+#' table(prototypes$source)
+#' prototypes[prototypes$emotion == "happy", c("source", "config_type", "code")]
 "prototypes"
 
 
@@ -61,6 +82,9 @@
 #' @format Objects of class `facs_scheme`: lists with numeric vectors
 #'   `occurrence`, `intensity`, and `asymmetry`.
 #' @seealso [scheme()] to build a scheme for other codes.
+#' @examples
+#' scheme_aus_o
+#' summary(scheme_aus_oi)
 "scheme_full"
 
 #' @rdname scheme_full
@@ -114,6 +138,9 @@
 #'   \item{E}{maximum}
 #' }
 #' @seealso [intensity()] and [asymmetry()], which read these letters.
+#' @examples
+#' facs_prefixes
+#' facs_suffixes
 "facs_prefixes"
 
 #' @rdname facs_prefixes
@@ -132,4 +159,7 @@
 #'   \item{code1}{One code of the pair.}
 #'   \item{code2}{The other code of the pair.}
 #' }
+#' @examples
+#' head(facs_exclusives)
+#' coding(c("1+2", "5+43"), error = FALSE)
 "facs_exclusives"

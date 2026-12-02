@@ -3,19 +3,26 @@
 \docType{data}
 \name{prototypes}
 \alias{prototypes}
-\title{List of all available emotion prototypes}
+\title{Emotion configurations from published sources}
 \format{
 \subsection{\code{prototypes}}{
 
 A data frame with 586 rows and 7 columns:
 \describe{
-\item{source}{A string describing the source of the prototype.}
-\item{emotion}{A string describing the name of the emotion.}
-\item{emotion_type}{An optional string describing the emotion type.}
-\item{config_num}{A numerical ID within each source-emotion combo.}
-\item{config_type}{A string describing the configuration type.}
-\item{code}{FACS coding string describing each configuration.}
-\item{special}{A string with additional non-FACS information.}
+\item{source}{The source of the configuration.}
+\item{emotion}{The emotion's name, as the source gives it, such as
+\code{"happy"} or \code{"sadly.fearful"}.}
+\item{emotion_type}{For \code{du2014}, \code{"basic"} or \code{"compound"}; \code{NA} for
+the other sources.}
+\item{config_num}{A number that tells apart the configurations of one
+emotion within one source.}
+\item{config_type}{\code{"prototype"} or \code{"variant"}, as the source presents
+the configuration (\code{du2014} and \code{fig2002} give variants, and
+\code{keltner2019} and \code{matsumoto2008} give only prototypes), or \code{"ICP"} for
+every \code{cordaro2018} configuration.}
+\item{code}{The configuration as a FACS coding string.}
+\item{special}{Behavior that goes with the configuration but has no FACS
+code, such as \code{"deep breath"}; \code{NA} where there is none.}
 }
 }
 }
@@ -24,9 +31,12 @@ prototypes
 }
 \description{
 Emotion configurations from five published sources, one row per
-configuration. The \code{source} column names the source (\code{"cordaro2018"},
-\code{"du2014"}, \code{"fig2002"}, \code{"keltner2019"}, or \code{"matsumoto2008"}), so
-\code{prototypes[prototypes$source == "du2014", ]} gives one source's rows.
+configuration. Each configuration is a FACS coding string, such as
+\code{"6+12"}, that the source links to an emotion. \code{\link[=compare_to_prototypes]{compare_to_prototypes()}}
+compares codings to them. The \code{source} column names the source
+(\code{"cordaro2018"}, \code{"du2014"}, \code{"fig2002"}, \code{"keltner2019"}, or
+\code{"matsumoto2008"}), so \code{prototypes[prototypes$source == "du2014", ]} gives
+one source's rows.
 }
 \details{
 The \code{fig2002} configurations come from Table 10-1 of the FACS
@@ -35,5 +45,9 @@ prints one disgust prototype as "9+16+15, 26"; it is entered here as 9+16
 with 25, 26, or both, because the 15 is taken to be a misprint for 25.
 The FACS Manual scores AU 16 as 16+25 when it parts the lips, which it
 usually does (p. 113), and describes the combination 9+16+25 (p. 121).
+}
+\examples{
+table(prototypes$source)
+prototypes[prototypes$emotion == "happy", c("source", "config_type", "code")]
 }
 \keyword{datasets}
