@@ -26,9 +26,13 @@ reference:
   - events_to_bins
   - align_bins
 - title: Agreement between coders
-  desc: Measure how well coders agree on which codes were present.
+  desc: >
+    Measure how well coders agree on which codes were present, on their
+    intensity, and on when events start and stop.
   contents:
   - agree_description
+  - agree_intensity
+  - agree_timing
   - calc_specific_agreement
 - title: Emotion prototypes
   desc: Compare codings to published emotion configurations.

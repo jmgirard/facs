@@ -4,7 +4,13 @@
 \alias{agree_description}
 \title{Measure agreement between coders on FACS occurrence}
 \usage{
-agree_description(..., scheme, event_names = NULL, coder_names = NULL)
+agree_description(
+  ...,
+  scheme,
+  event_names = NULL,
+  coder_names = NULL,
+  match_intensity = FALSE
+)
 }
 \arguments{
 \item{...}{Two or more objects created by \code{\link[=coding]{coding()}}, one per coder, each
@@ -23,6 +29,10 @@ the bins have an \code{id} column.}
 
 \item{coder_names}{Optional names for the coders. Defaults to \code{C1}, \code{C2},
 and so on, padded the same way.}
+
+\item{match_intensity}{\code{TRUE} to count a code that coders scored at
+different intensity letters as a disagreement, or \code{FALSE} (the default)
+to compare occurrence only.}
 }
 \value{
 An object of class \code{facs_agree}: a list holding
@@ -58,6 +68,19 @@ each coder's data frame of bins instead of a coding. The bins are matched by
 ID and time with \code{\link[=align_bins]{align_bins()}}, so the coders' events need not span the
 same bins. Each bin any coder has becomes one event, and a coder without
 that bin is left out of it, as with an \code{NA} coding.
+
+With \code{match_intensity = TRUE}, a code in both \code{scheme$occurrence} and
+\code{scheme$intensity} counts as agreed only when coders mark it present with
+the same intensity letter, and a code given without a letter matches only
+another without one. So \code{"12B"} against \code{"12C"}, or \code{"12"} against
+\code{"12C"}, counts as a disagreement on 12: both coders' marks count toward
+the total, and neither is matched. This is how the
+FACS Investigator's Guide recalculated its agreement ratios with a
+difference in intensity counted as a disagreement (Ekman, Friesen, &
+Hager, 2002, p. 21). Codes outside \code{scheme$intensity} are compared on
+occurrence alone. With three or more coders, a code in an event counts
+the pairs of coders who marked it present at the same letter. See
+\code{\link[=agree_intensity]{agree_intensity()}} for agreement on the letters themselves.
 }
 \examples{
 s <- scheme(list(occurrence = c(1, 2, 4, 5, 6, 12), intensity = numeric(),
@@ -69,6 +92,12 @@ ad <- agree_description(coder1, coder2, coder3, scheme = s)
 ad
 summary(ad)
 
+# Count a difference in intensity letter as a disagreement
+s12 <- scheme(list(occurrence = c(1, 12), intensity = 12, asymmetry = 12))
+agree_description(coding("1+12B"), coding("1+12C"), scheme = s12)
+agree_description(coding("1+12B"), coding("1+12C"), scheme = s12,
+  match_intensity = TRUE)
+
 # Bins from coders whose events span different stretches
 bins1 <- events_to_bins(
   data.frame(code = c("1+2", "12"), start = c(0, 1), stop = c(1, 2)),
@@ -79,4 +108,8 @@ bins2 <- events_to_bins(
   width = 0.5
 )
 summary(agree_description(bins1, bins2, scheme = s))
+}
+\references{
+Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
+action coding system: Investigator's guide. Research Nexus.
 }
