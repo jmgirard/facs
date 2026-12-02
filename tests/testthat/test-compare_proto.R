@@ -56,3 +56,17 @@ testthat::test_that("compare_to_prototypes() checks proto", {
     "data frame"
   )
 })
+
+# test NA codings ----------------------------------------------------------------
+testthat::test_that("an NA coding scores NA for every configuration", {
+  p <- data.frame(emotion = "joy", config_num = 1:2, code = c("6+12", "12"))
+  x <- coding(c("6+12", NA))
+  out <- compare_to_prototypes(x, scheme_full, proto = p)
+  testthat::expect_equal(out[[1]], c(joy_1 = 1, joy_2 = 2 / 3))
+  testthat::expect_equal(out[[2]], c(joy_1 = NA_real_, joy_2 = NA_real_))
+  for (o in c("closest", "exact")) {
+    out <- compare_to_prototypes(x, scheme_full, proto = p, output = o)
+    testthat::expect_equal(out[[1]], c(joy_1 = 1))
+    testthat::expect_length(out[[2]], 0)
+  }
+})

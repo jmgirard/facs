@@ -1,5 +1,14 @@
 # facs (development version)
 
+* `compare_to_prototypes()` now gives an `NA` coding, which marks an event
+  that was not coded, an `NA` score for every configuration when
+  `output = "all"` (the default). Before, it scored 0, the same as a coded
+  event that shares no code with any configuration, so uncoded events, such
+  as the `NA` bins that `events_to_bins()` gives for stretches no event
+  covers, pulled down averages of scores across events. With
+  `output = "closest"` or `"exact"`, an `NA` coding still gets an empty
+  vector. Scores for coded events are the same.
+
 * Errors from `events_to_bins()`, `bins_to_events()`, `align_bins()`,
   `coding()`, and `scheme()` now name the function you called, as in
   "Error in `events_to_bins()`", not an internal one such as

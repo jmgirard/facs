@@ -32,7 +32,9 @@
 #'   (none when the highest score is 0).
 #' @return A list the same length as `x`. Each element is a named numeric
 #'   vector of scores, one per configuration kept by `output`, named as
-#'   described under `proto`.
+#'   described under `proto`. An `NA` coding, for an event that was not
+#'   coded, scores `NA` for every configuration, so `"exact"` and
+#'   `"closest"` keep none for it.
 #' @examples
 #' x <- coding(c("6+12", "1+2+5+26"))
 #' du <- prototypes[prototypes$source == "du2014", ]
@@ -122,6 +124,9 @@ compare_to_prototypes <- function(
   if (any(unscorable)) {
     out <- lapply(out, function(xi) replace(xi, unscorable, NA_real_))
   }
+  # An NA coding was not coded, so it cannot be scored against anything
+  not_coded <- is.na(x)
+  out[not_coded] <- lapply(out[not_coded], function(xi) replace(xi, TRUE, NA_real_))
 
   # Reduce output if requested
   if (output == "exact") {

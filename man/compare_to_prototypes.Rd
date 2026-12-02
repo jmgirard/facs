@@ -44,7 +44,9 @@ configuration's score, \code{"exact"} for only the configurations that score
 \value{
 A list the same length as \code{x}. Each element is a named numeric
 vector of scores, one per configuration kept by \code{output}, named as
-described under \code{proto}.
+described under \code{proto}. An \code{NA} coding, for an event that was not
+coded, scores \code{NA} for every configuration, so \code{"exact"} and
+\code{"closest"} keep none for it.
 }
 \description{
 Scores how closely each coding matches each emotion configuration, such
