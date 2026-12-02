@@ -331,3 +331,19 @@ testthat::test_that("agree_timing() pairs events within each of many IDs", {
   testthat::expect_identical(out$paired, 3000L)
   testthat::expect_equal(out$both, 1)
 })
+
+testthat::test_that("agree_occurrence() matches calc_specific_agreement() by default", {
+  s <- scheme(list(occurrence = c(1, 2, 6, 12), intensity = numeric(),
+    asymmetry = numeric()))
+  x <- list(
+    coding(c("1+2", "6+12", "12", "0", "1")),
+    coding(c("1", "6+12", "6", "0", "1+2")),
+    coding(c("1+2", "12", "12", NA, "2"))
+  )
+  a <- do.call(agree_occurrence, c(x, list(scheme = s)))
+  occ <- lapply(x, occurrence, scheme = s)
+  by_code <- vapply(seq_len(4), function(k) {
+    calc_specific_agreement(vapply(occ, function(m) m[, k], numeric(5)))
+  }, numeric(1))
+  testthat::expect_equal(unname(a$per_code), by_code)
+})
