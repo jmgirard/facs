@@ -484,3 +484,21 @@ testthat::test_that("events survive a round trip through bins with gaps", {
   back <- bins_to_events(bins)
   testthat::expect_equal(back, ev[ev$code != "0", ], ignore_attr = TRUE)
 })
+
+testthat::test_that("events and bins warn once about letters on codes not scored for intensity", {
+  ev <- data.frame(code = c("45B", "12C+46A"), start = c(0, 2), stop = c(1, 3))
+  testthat::expect_warning(
+    b1 <- events_to_bins(ev, width = 0.5), "45, 46", class = "warning"
+  )
+  b2 <- suppressWarnings(events_to_bins(ev, width = 0.5))
+  warned <- list()
+  withCallingHandlers(
+    align_bins(b1, b2),
+    warning = function(w) {
+      warned[[length(warned) + 1]] <<- conditionMessage(w)
+      invokeRestart("muffleWarning")
+    }
+  )
+  testthat::expect_length(warned, 1)
+  testthat::expect_match(warned[[1]], "45, 46")
+})

@@ -45,17 +45,21 @@ testthat::test_that("the scheme variants hold the codes their names say", {
   all_codes <- facs_codes$number
   au_codes <- facs_codes$number[facs_codes$type == "AU"]
   none <- numeric()
+  # 0 and 70 to 74 name no action, and the Manual does not rate the others
+  no_int <- c(0, 45, 46, 63, 64, 68, 69, 70:74, 83)
+  all_int <- setdiff(all_codes, no_int)
+  au_int <- setdiff(au_codes, no_int)
   expect_scheme <- function(x, occ, int, asy) {
     testthat::expect_s3_class(x, "facs_scheme")
     testthat::expect_equal(as.numeric(x$occurrence), as.numeric(occ))
     testthat::expect_equal(as.numeric(x$intensity), as.numeric(int))
     testthat::expect_equal(as.numeric(x$asymmetry), as.numeric(asy))
   }
-  expect_scheme(scheme_full, all_codes, all_codes, all_codes)
-  expect_scheme(scheme_all_oi, all_codes, all_codes, none)
+  expect_scheme(scheme_full, all_codes, all_int, all_codes)
+  expect_scheme(scheme_all_oi, all_codes, all_int, none)
   expect_scheme(scheme_all_o, all_codes, none, none)
-  expect_scheme(scheme_aus_oia, au_codes, au_codes, au_codes)
-  expect_scheme(scheme_aus_oi, au_codes, au_codes, none)
+  expect_scheme(scheme_aus_oia, au_codes, au_int, au_codes)
+  expect_scheme(scheme_aus_oi, au_codes, au_int, none)
   expect_scheme(scheme_aus_o, au_codes, none, none)
 })
 

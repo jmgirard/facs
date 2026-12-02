@@ -1,5 +1,42 @@
 # facs (development version)
 
+* `coding()` now refuses an intensity letter (A to E) on 0 (neutral), on the
+  visibility codes 70 to 73 (brows and forehead, eyes, lower face, or entire
+  face not visible) with or without a prefix letter, and on 74 (unscorable),
+  as in "0C", "74B", or "L70B". These codes say that no action was seen or
+  that the face could not be seen, so there is no action to give a strength
+  to. `coding()` gives an error for such strings, or `NA` and a message with
+  `error = FALSE`, and `events_to_bins()`, `bins_to_events()`, `align_bins()`,
+  and `columns_to_coding()` give the same error. Before, they were accepted.
+
+* `coding()` now gives a warning when a code that the FACS Manual does not
+  score for intensity has an intensity letter, and keeps the letter. These
+  codes are 45 and 46 (pp. 39–40), 63 and 64 (p. 344), and 68, 69, and 83
+  (pp. 321, 323), with or without a prefix letter, and 57, 59, and 60 only
+  with the prefix M (p. 340), since 57 without M (head forward) may have an
+  intensity. The warning lists the codes, so
+  `coding(c("45B", "M57C", "63A"))` warns "The FACS Manual does not score
+  these codes for intensity, but they have an intensity letter: 45, M57, 63".
+  It is a warning and not an error because software that rates blinks may
+  give 45 an intensity, and tables of such ratings passed to
+  `columns_to_coding()` keep working. `events_to_bins()`, `bins_to_events()`,
+  `align_bins()`, and `columns_to_coding()` give the warning once per call,
+  with their own name in it. Before, these strings were accepted with no
+  message about intensity.
+
+* `scheme_full`, `scheme_all_oi`, `scheme_aus_oia`, and `scheme_aus_oi` no
+  longer list 0, 45, 46, 63, 64, 68, 69, 70 to 74, or 83 for intensity, so
+  `intensity()` with these schemes no longer has columns for them.
+  `scheme_full` and `scheme_all_oi` now cover 60 of the 73 codes for
+  intensity, and still all 73 for occurrence (and for asymmetry in
+  `scheme_full`). `scheme_aus_oia` and `scheme_aus_oi` cover 30 of the 33 AUs
+  for intensity, leaving out 0, 45, and 46. `scheme_all_o` and `scheme_aus_o`
+  are unchanged. Code that selected the removed columns by name, such as `I45`
+  or `I00`, must drop them. With `s <- scheme_full`, the round trip
+  `columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))` now
+  loses the intensity letter on a code the scheme no longer lists for
+  intensity, so "45B" comes back as "45".
+
 * A new article, "Describing codes", at
   <https://jmgirard.github.io/facs/articles/describing-codes.html>, shows how
   to describe codings and bins with `describe_codes()`, `cooccur_codes()`,

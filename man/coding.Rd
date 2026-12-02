@@ -36,12 +36,20 @@ while \code{"5+7D"} is valid. A string is also invalid if it scores 0 (neutral)
 with any action unit or action descriptor, as in \code{"0+12"}, or gives 0 or 74
 (unscorable) a prefix letter, as in \code{"L0"} or \code{"R74"}, since the FACS Manual
 scores neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral
-may go with supplementary codes, as in \code{"0+50"}. The codes in each valid
-string are sorted by number.
+may go with supplementary codes, as in \code{"0+50"}. A string is also invalid
+if it gives an intensity letter to 0 or to the visibility codes 70 to 74,
+as in \code{"0C"} or \code{"L70B"}, since these mark that no action was seen or that
+the face could not be seen, not an action with a strength. The codes in
+each valid string are sorted by number.
 
 A code number that is not in \link{facs_codes}, such as 99 or the 1978 codes
 41, 42, and 44, gives a warning that lists those numbers, and the strings
 that hold them are kept unless they are invalid for another reason.
+Likewise, an intensity letter on a code that the FACS Manual does not score
+for intensity gives a warning that lists those codes, and the strings are
+kept unless they are invalid for another reason: 45 and 46 (pp. 39--40), 63 and 64 (p. 344), 68, 69, and 83 (pp. 321,
+323), and 57, 59, and 60 with the prefix M (p. 340). Software that rates
+blinks, for example, may give 45 an intensity.
 
 A coding keeps its class under \code{\link[=c]{c()}} (with a coding first), \code{\link[=rep]{rep()}},
 \code{\link[=unique]{unique()}}, subsetting, and dplyr verbs such as \code{if_else()}, \code{coalesce()},

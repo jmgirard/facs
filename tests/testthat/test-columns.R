@@ -7,6 +7,11 @@ testthat::test_that("columns_to_coding() reverses the coding matrices", {
   out <- columns_to_coding(occurrence(x, s), intensity(x, s), asymmetry(x, s))
   # asymmetry() writes "S" for a code with no prefix, so an S prefix is lost
   expected <- gsub("(^|\\+)S(?=[0-9])", "\\1", as.character(x), perl = TRUE)
+  # scheme_full has no intensity column for 45, 46, 63, 64, 68, 69, or 83, so
+  # a letter on one of them is lost
+  expected <- gsub(
+    "(^|\\+)([A-Z]?(45|46|63|64|68|69|83))[A-E]", "\\1\\2", expected
+  )
   testthat::expect_s3_class(out, "facs_coding")
   testthat::expect_equal(as.character(out), expected)
   # The character form of intensity() works too

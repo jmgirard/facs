@@ -90,6 +90,17 @@ ref_validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
       x[!cnx] <- NA_character_
     }
   }
+  # Neutral and the visibility codes take no intensity letter
+  cix <- sapply(x, function(z) {
+    !any(grepl("^[A-Z]?(0|7[0-4])[A-E]$", z))
+  })
+  if (!all(cix)) {
+    if (error) {
+      cli::cli_abort("intensity letter on 0 or 70 to 74", call = call)
+    } else {
+      x[!cix] <- NA_character_
+    }
+  }
   # Warn about code numbers that are not official FACS codes
   if (warn_unofficial) warn_unofficial_codes(x, call = call)
   # Sort by numeric components

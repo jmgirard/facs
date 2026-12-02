@@ -62,6 +62,42 @@ testthat::test_that("neutral is not scored with an AU or AD, nor 0 or 74 for a s
   )
 })
 
+testthat::test_that("neutral and the visibility codes take no intensity letter", {
+  testthat::expect_error(
+    coding(c("0C", "74B", "L70B", "12")),
+    '\\(1\\) "0C", \\(2\\) "74B", \\(3\\) "L70B"'
+  )
+  for (r in c("0A", "70E", "71B", "72C", "R73D", "74A")) {
+    testthat::expect_error(coding(r), "intensity letter", info = r)
+  }
+  testthat::expect_message(
+    out <- coding(c("0C", "12B"), error = FALSE),
+    "intensity letter"
+  )
+  testthat::expect_equal(as.character(out), c(NA, "12B"))
+})
+
+testthat::test_that("coding() warns about letters on codes not scored for intensity", {
+  testthat::expect_warning(
+    out <- coding(c("45B", "M57C", "63A", "L46B+12")),
+    "45, 46, M57, 63"
+  )
+  testthat::expect_equal(
+    as.character(out), c("45B", "M57C", "63A", "12+L46B")
+  )
+  for (r in c("64B", "M68C", "69A", "M69B", "M83D")) {
+    testthat::expect_warning(coding(r), "intensity", info = r)
+  }
+  # 59 and 60 are not in facs_codes, so they also get that warning
+  testthat::expect_warning(
+    testthat::expect_warning(coding("M59B+M60C"), "M59, M60"),
+    "not part of the official FACS"
+  )
+  testthat::expect_no_warning(
+    coding(c("57C", "61B", "M61B", "M55C", "51E", "L70", "0", "45", "M57"))
+  )
+})
+
 testthat::test_that("coding() warns about codes outside facs_codes and keeps them", {
   testthat::expect_warning(
     out <- coding(c("1+99", "41", "L41B")),

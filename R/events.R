@@ -259,7 +259,7 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames"),
   }
   coded <- validate_coding(vapply(codes, function(z) {
     if (anyNA(z)) NA_character_ else paste(z, collapse = "+")
-  }, ""), warn_unofficial = FALSE)
+  }, ""), warn = FALSE)
 
   out <- if (time == "frames") {
     data.frame(frame = k)
@@ -534,14 +534,14 @@ align_bins <- function(..., coder_names = NULL) {
   coded <- vector("list", n)
   for (j in seq_len(n)) {
     coded[[j]] <- as.character(
-      validate_coding(as.character(inputs[[j]]$coding), warn_unofficial = FALSE)
+      validate_coding(as.character(inputs[[j]]$coding), warn = FALSE)
     )
   }
-  warn_unofficial_codes(strsplit(unlist(coded), "+", fixed = TRUE))
+  warn_codes(strsplit(unlist(coded), "+", fixed = TRUE))
   for (j in seq_len(n)) {
     out[[coder_names[[j]]]] <- validate_coding(
       coded[[j]][match(bin_keys, keys[[j]])],
-      warn_unofficial = FALSE
+      warn = FALSE
     )
   }
   rownames(out) <- NULL
