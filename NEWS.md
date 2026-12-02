@@ -1,5 +1,26 @@
 # facs (development version)
 
+* The documentation is reworked. These changes alter no function. A new
+  "Get started" vignette, on the package site at
+  <https://jmgirard.github.io/facs/articles/facs.html>, shows how to read
+  coding strings with `coding()`, choose a scheme, and get the occurrence,
+  intensity, and asymmetry matrices, with a short example each of
+  `events_to_bins()`, `agree_description()`, and `compare_to_prototypes()`.
+  The README is shorter and links to Get started and the function reference,
+  which now groups the help pages by task. `?facs` opens a package help page,
+  and `tidy()` on codings has its own page, `?tidy.facs_coding`, that
+  describes the list of data frames it returns.
+
+* Several help pages are rewritten. `?compare_to_prototypes` explains the
+  Dice coefficient score and the `uncoded` and `output` arguments, and has
+  examples. It said `uncoded` applied to codes in a coding as well as in a
+  prototype, but it applies only to codes in the prototypes.
+  `?calc_specific_agreement` lists the terms of its formula, has an example,
+  and says it returns `NaN` when no coder assigned the category to an object
+  that two or more coders coded. `?facs_codes` and `?prototypes` describe
+  each column in plain words, and every data set's help page now has an
+  example.
+
 * The help page for `compare_to_prototypes()` had a placeholder for `proto`.
   It now says `proto` must be a data frame with the columns `code`, `emotion`,
   and `config_num`, plus an optional `source`. It shows how to use some of
