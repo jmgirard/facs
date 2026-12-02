@@ -24,7 +24,8 @@
 #'   FACS scores this as code 70 (brows and forehead not visible), 71 (eyes
 #'   not visible), 72 (lower face not visible), 73 (entire face not visible),
 #'   or 74 (unscorable movement), and these codes go in `x` as events like any
-#'   other (Ekman, Friesen, & Hager, 2002, p. 322).
+#'   other (Ekman, Friesen, & Hager, 2002, p. 322). [occurrence()] and
+#'   [intensity()] give `NA` for the codes each one hides.
 #' * Uncoded: nobody coded that stretch, such as a gap between the segments a
 #'   coder worked on. FACS has no code for this. By default, every bin that
 #'   no event covers gets an `NA` coding, so stretches that were coded neutral
