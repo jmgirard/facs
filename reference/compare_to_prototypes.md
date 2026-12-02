@@ -1,6 +1,13 @@
-# Compare FACS Coding Objects to Emotion Prototypes
+# Compare codings to emotion prototypes
 
-How similar is this coding to each emotion prototype?
+Scores how closely each coding matches each emotion configuration, such
+as those in
+[prototypes](https://jmgirard.github.io/facs/reference/prototypes.md).
+Codings and configurations are compared on occurrence only: which code
+numbers they contain, without prefix or intensity letters. The score is
+the Dice coefficient, twice the number of codes the two share divided by
+the total number of codes in both, so it is 1 when they hold the same
+codes and 0 when they share none.
 
 ## Usage
 
@@ -19,15 +26,14 @@ compare_to_prototypes(
 - x:
 
   An object created by
-  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md) to
-  contain one or more FACS codings.
+  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md).
 
 - scheme:
 
   An object created by
-  [`scheme()`](https://jmgirard.github.io/facs/reference/scheme.md) to
-  indicate which AUs were coded and in which ways (i.e., occurrence,
-  intensity, asymmetry).
+  [`scheme()`](https://jmgirard.github.io/facs/reference/scheme.md). Its
+  `occurrence` element says which codes were coded, which `uncoded`
+  uses.
 
 - proto:
 
@@ -46,21 +52,58 @@ compare_to_prototypes(
 
 - uncoded:
 
-  A string indicating how to handle the situation where a prototype or
-  coding contains an AU that wasn't included in the scheme. "warn"
-  provides a warning and an NA value, "error" provides an error and
-  stops, and "omit" drops the uncoded AU before calculating the Dice
-  coefficient.
+  What to do when a configuration contains a code that is not in
+  `scheme$occurrence`, so the coding could not have shown it: `"warn"`
+  (the default) gives a warning and an `NA` score for each such
+  configuration, `"error"` stops with an error, and `"omit"` drops those
+  codes from the configurations before scoring, and drops a
+  configuration left with no codes, with a message.
 
 - output:
 
-  A string indicating what to return. "all" returns the Dice
-  coefficients for all prototypes, "exact" returns only the prototypes
-  where the Dice coefficient equals 1.0, and "closest" returns only the
-  prototypes with the maximum observed Dice coefficient.
+  What to return: `"all"` (the default) for every configuration's score,
+  `"exact"` for only the configurations that score 1, or `"closest"` for
+  only the configurations with the highest score (none when the highest
+  score is 0).
 
 ## Value
 
-A list the same length as `x` wherein each element contains a named
-vector containing zero or more prototypes and Dice coefficients
-quantifying their match to the coding in `x`.
+A list the same length as `x`. Each element is a named numeric vector of
+scores, one per configuration kept by `output`, named as described under
+`proto`.
+
+## Examples
+
+``` r
+x <- coding(c("6+12", "1+2+5+26"))
+du <- prototypes[prototypes$source == "du2014", ]
+compare_to_prototypes(x, scheme_all_o, proto = du, output = "closest")
+#> [[1]]
+#> happy_2 
+#>     0.8 
+#> 
+#> [[2]]
+#> surprised_2      awed_4 
+#>   0.8888889   0.8888889 
+#> 
+
+# A scheme without 6 cannot score a configuration that contains it
+s <- scheme(list(occurrence = c(12, 25), intensity = numeric(),
+  asymmetry = numeric()))
+happy <- du[du$emotion == "happy", ]
+happy$code
+#> [1] "12+25"   "6+12+25"
+#> FACS Coding
+compare_to_prototypes(coding("12+25"), s, proto = happy)
+#> Warning: These codes appear in prototypes but not your scheme: [6]. Affected match
+#> scores will be NA.
+#> [[1]]
+#> happy_1 happy_2 
+#>       1      NA 
+#> 
+compare_to_prototypes(coding("12+25"), s, proto = happy, uncoded = "omit")
+#> [[1]]
+#> happy_1 happy_2 
+#>       1       1 
+#> 
+```

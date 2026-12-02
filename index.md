@@ -1,11 +1,24 @@
 # facs
 
-The goal of {facs} is to provide tools in R for storing and manipulating
-data from the Facial Action Coding System (FACS) 2002 edition.
+facs is an R package for data coded with the 2002 edition of the Facial
+Action Coding System (FACS; Ekman, Friesen, & Hager, 2002). FACS coders
+describe a facial expression as a set of numbered codes, such as 12 for
+the lip corner puller, and write them as a coding string such as
+“1+2+L12C”. A letter before a code number can mark the side or asymmetry
+of the action (L, left side only), and a letter after it gives the
+intensity, from A (trace) to E (maximum).
+
+The package reads and checks coding strings, records which codes a study
+coded (a scheme), and turns codings into occurrence, intensity, and
+asymmetry matrices for analysis. It also converts timed events, with
+start and stop times or frames, to and from codings in temporal bins
+such as video frames, measures agreement between coders on which codes
+were present, and compares codings to 586 emotion configurations from
+five published sources.
 
 ## Installation
 
-You can install the development version of {facs} from
+You can install the development version of facs from
 [GitHub](https://github.com/) with:
 
 ``` r
@@ -16,97 +29,44 @@ pak::pak("jmgirard/facs")
 
 ## Example
 
+Each coding string describes one event.
+[`coding()`](https://jmgirard.github.io/facs/reference/coding.md) cleans
+up the strings (removing spaces, capitalizing letters, and sorting codes
+by number) and checks that they are valid, and a scheme lists which
+codes were coded for occurrence, intensity, and asymmetry.
+[`occurrence()`](https://jmgirard.github.io/facs/reference/occurrence.md)
+then gives one row per event and one column per code, with 1 if the code
+is present, 0 if not, and `NA` where that cannot be known.
+
 ``` r
 
 library("facs")
-```
 
-### Step 1: Define your coding scheme
+x <- coding(c(" 12B+ 1 +L2", "6+12C+25"))
+x
+#> [1] "1+L2+12B" "6+12C+25"
+#> FACS Coding
 
-``` r
-
-# Which behaviors were coded for occurrence, intensity, and asymmetry?
 my_scheme <- scheme(
   list(
-    occurrence = c(1, 2, 4, 6, 9, 10, 12, 14, 20, 25),
+    occurrence = c(1, 2, 6, 12, 25),
     intensity  = c(6, 12),
-    asymmetry  = c(2, 6, 10, 12, 14, 20)
+    asymmetry  = c(2, 12)
   )
 )
-my_scheme
-#> A scheme object from the {facs} package:
-#>   Occurrence Coded = [1, 2, 4, 6, 9, 10, 12, 14, 20, 25]
-#>   Intensity Coded =  [6, 12]
-#>   Asymmetry Coded =  [2, 6, 10, 12, 14, 20]
+
+occurrence(x, my_scheme)
+#>   O01 O02 O06 O12 O25
+#> 1   1   1   0   1   0
+#> 2   0   0   1   1   1
 ```
 
-### Step 2: Convert your coding from character
+[`intensity()`](https://jmgirard.github.io/facs/reference/occurrence.md)
+and
+[`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md)
+give the other two matrices from the same scheme.
 
-``` r
-
-# Clean up messy codes and set class
-messy_codes <- c(" 12B+ 1 +L2", "T20 + 25")
-clean_codes <- coding(messy_codes)
-clean_codes
-#> [1] "1+L2+12B" "T20+25"  
-#> FACS Coding
-```
-
-### Step 3: Generate coding matrixes
-
-``` r
-
-# Generate occurrence matrix
-occurrence(clean_codes, my_scheme)
-#>   O01 O02 O04 O06 O09 O10 O12 O14 O20 O25
-#> 1   1   1   0   0   0   0   1   0   0   0
-#> 2   0   0   0   0   0   0   0   0   1   1
-
-# Generate intensity matrix
-intensity(clean_codes, my_scheme)
-#>   I06 I12
-#> 1   0   2
-#> 2   0   0
-
-# Generate asymmetry matrix
-asymmetry(clean_codes, my_scheme)
-#>   A02 A06 A10 A12 A14 A20
-#> 1 "L" NA  NA  "S" NA  NA 
-#> 2 NA  NA  NA  NA  NA  "T"
-```
-
-### Step 4: Compute occurrence agreement
-
-``` r
-
-coder1 <- coding(c("1+4+9", "6+7+12+25"))
-coder2 <- coding(c("1+4+10", "6+12+25"))
-coder3 <- coding(c(NA, "7+12+25"))
-ad <- agree_description(coder1, coder2, coder3, scheme = my_scheme)
-print(ad)
-#> [1] 0.7708333
-summary(ad)
-#> # Counts
-#> Events = 2
-#> Codes  = 10
-#> Coders = 3
-#> 
-#> # Overall
-#> 0.771
-#> 
-#> # Per Event
-#>    E1    E2 
-#> 0.667 0.875 
-#> 
-#> # Per Code
-#> O01 O04 O06 O09 O10 O12 O25 
-#> 1.0 1.0 0.5 0.0 0.0 1.0 1.0 
-#> 
-#> # Per Pair
-#> C1_C2 C1_C3 C2_C3 
-#> 0.833 0.800 0.800 
-#> 
-#> # Drop One
-#> drop_C1 drop_C2 drop_C3 
-#>   0.800   0.800   0.833
-```
+For a longer tour, see the [Get
+started](https://jmgirard.github.io/facs/articles/facs.html) vignette.
+The [function reference](https://jmgirard.github.io/facs/reference/)
+lists every function and dataset in the package.

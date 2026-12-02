@@ -1,14 +1,14 @@
 # Calculate specific agreement
 
-Calculate category-specific agreement using a generalized formula that
-can accommodate missing data and any number of coders. With two raters,
-the interpretation of specific agreement for any category is the
-probability of one rater assigning an item to that category given that
-the other rater has also assigned that item to that category. With more
-than two raters, the interpretation becomes the probability of a
-randomly chosen rater assigning an item to that category given that
-another randomly chosen rater has also assigned that item to that
-category.
+Calculates specific agreement on one category, such as "present", from a
+matrix of codings with any number of coders and with missing codings.
+With two coders, specific agreement on a category is the probability
+that one coder assigns an object to the category given that the other
+coder does. With more coders, it is the probability that a randomly
+chosen coder assigns an object to the category given that another
+randomly chosen coder does.
+[`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md)
+uses it with category 1 on occurrence matrices.
 
 ## Usage
 
@@ -20,27 +20,46 @@ calc_specific_agreement(mat, category = 1)
 
 - mat:
 
-  A matrix of coding where each row is an object of coding (i.e., an
-  action unit when doing description coding or a temporal bin when doing
-  location coding) and each column is a source of coding (e.g., human
-  coder).
+  A matrix with one row per object of coding, such as a FACS code or an
+  event, and one column per coder. `NA` marks an object a coder did not
+  code.
 
 - category:
 
-  A scalar (e.g., number, string, or boolean) that represents which of
-  the possible coding categories agreement should be calculated on.
-  Defaults to `1` for positive agreement during occurrence coding.
+  The category to measure agreement on, as a single value such as a
+  number, string, or logical. Defaults to `1`, for agreement on presence
+  in occurrence coding.
 
 ## Value
 
-A scalar double that is the specific agreement estimate from 0 to 1.
+A single number from 0 to 1, or `NaN` when no coder assigned `category`
+to an object that two or more coders coded.
 
 ## Details
 
+The formula is
 \$\$A_k=\frac{\sum\_{i=1}^{n'}r\_{ik}(r\_{ik}-1)}{\sum\_{i=1}^{n'}r\_{ik}(r_i-1)}\$\$
-\\n'\\ is the number of objects that were assigned to any category by
-two or more coders  
-\\r\_{ik}\\ is the number of coders that assigned object \\i\\ to
-category \\k\\  
-\\r_i\\ is the number of coders that assigned object \\i\\ to any
-category
+where
+
+- \\n'\\ is the number of objects coded by two or more coders,
+
+- \\r\_{ik}\\ is the number of coders who assigned object \\i\\ to
+  category \\k\\, and
+
+- \\r_i\\ is the number of coders who coded object \\i\\.
+
+## Examples
+
+``` r
+# Three codes (rows) coded by three coders (columns), 1 for present
+m <- matrix(
+  c(1, 1, 0,
+    1, 0, NA,
+    0, 0, 0),
+  nrow = 3, byrow = TRUE
+)
+calc_specific_agreement(m)
+#> [1] 0.4
+calc_specific_agreement(m, category = 0)
+#> [1] 0.6666667
+```

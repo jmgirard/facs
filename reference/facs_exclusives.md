@@ -25,3 +25,20 @@ A data frame with 48 rows and 2 columns:
 - code2:
 
   The other code of the pair.
+
+## Examples
+
+``` r
+head(facs_exclusives)
+#>   code1 code2
+#> 1     5    7E
+#> 2     5    43
+#> 3     5    45
+#> 4     5    46
+#> 5     8    24
+#> 6     8    34
+coding(c("1+2", "5+43"), error = FALSE)
+#> ✖ The following elements of `x` contain mutually-exclusive FACS codes: (2) "5+43". Check `facs_exclusives` for the full list of exclusive codes.
+#> [1] "1+2" NA   
+#> FACS Coding
+```

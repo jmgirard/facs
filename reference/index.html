@@ -15,7 +15,8 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/facs.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -32,9 +33,108 @@
     </div>
 
     <div class="section level2">
-      <h2 id="all-functions">All functions<a class="anchor" aria-label="anchor" href="#all-functions"></a></h2>
+      <h2 id="codings">Codings<a class="anchor" aria-label="anchor" href="#codings"></a></h2>
+
+      <div class="section-desc"><p>Read and check FACS coding strings, such as “1+2+L12C”.</p></div>
+
+      <dl></dl></div><div class="section level2">
 
 
+
+
+      <dl><dt>
+
+          <code><a href="coding.html">coding()</a></code>
+
+        </dt>
+        <dd>Create a FACS coding object</dd>
+
+        <dt>
+
+          <code><a href="check_coding.html">check_coding()</a></code>
+
+        </dt>
+        <dd>Check the form of FACS coding strings</dd>
+
+        <dt>
+
+          <code><a href="pull_numcodes.html">pull_numcodes()</a></code>
+
+        </dt>
+        <dd>Pull the code numbers from a FACS coding string</dd>
+
+        <dt>
+
+          <code><a href="tidy.facs_coding.html">tidy(<i>&lt;facs_coding&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Split FACS codings into their codes</dd>
+      </dl></div><div class="section level2">
+      <h2 id="coding-schemes">Coding schemes<a class="anchor" aria-label="anchor" href="#coding-schemes"></a></h2>
+
+      <div class="section-desc"><p>Say which codes were coded for occurrence, intensity, and asymmetry.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="scheme.html">scheme()</a></code>
+
+        </dt>
+        <dd>Create a FACS coding scheme</dd>
+
+        <dt>
+
+          <code><a href="scheme_full.html">scheme_full</a></code> <code><a href="scheme_full.html">scheme_all_oi</a></code> <code><a href="scheme_full.html">scheme_all_o</a></code> <code><a href="scheme_full.html">scheme_aus_oia</a></code> <code><a href="scheme_full.html">scheme_aus_oi</a></code> <code><a href="scheme_full.html">scheme_aus_o</a></code>
+
+        </dt>
+        <dd>Ready-made coding schemes</dd>
+      </dl></div><div class="section level2">
+      <h2 id="coding-matrices">Coding matrices<a class="anchor" aria-label="anchor" href="#coding-matrices"></a></h2>
+
+      <div class="section-desc"><p>Turn codings into one column per code.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="occurrence.html">occurrence()</a></code> <code><a href="occurrence.html">intensity()</a></code> <code><a href="occurrence.html">asymmetry()</a></code>
+
+        </dt>
+        <dd>Turn FACS codings into matrices</dd>
+      </dl></div><div class="section level2">
+      <h2 id="timed-events-and-bins">Timed events and bins<a class="anchor" aria-label="anchor" href="#timed-events-and-bins"></a></h2>
+
+      <div class="section-desc"><p>Convert timed events to and from codings in temporal bins, such as video frames.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="events_to_bins.html">events_to_bins()</a></code> <code><a href="events_to_bins.html">bins_to_events()</a></code>
+
+        </dt>
+        <dd>Convert between timed events and binned codings</dd>
+
+        <dt>
+
+          <code><a href="align_bins.html">align_bins()</a></code>
+
+        </dt>
+        <dd>Line up several coders' bins</dd>
+      </dl></div><div class="section level2">
+      <h2 id="agreement-between-coders">Agreement between coders<a class="anchor" aria-label="anchor" href="#agreement-between-coders"></a></h2>
+
+      <div class="section-desc"><p>Measure how well coders agree on which codes were present.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -50,45 +150,33 @@
 
         <dt>
 
-          <code><a href="align_bins.html">align_bins()</a></code>
-
-        </dt>
-        <dd>Line up several coders' bins</dd>
-
-        <dt>
-
           <code><a href="calc_specific_agreement.html">calc_specific_agreement()</a></code>
 
         </dt>
         <dd>Calculate specific agreement</dd>
+      </dl></div><div class="section level2">
+      <h2 id="emotion-prototypes">Emotion prototypes<a class="anchor" aria-label="anchor" href="#emotion-prototypes"></a></h2>
 
-        <dt>
+      <div class="section-desc"><p>Compare codings to published emotion configurations.</p></div>
 
-          <code><a href="check_coding.html">check_coding()</a></code>
+      <dl></dl></div><div class="section level2">
 
-        </dt>
-        <dd>Check the form of FACS coding strings</dd>
 
-        <dt>
 
-          <code><a href="coding.html">coding()</a></code>
 
-        </dt>
-        <dd>Create a FACS coding object</dd>
-
-        <dt>
+      <dl><dt>
 
           <code><a href="compare_to_prototypes.html">compare_to_prototypes()</a></code>
 
         </dt>
-        <dd>Compare FACS Coding Objects to Emotion Prototypes</dd>
+        <dd>Compare codings to emotion prototypes</dd>
 
         <dt>
 
-          <code><a href="events_to_bins.html">events_to_bins()</a></code> <code><a href="events_to_bins.html">bins_to_events()</a></code>
+          <code><a href="prototypes.html">prototypes</a></code>
 
         </dt>
-        <dd>Convert between timed events and binned codings</dd>
+        <dd>Emotion configurations from published sources</dd>
 
         <dt>
 
@@ -96,13 +184,22 @@
 
         </dt>
         <dd>Expand required and optional codes into every combination</dd>
+      </dl></div><div class="section level2">
+      <h2 id="reference-data">Reference data<a class="anchor" aria-label="anchor" href="#reference-data"></a></h2>
 
-        <dt>
+      <div class="section-desc"><p>The official FACS codes and the rules a coding string follows.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
 
           <code><a href="facs_codes.html">facs_codes</a></code>
 
         </dt>
-        <dd>List of Official FACS Codes</dd>
+        <dd>Official FACS codes</dd>
 
         <dt>
 
@@ -117,43 +214,9 @@
 
         </dt>
         <dd>Letters that can come before or after a FACS code</dd>
-
-        <dt>
-
-          <code><a href="occurrence.html">occurrence()</a></code> <code><a href="occurrence.html">intensity()</a></code> <code><a href="occurrence.html">asymmetry()</a></code>
-
-        </dt>
-        <dd>Turn FACS codings into matrices</dd>
-
-        <dt>
-
-          <code><a href="prototypes.html">prototypes</a></code>
-
-        </dt>
-        <dd>List of all available emotion prototypes</dd>
-
-        <dt>
-
-          <code><a href="pull_numcodes.html">pull_numcodes()</a></code>
-
-        </dt>
-        <dd>Pull the code numbers from a FACS coding string</dd>
-
-        <dt>
-
-          <code><a href="scheme.html">scheme()</a></code>
-
-        </dt>
-        <dd>Create a FACS coding scheme</dd>
-
-        <dt>
-
-          <code><a href="scheme_full.html">scheme_full</a></code> <code><a href="scheme_full.html">scheme_all_oi</a></code> <code><a href="scheme_full.html">scheme_all_o</a></code> <code><a href="scheme_full.html">scheme_aus_oia</a></code> <code><a href="scheme_full.html">scheme_aus_oi</a></code> <code><a href="scheme_full.html">scheme_aus_o</a></code>
-
-        </dt>
-        <dd>Ready-made coding schemes</dd>
       </dl></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

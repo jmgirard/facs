@@ -1,6 +1,8 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://jmgirard.github.io/facs/404.html</loc></url>
 <url><loc>https://jmgirard.github.io/facs/LICENSE.html</loc></url>
+<url><loc>https://jmgirard.github.io/facs/articles/facs.html</loc></url>
+<url><loc>https://jmgirard.github.io/facs/articles/index.html</loc></url>
 <url><loc>https://jmgirard.github.io/facs/authors.html</loc></url>
 <url><loc>https://jmgirard.github.io/facs/index.html</loc></url>
 <url><loc>https://jmgirard.github.io/facs/news/index.html</loc></url>
@@ -12,6 +14,7 @@
 <url><loc>https://jmgirard.github.io/facs/reference/compare_to_prototypes.html</loc></url>
 <url><loc>https://jmgirard.github.io/facs/reference/events_to_bins.html</loc></url>
 <url><loc>https://jmgirard.github.io/facs/reference/expand_optional.html</loc></url>
+<url><loc>https://jmgirard.github.io/facs/reference/facs-package.html</loc></url>
 <url><loc>https://jmgirard.github.io/facs/reference/facs_codes.html</loc></url>
 <url><loc>https://jmgirard.github.io/facs/reference/facs_exclusives.html</loc></url>
 <url><loc>https://jmgirard.github.io/facs/reference/facs_prefixes.html</loc></url>
@@ -22,5 +25,6 @@
 <url><loc>https://jmgirard.github.io/facs/reference/reexports.html</loc></url>
 <url><loc>https://jmgirard.github.io/facs/reference/scheme.html</loc></url>
 <url><loc>https://jmgirard.github.io/facs/reference/scheme_full.html</loc></url>
+<url><loc>https://jmgirard.github.io/facs/reference/tidy.facs_coding.html</loc></url>
 </urlset>
 

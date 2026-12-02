@@ -2,6 +2,42 @@
 
 ## facs (development version)
 
+- The documentation is reworked. These changes alter no function. A new
+  “Get started” vignette, on the package site at
+  <https://jmgirard.github.io/facs/articles/facs.html>, shows how to
+  read coding strings with
+  [`coding()`](https://jmgirard.github.io/facs/reference/coding.md),
+  choose a scheme, and get the occurrence, intensity, and asymmetry
+  matrices, with a short example each of
+  [`events_to_bins()`](https://jmgirard.github.io/facs/reference/events_to_bins.md),
+  [`agree_description()`](https://jmgirard.github.io/facs/reference/agree_description.md),
+  and
+  [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md).
+  The README is shorter and links to Get started and the function
+  reference, which now groups the help pages by task.
+  [`?facs`](https://jmgirard.github.io/facs/reference/facs-package.md)
+  opens a package help page, and
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) on codings
+  has its own page,
+  [`?tidy.facs_coding`](https://jmgirard.github.io/facs/reference/tidy.facs_coding.md),
+  that describes the list of data frames it returns.
+
+- Several help pages are rewritten.
+  [`?compare_to_prototypes`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
+  explains the Dice coefficient score and the `uncoded` and `output`
+  arguments, and has examples. It said `uncoded` applied to codes in a
+  coding as well as in a prototype, but it applies only to codes in the
+  prototypes.
+  [`?calc_specific_agreement`](https://jmgirard.github.io/facs/reference/calc_specific_agreement.md)
+  lists the terms of its formula, has an example, and says it returns
+  `NaN` when no coder assigned the category to an object that two or
+  more coders coded.
+  [`?facs_codes`](https://jmgirard.github.io/facs/reference/facs_codes.md)
+  and
+  [`?prototypes`](https://jmgirard.github.io/facs/reference/prototypes.md)
+  describe each column in plain words, and every data set’s help page
+  now has an example.
+
 - The help page for
   [`compare_to_prototypes()`](https://jmgirard.github.io/facs/reference/compare_to_prototypes.md)
   had a placeholder for `proto`. It now says `proto` must be a data

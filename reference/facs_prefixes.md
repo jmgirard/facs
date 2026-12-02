@@ -84,3 +84,12 @@ An object of class `character` of length 5.
 and
 [`asymmetry()`](https://jmgirard.github.io/facs/reference/occurrence.md),
 which read these letters.
+
+## Examples
+
+``` r
+facs_prefixes
+#>  [1] "U" "L" "R" "T" "B" "S" "A" "V" "W" "X" "Y" "Z" "G" "H" "I" "J" "K" "M"
+facs_suffixes
+#> [1] "A" "B" "C" "D" "E"
+```
