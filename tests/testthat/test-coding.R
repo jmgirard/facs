@@ -105,3 +105,8 @@ testthat::test_that("align_bins() warns once about codes outside facs_codes", {
   cnd <- rlang::catch_cnd(align_bins(b, b), classes = "error")
   testthat::expect_equal(rlang::call_name(cnd$call), "align_bins")
 })
+
+testthat::test_that("coding() compares code numbers, so 1 and 01 repeat", {
+  testthat::expect_error(coding("1+01"), "repeated")
+  testthat::expect_error(coding("0+00"), "repeated")
+})

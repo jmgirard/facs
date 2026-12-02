@@ -95,14 +95,8 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
   }
   # Warn about code numbers that are not official FACS codes
   if (warn_unofficial) warn_unofficial_codes(x, call = call)
-  # Sort by numeric components
-  x <- lapply(x, sort_by_numeric)
-  # Recombine into string
-  x <- lapply(x, function(z) paste(z, collapse = "+"))
-  x <- unlist(x)
-  x[x == "NA"] <- NA_character_
-  # Return
-  new_coding(x)
+  # Sort each coding's codes by number and recombine them into one string
+  new_coding(combine_codes(x))
 }
 
 #' Create a FACS coding object
@@ -175,13 +169,30 @@ check_coding <- function(x) {
   grepl(pattern, x) | is.na(x)
 }
 
+# TRUE for each element of `x` (a list of character vectors of codes) that
+# holds no code number twice, comparing numbers so that "1" and "01" match
 check_duplicates <- function(x) {
-  sapply(x, function(x) {
-    # Remove all letters from the string
-    x <- gsub("[A-Z]", "", x)
-    # Check for duplicates
-    length(x) == length(unique(x))
-  })
+  idx <- rep(seq_along(x), lengths(x))
+  number <- as.numeric(gsub("[A-Z]", "", unlist(x, use.names = FALSE)))
+  repeated <- duplicated(cbind(idx, number)) & !is.na(number)
+  !seq_along(x) %in% idx[repeated]
+}
+
+# Joins each element of `x` (a list of character vectors of codes) into one
+# string, with its codes sorted by number; an element that is NA gives NA
+combine_codes <- function(x) {
+  idx <- rep(seq_along(x), lengths(x))
+  codes <- as.character(unlist(x, use.names = FALSE))
+  number <- as.numeric(gsub("[A-Z]", "", codes))
+  keep <- !is.na(codes)
+  o <- order(idx[keep], number[keep])
+  joined <- vapply(
+    split(codes[keep][o], factor(idx[keep][o], levels = seq_along(x))),
+    paste, character(1), collapse = "+"
+  )
+  joined[!seq_along(x) %in% idx[keep]] <- NA_character_
+  names(joined) <- names(x)
+  joined
 }
 
 # TRUE for each element of `x` (a list of character vectors of codes) that
