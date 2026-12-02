@@ -27,11 +27,12 @@ reference:
   - align_bins
 - title: Describing codes
   desc: >
-    Count how often each code occurs, how long its events last, and which
-    codes occur together.
+    Count how often each code occurs, how long its events last, how often
+    it has each intensity letter and prefix, and which codes occur together.
   contents:
   - describe_codes
   - cooccur_codes
+  - describe_intensity
 - title: Agreement between coders
   desc: >
     Measure how well coders agree on which codes were present, on their

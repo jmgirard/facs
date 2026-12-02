@@ -113,11 +113,12 @@ testthat::test_that("agree_timing() and agree_intensity() errors name themselves
   )
 })
 
-testthat::test_that("describe_codes() and cooccur_codes() errors name them", {
-  s <- scheme(list(occurrence = c(1, 12), intensity = numeric(),
-    asymmetry = numeric()))
+testthat::test_that("describe_codes() and its siblings' errors name them", {
+  s <- scheme(list(occurrence = c(1, 12), intensity = c(1, 12),
+    asymmetry = c(1, 12)))
   b <- data.frame(start = c(0, 0.5), stop = c(1, 1.5), coding = c("1", "12"))
-  for (fn in c("describe_codes", "cooccur_codes")) {
+  for (fn in c("describe_codes", "cooccur_codes", "describe_intensity",
+    "describe_asymmetry")) {
     f <- function(...) do.call(fn, list(...))
     expect_call_name(f("12", s), fn)
     expect_call_name(f(coding("12"), list()), fn)

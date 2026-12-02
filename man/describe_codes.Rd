@@ -57,18 +57,18 @@ could be scored.
 With codings, each coding is one event, such as one photo or clip. So
 \code{events} equals \code{present}, and the duration columns are \code{NA}.
 
-With bins, each bin is one unit for \code{n}, \code{present}, and \code{rate}, so \code{rate}
-is the share of the scored bins that hold the code. For bins of one width,
-as \code{\link[=events_to_bins]{events_to_bins()}} makes them, this is the share of the scored time.
-\code{events} counts runs of bins instead. An event is a run of consecutive bins
-that hold the code number, ignoring prefix and intensity letters, so
-\code{"12B"} followed by \code{"12C"} is one event, unlike in \code{\link[=bins_to_events]{bins_to_events()}},
-which splits a run where a letter changes. A run ends at a bin without the code, at a bin where the
-code is \code{NA}, or at a gap between bins (a bin whose \code{start} is not the
+With bins, each bin is one unit for \code{n}, \code{present}, and \code{rate}, so \code{rate} is
+the share of the scored bins that hold the code. For bins of one width, as
+\code{\link[=events_to_bins]{events_to_bins()}} makes them, this is the share of the scored time. \code{events}
+counts runs of bins instead. An event is a run of consecutive bins that hold
+the code number, ignoring prefix and intensity letters, so \code{"12B"} followed
+by \code{"12C"} is one event, unlike in \code{\link[=bins_to_events]{bins_to_events()}}, which splits a run
+where a letter changes. A run ends at a bin without the code, at a bin where
+the code is \code{NA}, or at a gap between bins (a bin whose \code{start} is not the
 previous bin's \code{stop}, or a skipped frame number). Runs never join across
-IDs, even when \code{by_id = FALSE} pools them. The bins are sorted by ID and
-time first, so the order of the rows does not matter, and bins that
-overlap within an ID are an error.
+IDs, even when \code{by_id = FALSE} pools them. The bins are sorted by ID and time
+first, so the order of the rows does not matter, and bins that overlap within
+an ID are an error.
 
 An event's duration is its length in the unit of the bins: from the
 \code{start} of its first bin to the \code{stop} of its last, or its number of
@@ -113,6 +113,8 @@ bins <- events_to_bins(ev, width = 0.5)
 describe_codes(bins, s, by_id = TRUE)
 }
 \seealso{
-\code{\link[=cooccur_codes]{cooccur_codes()}} for how often codes occur together, and
-\code{\link[=occurrence]{occurrence()}} for each event's codes.
+\code{\link[=cooccur_codes]{cooccur_codes()}} for how often codes occur together,
+\code{\link[=describe_intensity]{describe_intensity()}} and \code{\link[=describe_asymmetry]{describe_asymmetry()}} for how often each
+code has each intensity letter and prefix, and \code{\link[=occurrence]{occurrence()}} for each
+event's codes.
 }

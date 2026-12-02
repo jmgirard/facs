@@ -143,6 +143,21 @@
   then 12 has `conditional` 1, while 12 then 6 has 0.5. A scheme that lists a
   code twice in `occurrence` is an error in both functions.
 
+* New `describe_intensity()` and `describe_asymmetry()` count how often each
+  code in `scheme$intensity` was scored with each intensity letter (A to E),
+  and each code in `scheme$asymmetry` with each prefix letter. They take
+  codings or bins and `by_id` as `describe_codes()` does, and each needs at
+  least one code in the part of the scheme it reads. They count each coding or
+  bin where the code is present, so for a code also in `scheme$occurrence`,
+  the counts add up to its `present` in `describe_codes()`.
+  `describe_intensity()` gives a row for every letter, and an `NA` row when a
+  code was scored without a letter anywhere in `x`. `describe_asymmetry()`
+  counts a code without a prefix as "S" (symmetrical). The columns are `id`
+  (with `by_id = TRUE`), `code`, `intensity` or `prefix`, `present`, `count`,
+  and `share`, which is `count / present`, or `NA` when `present` is 0. A
+  scheme whose part lists a code twice or holds `NA` is an error in these two
+  functions and in `describe_codes()` and `cooccur_codes()`.
+
 * `agree_description()` has a new argument, `match_intensity`. With
   `match_intensity = TRUE`, a code in both `scheme$occurrence` and
   `scheme$intensity` counts as agreed only when the coders gave it the same

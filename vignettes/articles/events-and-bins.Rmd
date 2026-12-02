@@ -407,8 +407,38 @@ The diagonal is 0 because `xtabs()` fills empty cells with 0. A code's own
 base rate is in `describe_codes()`. With `by_id = TRUE`, give `xtabs()` one
 video's rows at a time, since it adds up the rows of each cell.
 
-Both functions also take codings, one per photo or clip. Each coding is then
-one event, so `events` equals `present`, and the duration columns are `NA`.
+For a code in all three parts of the scheme, `describe_intensity()` and
+`describe_asymmetry()` split up its `present` count from `describe_codes()`
+by its intensity letter (A to E) or its prefix letter, such as L for left
+only. They read the codes in `scheme$intensity` and `scheme$asymmetry`,
+which `my_scheme` leaves empty, so here a scheme lists AU 12 for both:
+
+```{r}
+lettered <- scheme(
+  list(
+    occurrence = c(1, 2, 6, 12),
+    intensity  = 12,
+    asymmetry  = 12
+  )
+)
+describe_intensity(bins, lettered)
+describe_asymmetry(bins, lettered)
+```
+
+AU 12 is present in nine bins, as in `describe_codes()`. It is C in the
+three bins from 1 to 2.5 seconds in video a, and the other six have no
+letter, which gives the row with `intensity` `NA`. `share` is
+`count / present`, so it is out of the bins that hold the code, not all
+the bins. Every letter from A to E gets a row, even with `count` 0. None of
+the bins has a prefix, and a code without a prefix counts as S
+(symmetrical), so all nine bins are S. Letters are counted bin by bin, so
+in an event that goes from B to C, the B bins count toward B and the C bins
+toward C.
+
+All four functions also take codings, one per photo or clip, and with bins
+that have an `id` column, `by_id = TRUE` gives one set of rows per video.
+With codings, each coding is one event, so in `describe_codes()` `events`
+equals `present`, and the duration columns are `NA`.
 
 ## Lining up two coders
 
