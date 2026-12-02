@@ -127,6 +127,16 @@ frames.
 - [`align_bins()`](https://jmgirard.github.io/facs/reference/align_bins.md)
   : Line up several coders' bins
 
+## Describing codes
+
+Count how often each code occurs, how long its events last, and which
+codes occur together.
+
+- [`describe_codes()`](https://jmgirard.github.io/facs/reference/describe_codes.md)
+  : Describe how often each FACS code occurs
+- [`cooccur_codes()`](https://jmgirard.github.io/facs/reference/cooccur_codes.md)
+  : Count how often FACS codes occur together
+
 ## Agreement between coders
 
 Measure how well coders agree on which codes were present, on their

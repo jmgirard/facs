@@ -77,7 +77,9 @@ second, and each bin gets one coding that lists the codes present during
 it.</p>
 <p>This article shows how <code><a href="../reference/events_to_bins.html">events_to_bins()</a></code> turns events
 into bins, how <code><a href="../reference/events_to_bins.html">bins_to_events()</a></code> turns bins back into
-events, and how <code><a href="../reference/align_bins.html">align_bins()</a></code> lines up the bins of two
+events, how <code><a href="../reference/describe_codes.html">describe_codes()</a></code> and
+<code><a href="../reference/cooccur_codes.html">cooccur_codes()</a></code> describe how often codes occur and occur
+together, and how <code><a href="../reference/align_bins.html">align_bins()</a></code> lines up the bins of two
 coders. It expands on the “Timed events and bins” section of the <a href="facs.html">Get started</a> article, and it assumes you know coding
 strings, schemes, and <code><a href="../reference/occurrence.html">occurrence()</a></code> from there.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -431,6 +433,137 @@ neutral event is gone. The rows are sorted by <code>start</code> and
 then by code number, so 6 comes before 12B.</p>
 </div>
 <div class="section level2">
+<h2 id="describing-the-codes">Describing the codes<a class="anchor" aria-label="anchor" href="#describing-the-codes"></a>
+</h2>
+<p>A FACS study usually reports how often each code occurred.
+<code><a href="../reference/describe_codes.html">describe_codes()</a></code> gives these numbers for each code in
+<code>scheme$occurrence</code>. It takes a data frame of bins in the
+form <code><a href="../reference/events_to_bins.html">events_to_bins()</a></code> returns, or codings with one per
+photo or clip.</p>
+<p>Here two videos are binned with <code>fill = "0"</code>, so time
+without an event is neutral. In video a, AU 12 starts with AU 6 and goes
+on at intensity C, and the lower face is not visible from 4 to 5
+seconds. <code>my_scheme</code> is the scheme from the section on bins
+with no action scored, with AUs 1, 2, 6, and 12:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  id    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span><span class="op">)</span>,</span>
+<span>  code  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6+12"</span>, <span class="st">"12C"</span>, <span class="st">"1+2"</span>, <span class="st">"72"</span>, <span class="st">"12"</span>, <span class="st">"6"</span><span class="op">)</span>,</span>
+<span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  stop  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2.5</span>, <span class="fl">3.5</span>, <span class="fl">5</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">bins</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/events_to_bins.html">events_to_bins</a></span><span class="op">(</span><span class="va">ev</span>, width <span class="op">=</span> <span class="fl">0.5</span>, fill <span class="op">=</span> <span class="st">"0"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/describe_codes.html">describe_codes</a></span><span class="op">(</span><span class="va">bins</span>, <span class="va">my_scheme</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   code  n present      rate events duration_total duration_mean duration_sd</span></span>
+<span><span class="co">#&gt; 1    1 16       1 0.0625000      1            0.5          0.50          NA</span></span>
+<span><span class="co">#&gt; 2    2 16       1 0.0625000      1            0.5          0.50          NA</span></span>
+<span><span class="co">#&gt; 3    6 16       4 0.2500000      2            2.0          1.00   0.0000000</span></span>
+<span><span class="co">#&gt; 4   12 14       9 0.6428571      2            4.5          2.25   0.3535534</span></span>
+<span><span class="co">#&gt;   duration_min duration_median duration_max</span></span>
+<span><span class="co">#&gt; 1          0.5            0.50          0.5</span></span>
+<span><span class="co">#&gt; 2          0.5            0.50          0.5</span></span>
+<span><span class="co">#&gt; 3          1.0            1.00          1.0</span></span>
+<span><span class="co">#&gt; 4          2.0            2.25          2.5</span></span></code></pre></div>
+<p><code>n</code> is the number of bins where the code could be scored,
+<code>present</code> is the number that hold it, and <code>rate</code>
+is <code>present / n</code>, the code’s base rate. With bins of one
+width, <code>rate</code> is the share of the scored time. The two bins
+coded 72 hide AU 12, so 12 has <code>n</code> 14 where the other codes
+have 16. A code that is never present gets no row.</p>
+<p><code>events</code> counts runs of consecutive bins that hold the
+code. Letters are ignored here, so AU 12 in video a, from 0 to 2.5
+seconds, is one event even though it gains the letter C at 1 second.
+<code><a href="../reference/events_to_bins.html">bins_to_events()</a></code> would give two events. The
+<code>duration_</code> columns describe how long the events last, in the
+unit of the bins, here seconds. AU 12 has two events, of 2.5 and 2
+seconds. An event cut off at the start or end of a coded stretch is
+counted at the length it has in the bins. Both events of AU 12 start at
+0 seconds, so they may have begun before the coding did. To get events
+per second, divide <code>events</code> by the scored time, here
+<code>events / (n * 0.5)</code>.</p>
+<p>With <code>by_id = TRUE</code>, you get one set of rows per
+video:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">by_video</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/describe_codes.html">describe_codes</a></span><span class="op">(</span><span class="va">bins</span>, <span class="va">my_scheme</span>, by_id <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">by_video</span></span>
+<span><span class="co">#&gt;   id code  n present      rate events duration_total duration_mean duration_sd</span></span>
+<span><span class="co">#&gt; 1  a    1 10       1 0.1000000      1            0.5           0.5          NA</span></span>
+<span><span class="co">#&gt; 2  a    2 10       1 0.1000000      1            0.5           0.5          NA</span></span>
+<span><span class="co">#&gt; 3  a    6 10       2 0.2000000      1            1.0           1.0          NA</span></span>
+<span><span class="co">#&gt; 4  a   12  8       5 0.6250000      1            2.5           2.5          NA</span></span>
+<span><span class="co">#&gt; 5  b    1  6       0 0.0000000      0            0.0            NA          NA</span></span>
+<span><span class="co">#&gt; 6  b    2  6       0 0.0000000      0            0.0            NA          NA</span></span>
+<span><span class="co">#&gt; 7  b    6  6       2 0.3333333      1            1.0           1.0          NA</span></span>
+<span><span class="co">#&gt; 8  b   12  6       4 0.6666667      1            2.0           2.0          NA</span></span>
+<span><span class="co">#&gt;   duration_min duration_median duration_max</span></span>
+<span><span class="co">#&gt; 1          0.5             0.5          0.5</span></span>
+<span><span class="co">#&gt; 2          0.5             0.5          0.5</span></span>
+<span><span class="co">#&gt; 3          1.0             1.0          1.0</span></span>
+<span><span class="co">#&gt; 4          2.5             2.5          2.5</span></span>
+<span><span class="co">#&gt; 5           NA              NA           NA</span></span>
+<span><span class="co">#&gt; 6           NA              NA           NA</span></span>
+<span><span class="co">#&gt; 7          1.0             1.0          1.0</span></span>
+<span><span class="co">#&gt; 8          2.0             2.0          2.0</span></span></code></pre></div>
+<p>Video b has rows for AUs 1 and 2, with <code>present</code> 0, even
+though it never shows them. Every video gets a row for every code
+present in any video, so the counts summed over videos equal the counts
+from <code>by_id = FALSE</code>, and you can average the rates across
+videos, giving each video the same weight. A video where a code could
+never be scored has <code>rate</code> <code>NA</code> for it, and
+<code><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate()</a></code> leaves that video out of the code’s mean:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">rate</span> <span class="op">~</span> <span class="va">code</span>, data <span class="op">=</span> <span class="va">by_video</span>, FUN <span class="op">=</span> <span class="va">mean</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   code      rate</span></span>
+<span><span class="co">#&gt; 1    1 0.0500000</span></span>
+<span><span class="co">#&gt; 2    2 0.0500000</span></span>
+<span><span class="co">#&gt; 3    6 0.2666667</span></span>
+<span><span class="co">#&gt; 4   12 0.6458333</span></span></code></pre></div>
+<p><code><a href="../reference/cooccur_codes.html">cooccur_codes()</a></code> counts how often codes occur together.
+It gives one row per ordered pair of the codes that are present:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">co</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cooccur_codes.html">cooccur_codes</a></span><span class="op">(</span><span class="va">bins</span>, <span class="va">my_scheme</span><span class="op">)</span></span>
+<span><span class="va">co</span></span>
+<span><span class="co">#&gt;    code1 code2  n both      rate conditional</span></span>
+<span><span class="co">#&gt; 1      1     2 16    1 0.0625000   1.0000000</span></span>
+<span><span class="co">#&gt; 2      1     6 16    0 0.0000000   0.0000000</span></span>
+<span><span class="co">#&gt; 3      1    12 14    0 0.0000000   0.0000000</span></span>
+<span><span class="co">#&gt; 4      2     1 16    1 0.0625000   1.0000000</span></span>
+<span><span class="co">#&gt; 5      2     6 16    0 0.0000000   0.0000000</span></span>
+<span><span class="co">#&gt; 6      2    12 14    0 0.0000000   0.0000000</span></span>
+<span><span class="co">#&gt; 7      6     1 16    0 0.0000000   0.0000000</span></span>
+<span><span class="co">#&gt; 8      6     2 16    0 0.0000000   0.0000000</span></span>
+<span><span class="co">#&gt; 9      6    12 14    2 0.1428571   0.5000000</span></span>
+<span><span class="co">#&gt; 10    12     1 14    0 0.0000000   0.0000000</span></span>
+<span><span class="co">#&gt; 11    12     2 14    0 0.0000000   0.0000000</span></span>
+<span><span class="co">#&gt; 12    12     6 14    2 0.1428571   0.2222222</span></span></code></pre></div>
+<p><code>n</code> is the number of bins where both codes could be
+scored, <code>both</code> is the number that hold both, and
+<code>rate</code> is <code>both / n</code>. <code>conditional</code> is
+the share of the bins that hold <code>code1</code>, where
+<code>code2</code> could be scored, that also hold <code>code2</code>.
+AU 6 is present in four bins, and AU 12 is present in two of them, so
+the row for 6 then 12 has <code>conditional</code> 0.5. AU 12 is present
+in nine bins, and AU 6 in two of them, so the row for 12 then 6 has
+0.22. This is why each pair appears in both orders.</p>
+<p>To see <code>conditional</code> as a matrix, with <code>code1</code>
+in rows and <code>code2</code> in columns, use <code><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs()</a></code>:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs</a></span><span class="op">(</span><span class="va">conditional</span> <span class="op">~</span> <span class="va">code1</span> <span class="op">+</span> <span class="va">code2</span>, data <span class="op">=</span> <span class="va">co</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      code2</span></span>
+<span><span class="co">#&gt; code1    1    2    6   12</span></span>
+<span><span class="co">#&gt;    1  0.00 1.00 0.00 0.00</span></span>
+<span><span class="co">#&gt;    2  1.00 0.00 0.00 0.00</span></span>
+<span><span class="co">#&gt;    6  0.00 0.00 0.00 0.50</span></span>
+<span><span class="co">#&gt;    12 0.00 0.00 0.22 0.00</span></span></code></pre></div>
+<p>The diagonal is 0 because <code><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs()</a></code> fills empty cells with
+0. A code’s own base rate is in <code><a href="../reference/describe_codes.html">describe_codes()</a></code>. With
+<code>by_id = TRUE</code>, give <code><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs()</a></code> one video’s rows at
+a time, since it adds up the rows of each cell.</p>
+<p>Both functions also take codings, one per photo or clip. Each coding
+is then one event, so <code>events</code> equals <code>present</code>,
+and the duration columns are <code>NA</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="lining-up-two-coders">Lining up two coders<a class="anchor" aria-label="anchor" href="#lining-up-two-coders"></a>
 </h2>
 <p>To compare two coders, you need their bins side by side. If their
@@ -439,7 +572,7 @@ have the same rows. <code><a href="../reference/align_bins.html">align_bins()</a
 time and gives one row per bin, with one coding column per coder. Where
 a coder has no bin, their coding is <code>NA</code> (uncoded). Here the
 first coder coded from 0 to 2 seconds and the second from 1 to 3:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">coder1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/events_to_bins.html">events_to_bins</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1+2"</span>, <span class="st">"12"</span><span class="op">)</span>, start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, stop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  width <span class="op">=</span> <span class="fl">0.5</span></span>
@@ -464,7 +597,7 @@ with different widths are an error.</p>
 <p>To measure agreement, you do not need to line up the bins first.
 <code><a href="../reference/agree_description.html">agree_description()</a></code> calls <code><a href="../reference/align_bins.html">align_bins()</a></code> itself
 when you give it each coder’s bins:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ad</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agree_description.html">agree_description</a></span><span class="op">(</span><span class="va">coder1</span>, <span class="va">coder2</span>, scheme <span class="op">=</span> <span class="va">my_scheme</span><span class="op">)</span></span>
 <span><span class="va">ad</span></span>
 <span><span class="co">#&gt; [1] 0.6666667</span></span></code></pre></div>
@@ -472,7 +605,7 @@ when you give it each coder’s bins:</p>
 with no action scored. <code><a href="../reference/agree_description.html">agree_description()</a></code> measures
 specific agreement on which codes were present, and each bin counts as
 one of the events it compares:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ad</span><span class="op">$</span><span class="va">per_event</span></span>
 <span><span class="co">#&gt;  [0, 0.5)  [0.5, 1)  [1, 1.5)  [1.5, 2)  [2, 2.5)  [2.5, 3) </span></span>
 <span><span class="co">#&gt;       NaN       NaN 0.6666667 0.6666667       NaN       NaN</span></span></code></pre></div>
