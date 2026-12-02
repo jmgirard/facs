@@ -128,6 +128,18 @@ face neither raises nor lowers agreement. If only one coder had coded 0
 and the other had marked a code, the event would be 0, since the coders
 marked no code in common.
 
+This holds because `my_scheme` leaves out code 0. The ready-made schemes,
+such as `scheme_all_o` and `scheme_aus_o`, include it, and then a neutral
+face counts as a code like any other. An event that both coders coded 0 has
+agreement 1 and counts toward the overall agreement:
+
+```{r}
+agree_description(coding("0"), coding("0"), scheme = scheme_all_o)
+```
+
+If you want events that both coders saw as neutral left out, leave 0 out of
+your scheme's occurrence vector.
+
 The overall agreement weights each event the same, whatever the number of
 codes in it, so an event with few codes counts as much as an event with
 many.
@@ -149,8 +161,10 @@ second coder did. Code 25 was marked by both
 coders in E3 and by the second coder alone in E2, so its agreement is
 2 × 1 / 3 = 0.667. Codes 5, 7, and 17 are 0 because only one coder marked
 each of them, in one event. Codes that no coder marked, such as 15, are
-`NA`, since there is nothing to compare. A code with low agreement may be one the coders read in different
-ways, even when the overall agreement is high.
+`NA`, since there is nothing to compare. A code is also `NA` if it was
+marked only in events that no other coder coded, as the section on missing
+codings shows. A code with low agreement may be one the coders read in
+different ways, even when the overall agreement is high.
 
 ## Reading the summary
 
@@ -165,7 +179,8 @@ summary(ad)
 codes is the length of the scheme's occurrence vector, 13 here, not the
 number of codes the coders marked. "# Overall", "# Per Event", and
 "# Per Code" are the values from the sections above, except that "# Per Code"
-leaves out the codes no coder marked, so it lists 9 of the 13 codes.
+leaves out the codes that are `NA`, here the codes no coder marked, so it
+lists 9 of the 13 codes.
 
 "# Per Pair" and "# Drop One" are for studies with three or more coders, as
 the next section shows. With two coders, the one pair's agreement is the
@@ -173,8 +188,8 @@ overall agreement, and "# Drop One" is `NA`, because leaving out one coder
 leaves nobody to compare with.
 
 `summary()` shortens the numbers it prints: the overall agreement to 3
-decimal places and the other values to 3 significant digits, so a value of
-0.5 prints as 0.5, not 0.500. You can change this with `digits`. The
+decimal places and the other values to 3 significant digits. You can
+change this with `digits`. The
 result is a list, so to use a value in your own code, take it with `$`, as
 in `ad$overall` or `ad$per_code`.
 
@@ -307,9 +322,9 @@ name starts with the ID and a space.
 
 In the two bins from 0 to 1, the first coder marked 6+12 and the second
 marked 12, so agreement is 2 × 1 / 3 = 0.667. In the two bins from 1 to 2,
-it is 2 × 2 / 5 = 0.8. From 2 to 2.5, only the first coder has a bin, and
-from 3 to 3.5, only the second does, so each of those bins has one coder and
-is `NaN`. From 2.5 to 3, both coders coded neutral, so that bin is `NaN` as
+it is 2 × 2 / 5 = 0.8. From 2 to 2.5, the second coder's bin is `NA`,
+because it falls in a gap between their events, and from 3 to 3.5, only the
+second coder has a bin. Each of those bins has one coder and is `NaN`. From 2.5 to 3, both coders coded neutral, so that bin is `NaN` as
 well. The overall agreement is (0.667 × 2 + 0.8 × 2) / 4 = 0.733. For code
 6, the first coder marked it in 4 bins and the second in 2, both in the
 same 2, so its agreement is 2 × 2 / 6 = 0.667.
@@ -319,7 +334,8 @@ one. Here the 6+12 the first coder coded from 0 to 2 seconds takes part
 in four events. All coders' bins must have the same width, as they do when
 you make each one with `events_to_bins()` and the same `width`. If the bins
 have an `id` column, the bins of all videos are pooled into one set of
-events, so a longer video counts for more. To get agreement for each video,
+events, and the overall agreement is the mean over all of them, so a video
+with more bins that give a value counts for more. To get agreement for each video,
 call `agree_description()` on each video's bins in turn.
 
 ## Specific agreement on your own matrix
