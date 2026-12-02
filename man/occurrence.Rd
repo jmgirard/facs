@@ -64,8 +64,8 @@ AUs, the lip and jaw opening codes 25 to 27, and the mouth and nose codes
 A visibility code with a side prefix, as in \code{"L73"}, hides the same codes,
 since an action could be present on the side that cannot be seen
 (Ekman, Friesen, & Hager, 2002, p. 331). Head positions, code 21, and the
-other supplementary codes are never hidden, and the visibility codes'
-own columns are 1 or 0 like any other code. \code{asymmetry()} is unchanged by
+other supplementary codes are never hidden, and in \code{occurrence()} the
+visibility codes' own columns are 1 or 0 like any other code. \code{asymmetry()} is unchanged by
 visibility codes, since it already gives \code{NA} for a code the coding does
 not contain.
 }

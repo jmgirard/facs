@@ -77,6 +77,6 @@ testthat::test_that("agree_description() leaves out a coder's hidden codes", {
     scheme = s
   )
   # In event 1, coder 1 is left out of codes 1 and 12, and coders 2 and 3
-  # agree on both
+  # both mark 12 present
   testthat::expect_equal(unname(a$per_event[1]), 1)
 })

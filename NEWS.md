@@ -10,14 +10,14 @@
   and 74 all of these. A side prefix, as in "L73", hides the same codes as
   "73", since an action could be on the side that cannot be seen. Head
   positions, AU 21 (neck tightener), and the supplementary codes are never
-  hidden, and the visibility codes' own columns stay 1 or 0. For example,
-  `occurrence(coding("70+1"), s)` with a scheme that has 1, 2, and 12 gives
-  O01 = 1, O02 = NA, and O12 = 0. The `occurrence()` help page lists the
-  codes each visibility code hides. Because `agree_description()` uses
-  `occurrence()`, a coder whose coding hides a code is now left out of the
-  agreement on that code in that event. `asymmetry()` does not change, since
-  it already gives `NA` for a code the coding does not contain, and codings
-  with no code 70 to 74 give the same results as before.
+  hidden, and the visibility codes' own `occurrence()` columns stay 1 or 0.
+  For example, `occurrence(coding("70+1"), s)` with a scheme that has 1, 2,
+  and 12 gives O01 = 1, O02 = NA, and O12 = 0. The `occurrence()` help page
+  lists the codes each visibility code hides. Because `agree_description()`
+  uses `occurrence()`, a coder whose coding hides a code is now left out of
+  the agreement on that code in that event. `asymmetry()` does not change,
+  since it already gives `NA` for a code the coding does not contain, and
+  codings with no code 70 to 74 give the same results as before.
 
 * New `events_to_bins()` turns a data frame of timed FACS events (one code or
   combination per row, with `start` and `stop` columns) into one coding per

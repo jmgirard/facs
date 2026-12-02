@@ -86,8 +86,8 @@ find_matches <- function(x, pattern) {
 #' A visibility code with a side prefix, as in `"L73"`, hides the same codes,
 #' since an action could be present on the side that cannot be seen
 #' (Ekman, Friesen, & Hager, 2002, p. 331). Head positions, code 21, and the
-#' other supplementary codes are never hidden, and the visibility codes'
-#' own columns are 1 or 0 like any other code. `asymmetry()` is unchanged by
+#' other supplementary codes are never hidden, and in `occurrence()` the
+#' visibility codes' own columns are 1 or 0 like any other code. `asymmetry()` is unchanged by
 #' visibility codes, since it already gives `NA` for a code the coding does
 #' not contain.
 #'
