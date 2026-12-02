@@ -3,8 +3,10 @@
 #' Compares the codings of two or more coders on the same events, using
 #' specific agreement on occurrence (see [calc_specific_agreement()]). Each
 #' coding is turned into a 0/1 matrix by [occurrence()] (`NA` for an event
-#' coded as `NA`), and a code counts as agreed when coders both mark it
-#' present.
+#' coded as `NA`, and for a code that a visibility code such as 73 hides), and
+#' a code counts as agreed when coders both mark it present. A coder's `NA`
+#' for a code in an event leaves that coder out of the agreement on that code
+#' in that event.
 #'
 #' @param ... Two or more objects created by [coding()], one per coder. Each
 #'   holds the same events in the same order.

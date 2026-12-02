@@ -1,5 +1,24 @@
 # facs (development version)
 
+* `occurrence()` and `intensity()` now give `NA` for the codes that a
+  visibility code (70 to 74) hides, unless the coding also contains the
+  hidden code. Before, they read such a coding as if every AU it did not
+  contain were absent, so a stretch where the face could not be seen counted
+  as no action. Each visibility code hides the codes in its area of the 2002
+  FACS Manual's score sheet: 70 hides the brow AUs 1, 2, and 4, 71 the eye
+  AUs and eye positions 61 to 66, 72 the lower face and mouth codes, and 73
+  and 74 all of these. A side prefix, as in "L73", hides the same codes as
+  "73", since an action could be on the side that cannot be seen. Head
+  positions, AU 21 (neck tightener), and the supplementary codes are never
+  hidden, and the visibility codes' own `occurrence()` columns stay 1 or 0.
+  For example, `occurrence(coding("70+1"), s)` with a scheme that has 1, 2,
+  and 12 gives O01 = 1, O02 = NA, and O12 = 0. The `occurrence()` help page
+  lists the codes each visibility code hides. Because `agree_description()`
+  uses `occurrence()`, a coder whose coding hides a code is now left out of
+  the agreement on that code in that event. `asymmetry()` does not change,
+  since it already gives `NA` for a code the coding does not contain, and
+  codings with no code 70 to 74 give the same results as before.
+
 * New `events_to_bins()` turns a data frame of timed FACS events (one code or
   combination per row, with `start` and `stop` columns) into one coding per
   temporal bin, such as one per video frame. A bin holds a code when the

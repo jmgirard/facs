@@ -69,12 +69,36 @@ find_matches <- function(x, pattern) {
 #'
 #' A row is all `NA` where the coding is `NA`.
 #'
+#' A coding that holds a visibility code says that part of the face could not
+#' be seen or scored, so in `occurrence()` and `intensity()` the codes in that
+#' part are `NA` unless the coding contains them. Each visibility code hides
+#' the codes listed with its area on the FACS score sheet (Ekman, Friesen, &
+#' Hager, 2002, pp. 350, 513):
+#'
+#' * 70 (brows and forehead not visible) hides 1, 2, and 4.
+#' * 71 (eyes not visible) hides 5, 6, 7, 43, 45, 46, and the eye positions 61
+#'   to 66.
+#' * 72 (lower face not visible) hides 8 to 20 and 22 to 39: the lower face
+#'   AUs, the lip and jaw opening codes 25 to 27, and the mouth and nose codes
+#'   8, 19, and 29 to 39.
+#' * 73 (entire face not visible) and 74 (unscorable) hide all of these.
+#'
+#' A visibility code with a side prefix, as in `"L73"`, hides the same codes,
+#' since an action could be present on the side that cannot be seen
+#' (Ekman, Friesen, & Hager, 2002, p. 331). Head positions, code 21, and the
+#' other supplementary codes are never hidden, and in `occurrence()` the
+#' visibility codes' own columns are 1 or 0 like any other code. `asymmetry()` is unchanged by
+#' visibility codes, since it already gives `NA` for a code the coding does
+#' not contain.
+#'
 #' @param x An object created by [coding()].
 #' @param scheme An object created by [scheme()], with at least one code in
 #'   the element the function reads.
 #' @param type For `intensity()`, either `"numerical"` (the default) or
 #'   `"character"`.
 #' @return A matrix with one row per element of `x`.
+#' @references Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
+#'   action coding system: The manual. Research Nexus.
 #' @examples
 #' x <- coding(c("1+2+L12C", "12", NA))
 #' s <- scheme(list(occurrence = c(1, 2, 12), intensity = 12, asymmetry = 12))
@@ -82,6 +106,9 @@ find_matches <- function(x, pattern) {
 #' intensity(x, s)
 #' intensity(x, s, type = "character")
 #' asymmetry(x, s)
+#'
+#' # 70 hides the brow codes 1, 2, and 4 unless the coding contains them
+#' occurrence(coding(c("70", "70+1")), s)
 #' @export
 occurrence <- function(x, scheme) {
   # Validate input
@@ -96,11 +123,11 @@ occurrence <- function(x, scheme) {
   tidy_x <- tidy(x)
   for (i in seq_along(tidy_x)) {
     df <- tidy_x[[i]]
-    # TODO: Enforce partial NAs when using obscurance codes
     if (all(is.na(df$occurrence))) {
       out[i, ] <- rep(NA_integer_, times = length(scheme$occurrence))
     } else {
       out[i, ] <- as.integer(scheme$occurrence %in% df$occurrence)
+      out[i, scheme$occurrence %in% hidden_codes(df$occurrence)] <- NA
     }
   }
   # Return
@@ -142,6 +169,7 @@ intensity <- function(x, scheme, type = "numerical") {
         }
       }
     }
+    out[i, scheme$intensity %in% hidden_codes(df$occurrence)] <- NA
   }
   # Return
   out
@@ -183,6 +211,24 @@ asymmetry <- function(x, scheme) {
   }
   # Return
   out
+}
+
+# The codes each visibility code hides, by the areas of the FACS score sheet:
+# 70 the brows, 71 the eyes, 72 the lower face, and 73 and 74 all three
+visibility_areas <- local({
+  brows <- c(1, 2, 4)
+  eyes <- c(5, 6, 7, 43, 45, 46, 61:66)
+  lower <- c(8:20, 22:39)
+  face <- c(brows, eyes, lower)
+  list("70" = brows, "71" = eyes, "72" = lower, "73" = face, "74" = face)
+})
+
+# The codes that the visibility codes among `numcodes` hide, leaving out the
+# codes that `numcodes` holds itself
+hidden_codes <- function(numcodes) {
+  numcodes <- as.numeric(numcodes[!is.na(numcodes)])
+  areas <- visibility_areas[names(visibility_areas) %in% numcodes]
+  setdiff(unlist(areas, use.names = FALSE), numcodes)
 }
 
 #' Pull the code numbers from a FACS coding string
