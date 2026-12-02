@@ -12,19 +12,19 @@
 \item{...}{Not used.}
 }
 \value{
-A list the same length as \code{x}, with one data frame per coding.
-Each data frame has one row per code and three character columns:
-\code{occurrence} holds the code number (as in \code{"12"}), \code{intensity} holds the
-intensity letter from A to E or \code{NA}, and \code{asymmetry} holds the prefix
-letter (as in \code{"L"}) or \code{NA}. Where the coding is \code{NA}, the data frame
-has one row of \code{NA}.
+A data frame with one row per code, in the order of the codings
+and of the codes within each coding, and four columns: \code{event} (integer)
+is the position of the coding in \code{x}, \code{number} (integer) is the code
+number, \code{prefix} is the prefix letter (as in \code{"L"}) or \code{NA}, and
+\code{intensity} is the intensity letter from A to E or \code{NA}. An \code{NA} coding,
+for an event that was not coded, has one row with \code{NA} in all but
+\code{event}, so every event appears. Names on \code{x} are not kept.
 }
 \description{
-Splits each coding in a \code{facs_coding} object into a data frame with one
-row per code, so the parts of each code can be used directly. This is the
-form that \code{\link[=occurrence]{occurrence()}}, \code{\link[=intensity]{intensity()}}, and \code{\link[=asymmetry]{asymmetry()}} read before
-they build their matrices. \code{tidy()} is the generic from the generics
-package, which facs re-exports.
+Splits the codings in a \code{facs_coding} object into one data frame with one
+row per code, so the parts of each code can be used directly, as in
+counting how often each code was scored. \code{tidy()} is the generic from the
+generics package, which facs re-exports.
 }
 \examples{
 tidy(coding(c("1+2+L12C", NA)))

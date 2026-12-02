@@ -20,9 +20,9 @@ testthat::test_that("coding() matches the reference", {
 })
 
 testthat::test_that("tidy() matches the reference", {
-  testthat::expect_identical(tidy(codings), ref_tidy(codings))
+  testthat::expect_identical(tidy(codings), ref_tidy_long(codings))
   named <- coding(c(a = "1+2", b = NA))
-  testthat::expect_identical(tidy(named), ref_tidy(named))
+  testthat::expect_identical(tidy(named), ref_tidy_long(named))
 })
 
 testthat::test_that("the matrices match the reference", {

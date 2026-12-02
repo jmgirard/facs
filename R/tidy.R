@@ -1,19 +1,19 @@
 #' Split FACS codings into their codes
 #'
-#' Splits each coding in a `facs_coding` object into a data frame with one
-#' row per code, so the parts of each code can be used directly. This is the
-#' form that [occurrence()], [intensity()], and [asymmetry()] read before
-#' they build their matrices. `tidy()` is the generic from the generics
-#' package, which facs re-exports.
+#' Splits the codings in a `facs_coding` object into one data frame with one
+#' row per code, so the parts of each code can be used directly, as in
+#' counting how often each code was scored. `tidy()` is the generic from the
+#' generics package, which facs re-exports.
 #'
 #' @param x An object created by [coding()].
 #' @param ... Not used.
-#' @return A list the same length as `x`, with one data frame per coding.
-#'   Each data frame has one row per code and three character columns:
-#'   `occurrence` holds the code number (as in `"12"`), `intensity` holds the
-#'   intensity letter from A to E or `NA`, and `asymmetry` holds the prefix
-#'   letter (as in `"L"`) or `NA`. Where the coding is `NA`, the data frame
-#'   has one row of `NA`.
+#' @return A data frame with one row per code, in the order of the codings
+#'   and of the codes within each coding, and four columns: `event` (integer)
+#'   is the position of the coding in `x`, `number` (integer) is the code
+#'   number, `prefix` is the prefix letter (as in `"L"`) or `NA`, and
+#'   `intensity` is the intensity letter from A to E or `NA`. An `NA` coding,
+#'   for an event that was not coded, has one row with `NA` in all but
+#'   `event`, so every event appears. Names on `x` are not kept.
 #' @seealso [occurrence()] to turn codings into matrices, and
 #'   [pull_numcodes()] to get the code numbers from a single string.
 #' @examples
@@ -22,24 +22,20 @@
 #' @export
 tidy.facs_coding <- function(x, ...) {
   p <- parse_codes(x)
-  rows <- split(seq_along(p$event), factor(p$event, levels = seq_along(x)))
-  out <- lapply(rows, function(r) {
-    if (length(r) == 0) {
-      return(fast_df(NA_character_, NA_character_, NA_character_))
-    }
-    fast_df(p$number[r], p$suffix[r], p$prefix[r])
-  })
-  names(out) <- names(x)
-  out
-}
-
-# A data frame with the columns tidy() gives, built without data.frame()'s
-# checks, which are slow over many codings
-fast_df <- function(occurrence, intensity, asymmetry) {
+  # An NA coding has no codes, so it gets one row of NA
+  missing <- which(is.na(unname(x)))
+  event <- c(p$event, missing)
+  o <- order(event)
+  blank <- rep(NA_character_, length(missing))
   structure(
-    list(occurrence = occurrence, intensity = intensity, asymmetry = asymmetry),
+    list(
+      event = event[o],
+      number = as.integer(c(p$value, blank))[o],
+      prefix = c(p$prefix, blank)[o],
+      intensity = c(p$suffix, blank)[o]
+    ),
     class = "data.frame",
-    row.names = c(NA_integer_, -length(occurrence))
+    row.names = c(NA_integer_, -length(event))
   )
 }
 
@@ -48,7 +44,7 @@ fast_df <- function(occurrence, intensity, asymmetry) {
 # `value` the code number as a number, and `prefix` and `suffix` the prefix
 # and intensity letters or NA. NA codings have no codes.
 parse_codes <- function(x) {
-  x <- as.character(x)
+  x <- unname(as.character(x))
   keep <- which(!is.na(x))
   pieces <- strsplit(x[keep], "+", fixed = TRUE)
   code <- unlist(pieces, use.names = FALSE)

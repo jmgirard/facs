@@ -115,6 +115,19 @@ ref_tidy <- function(x, ...) {
   lapply(x, ref_parse_coding)
 }
 
+# The reference tidy() list as one long data frame, the shape tidy() now gives
+ref_tidy_long <- function(x) {
+  r <- unname(ref_tidy(x))
+  d <- do.call(rbind, r)
+  data.frame(
+    event = rep(seq_along(r), vapply(r, nrow, integer(1))),
+    number = as.integer(d$occurrence),
+    prefix = d$asymmetry,
+    intensity = d$intensity,
+    stringsAsFactors = FALSE
+  )
+}
+
 ref_parse_coding <- function(x) {
   stopifnot(rlang::is_character(x, n = 1))
   # Split on pluses
