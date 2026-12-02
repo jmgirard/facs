@@ -1,7 +1,7 @@
 # ekman2002
 
 Citation: Ekman, P., Friesen, W. V., & Hager, J. C. (2002). *Facial action coding system: The manual* and *Facial action coding system: Investigator's guide*. Research Nexus. The shelf entry is the whole 2002 CD-ROM folder (both volumes, example and practice images and videos, and a prototype figure), linked from OneDrive rather than copied.
-Read: on 2026-12-01, the Manual's contents (pp. i–iii), its AU 16 section (pp. 113–117), and its 9+16+25 section (pp. 121–125), and the Investigator's Guide's contents (pp. i–ii) and Chapter 12 (pp. 173–175); on 2026-12-01, the Manual's visibility codes section (p. 322) and its Chapter 10 scoring rules for codes 0 and 70–74 (p. 350); on 2026-12-01, the Head Turn section on one-sided visibility codes (p. 331) and the Score Sheet's list of codes by area (p. 513, per the contents); the rest is unread.
+Read: on 2026-12-01, the Manual's contents (pp. i–iii), its AU 16 section (pp. 113–117), and its 9+16+25 section (pp. 121–125), and the Investigator's Guide's contents (pp. i–ii) and Chapter 12 (pp. 173–175); on 2026-12-01, the Manual's visibility codes section (p. 322) and its Chapter 10 scoring rules for codes 0 and 70–74 (p. 350); on 2026-12-01, the Head Turn section on one-sided visibility codes (p. 331) and the Score Sheet's list of codes by area (p. 513, per the contents); on 2026-12-01, the Investigator's Guide's Chapter 2 sections A to G on reliability (pp. 15–19); the rest is unread.
 
 ## Taken from it
 
@@ -18,3 +18,8 @@ Read: on 2026-12-01, the Manual's contents (pp. i–iii), its AU 16 section (pp.
 - Scores 70 and 71 sit on the Score Sheet with the AUs that can affect the brow and eye areas, and 72 sits with the Lower Face because it cannot be scored with any Lower Face score (Manual, p. 350).
 - The Score Sheet lists 1, 2, 4, 5, 6, 7, 43, 45, 46, 70, and 71 as Upper Face; 9 to 18, 20, 22 to 24, 28, and 72 as Lower Face; 25 to 27 as Lip Parting and Jaw Opening; 8, 19, 21, and 29 to 39 as Miscellaneous; 51 to 58 as Head Positions; and 61 to 66 as Eye Positions (Manual, p. 513).
 - When one side of the face cannot be seen, it is scored L73 or R73 and actions on the other side are scored as one-sided, even if the action may also be on the unseen side (Manual, p. 331).
+- The FACS reliability study measured agreement with a ratio computed for each event and each pair of coders: twice the number of AUs both coders scored, divided by the total number of AUs the two coders scored, citing Wexler (1972) (Investigator's Guide, pp. 17–18).
+- The Guide's worked example: scorings 1+5+7+22 and 1+7+16 agree on 2 AUs out of 7 scored, for a ratio of 4 / 7 = .57 (Investigator's Guide, p. 18).
+- The authors chose this ratio over per-AU agreement on presence or absence because the latter gives as much credit to agreeing that an AU was not scored as to agreeing that it was, and would have given much higher reliability scores (Investigator's Guide, p. 18).
+- With few AUs scored in an event, one disagreement lowers the ratio more than with many: one agreed AU and one disagreement give .50, four agreed and one disagreement give .80 (Investigator's Guide, p. 18).
+- The study reported the mean ratio across coders and events: .822 against the experts' scoring and .756 between coders (Investigator's Guide, p. 19).
