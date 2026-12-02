@@ -62,6 +62,12 @@
 #' events back to back, start the second on the frame after the first one's
 #' offset.
 #'
+#' FACS does not score neutral with any AU or AD (Ekman, Friesen, & Hager,
+#' 2002, p. 350), so an event coded 0 that overlaps an event with an AU or AD
+#' gives a warning that names the rows. Overlap is judged by time, as above.
+#' The bins the two events share keep only the AU or AD. Codes 70 to 74 can
+#' overlap an event coded 0 without a warning.
+#'
 #' A bin whose codes include a pair listed in [facs_exclusives] is also an
 #' error, which lists each such bin (with its ID when `x` has an `id` column).
 #' These pairs are matched as in [coding()], by code number, with the letter
@@ -189,6 +195,7 @@ events_to_bins <- function(x, width = NULL, time = c("continuous", "frames"),
   }
   ev <- prep_events(x, time)
   check_event_overlaps(ev, exact = time == "frames")
+  warn_neutral_overlaps(ev, exact = time == "frames")
 
   ids <- unique(ev$id)
   out_id <- list()
@@ -603,6 +610,46 @@ check_event_overlaps <- function(ev, exact = FALSE,
     }
   }
   invisible(TRUE)
+}
+
+# Neutral (code 0) cannot be scored with any AU or AD (Ekman, Friesen, &
+# Hager, 2002, p. 350), so a 0 event that overlaps one in time gets a warning
+# naming the rows; the bins they share keep only the AU or AD
+warn_neutral_overlaps <- function(ev, exact = FALSE,
+                                  call = rlang::caller_env()) {
+  au_ad <- facs::facs_codes$number[facs::facs_codes$type %in% c("AU", "AD")]
+  zero <- which(ev$num %in% 0)
+  action <- which(ev$num %in% setdiff(au_ad, 0))
+  if (length(zero) == 0 || length(action) == 0) return(invisible(TRUE))
+  id <- match(ev$id, unique(ev$id))
+  found <- character()
+  for (z in zero) {
+    a <- action[id[action] == id[z]]
+    s <- pmax(ev$start[z], ev$start[a])
+    e <- pmin(ev$stop[z], ev$stop[a])
+    rows <- sort(unique(ev$row[a[s < e & !near(s, e, exact)]]))
+    if (length(rows) > 0) {
+      found <- c(found, cli::pluralize(
+        "Row {ev$row[z]} overlaps {cli::qty(length(rows))}row{?s} {rows}."
+      ))
+    }
+  }
+  if (length(found) == 0) return(invisible(TRUE))
+  shown <- utils::head(found, 5)
+  if (length(found) > 5) {
+    shown <- c(shown, paste("And", length(found) - 5, "more rows coded 0."))
+  }
+  cli::cli_warn(
+    c(
+      paste(
+        "Some events coded 0 (neutral) overlap an AU or AD, and the bins",
+        "they share keep only the AU or AD:"
+      ),
+      stats::setNames(shown, rep("*", length(shown)))
+    ),
+    call = call
+  )
+  invisible(FALSE)
 }
 
 check_data_frame <- function(x, call = rlang::caller_env()) {
