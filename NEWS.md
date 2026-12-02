@@ -1,5 +1,17 @@
 # facs (development version)
 
+* `agree_description()` is now `agree_occurrence()`. Code that calls
+  `agree_description()` must use the new name, because there is no alias.
+  This affects only the development version from GitHub, since the package
+  is not yet on CRAN. The arguments, the result, and the computation are
+  unchanged. The new name says what the function compares, as
+  `agree_intensity()` and `agree_timing()` do, and matches `occurrence()`,
+  whose 0/1 matrices it compares. The old name came from the FACS
+  Investigator's Guide, which calls agreement on which AUs were scored
+  "description" reliability (p. 15). The help page is now
+  `?agree_occurrence`, and the articles, other help pages, and earlier NEWS
+  entries use the new name.
+
 * `coding()` now refuses a string that scores a visibility code (70 to 74) with
   a code from the part of the face that it marks as not visible or unscorable,
   as in "70+1", "1+70", "72+12", or "74+12". Before, these were accepted, so
