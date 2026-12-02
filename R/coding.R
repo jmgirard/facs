@@ -4,7 +4,7 @@ new_coding <- function(x = character()) {
   vctrs::new_vctr(x, class = "facs_coding")
 }
 
-validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
+validate_coding <- function(x, error = TRUE, warn = TRUE,
                             call = rlang::caller_env()) {
   # Remove all whitespace characters
   x <- gsub("\\s+", "", x)
@@ -96,8 +96,31 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
       x[!cnx] <- NA_character_
     }
   }
-  # Warn about code numbers that are not official FACS codes
-  if (warn_unofficial) warn_unofficial_codes(x, call = call)
+  # Check that 0 and the visibility codes have no intensity letter
+  cix <- check_no_action_intensity(x)
+  if (!all(cix)) {
+    msg <- paste0(
+      "The following elements of `x` give an intensity letter to 0 ",
+      "(neutral) or a visibility code (70 to 74), which name no action: ",
+      paste(
+        paste0(
+          '(', which(!cix), ') "',
+          vapply(x[!cix], paste, character(1), collapse = "+"),
+          '"'
+        ),
+        collapse = ", "
+      ),
+      "."
+    )
+    if (error) {
+      cli::cli_abort(msg, call = call)
+    } else {
+      cli::cli_alert_danger(msg)
+      x[!cix] <- NA_character_
+    }
+  }
+  # Warn about unofficial codes and codes not scored for intensity
+  if (warn) warn_codes(x, call = call)
   # Sort each coding's codes by number and recombine them into one string
   new_coding(combine_codes(x))
 }
@@ -120,12 +143,20 @@ validate_coding <- function(x, error = TRUE, warn_unofficial = TRUE,
 #' with any action unit or action descriptor, as in `"0+12"`, or gives 0 or 74
 #' (unscorable) a prefix letter, as in `"L0"` or `"R74"`, since the FACS Manual
 #' scores neither for one side (Ekman, Friesen, & Hager, 2002, p. 350). Neutral
-#' may go with supplementary codes, as in `"0+50"`. The codes in each valid
-#' string are sorted by number.
+#' may go with supplementary codes, as in `"0+50"`. A string is also invalid
+#' if it gives an intensity letter to 0 or to the visibility codes 70 to 74,
+#' as in `"0C"` or `"L70B"`, since these mark that no action was seen or that
+#' the face could not be seen, not an action with a strength. The codes in
+#' each valid string are sorted by number.
 #'
 #' A code number that is not in [facs_codes], such as 99 or the 1978 codes
 #' 41, 42, and 44, gives a warning that lists those numbers, and the strings
 #' that hold them are kept unless they are invalid for another reason.
+#' Likewise, an intensity letter on a code that the FACS Manual does not score
+#' for intensity gives a warning that lists those codes, and the strings are
+#' kept: 45 and 46 (pp. 39--40), 63 and 64 (p. 344), 68, 69, and 83 (pp. 321,
+#' 323), and 57, 59, and 60 with the prefix M (p. 340). Software that rates
+#' blinks, for example, may give 45 an intensity.
 #'
 #' A coding keeps its class under [c()] (with a coding first), [rep()],
 #' [unique()], subsetting, and dplyr verbs such as `if_else()`, `coalesce()`,
@@ -250,6 +281,50 @@ check_neutral <- function(x) {
   with_action <- per_coding(parts$number %in% setdiff(au_ad, 0))
   prefixed <- per_coding(parts$number %in% c(0, 74) & !is.na(parts$prefix))
   unname(!(has_neutral & with_action) & !prefixed)
+}
+
+# TRUE for each element of `x` (a list of character vectors of codes) that
+# gives no intensity letter to 0 (neutral) or to 70 to 74 (visibility), which
+# mark the absence of action or of a view of the face rather than an action
+check_no_action_intensity <- function(x) {
+  idx <- factor(rep(seq_along(x), lengths(x)), levels = seq_along(x))
+  parts <- split_codes(unlist(x, use.names = FALSE))
+  bad <- parts$number %in% c(0, 70:74) & !is.na(parts$suffix)
+  out <- tapply(bad, idx, any, default = FALSE)
+  unname(is.na(out) | !out)
+}
+
+# Warns once about the codes in `x` (codes, or a list of vectors of codes)
+# that are not in facs_codes, and once about those with an intensity letter
+# that the FACS Manual does not score for intensity
+warn_codes <- function(x, call = rlang::caller_env()) {
+  warn_unofficial_codes(x, call = call)
+  warn_no_intensity_codes(x, call = call)
+}
+
+# Warns once about the codes in `x` with an intensity letter that the FACS
+# Manual says is not scored for intensity: 45 and 46 (pp. 39-40), 63 and 64
+# (p. 344), M57, M59, and M60 (p. 340), M68, 69, and M69 (p. 321), and M83
+# (p. 323). 68 and 83 are matched with any prefix, since the Manual writes
+# them only with M; 57 without M is head forward, which may take a letter.
+warn_no_intensity_codes <- function(x, call = rlang::caller_env()) {
+  parts <- split_codes(unlist(x, use.names = FALSE))
+  lettered <- !is.na(parts$suffix)
+  any_prefix <- parts$number %in% c(45, 46, 63, 64, 68, 69, 83)
+  with_m <- parts$number %in% c(57, 59, 60) & parts$prefix %in% "M"
+  hit <- lettered & (any_prefix | with_m)
+  if (!any(hit)) return(invisible(character()))
+  number <- parts$number[hit]
+  label <- ifelse(any_prefix[hit], number, paste0("M", number))
+  label <- unique(label[order(number, label)])
+  cli::cli_warn(
+    paste(
+      "The FACS Manual does not score these codes for intensity, but they",
+      "have an intensity letter:", paste(label, collapse = ", ")
+    ),
+    call = call
+  )
+  invisible(label)
 }
 
 # Warns once about the code numbers in `x` (codes, or a list of vectors of
