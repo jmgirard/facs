@@ -27,6 +27,17 @@
 #' the pairs of coders who marked it present at the same letter. See
 #' [agree_intensity()] for agreement on the letters themselves.
 #'
+#' The result also gives, for each code, percent agreement and four
+#' statistics that adjust it for the agreement expected by chance: Bennett's
+#' S, Scott's pi (Fleiss' kappa), Krippendorff's alpha, and Gwet's AC1. Each
+#' event is a unit that each coder rates 0 (absent) or 1 (present), and a
+#' coder who is `NA` for the code in an event is missing for that event.
+#' These are the statistics [agree_intensity()] gives, with the same formulas
+#' for any number of coders with missing ratings (see there), but with two
+#' levels in place of five and identity weights, as irrCAC computes them
+#' (Gwet, 2026). Unlike specific agreement, they count agreement on absence
+#' too. They always compare occurrence, whatever `match_intensity` is.
+#'
 #' @param ... Two or more objects created by [coding()], one per coder, each
 #'   holding the same events in the same order. Or two or more data frames of
 #'   bins, one per coder, in the form [align_bins()] takes, such as the output
@@ -52,6 +63,14 @@
 #'       fewer than two coders coded the event.}
 #'     \item{per_code}{Agreement on each code, across events; `NA` where no
 #'       coder marked the code.}
+#'     \item{per_code_stats}{A data frame with one row per code and
+#'       statistic, for each code that at least one coder marked present, in
+#'       the order of `scheme$occurrence` and then of `percent`, `bennett_s`,
+#'       `scott_pi`, `krippendorff_alpha`, and `gwet_ac`. Its columns are
+#'       `code` (integer), `statistic`, `estimate`, and `events` (integer),
+#'       the number of events that two or more coders coded. `estimate` is
+#'       `NA` when `events` is 0, and `NaN` for a chance-adjusted statistic
+#'       whose chance agreement is 1.}
 #'     \item{per_pair}{Overall agreement for each pair of coders.}
 #'     \item{drop_one}{Overall agreement with each coder left out; `NA` when
 #'       there are fewer than three coders.}
@@ -59,9 +78,13 @@
 #'   }
 #'   Printing it shows `overall`. [summary()] prints the counts of events,
 #'   codes, and coders, and each agreement part, leaving out `NA` values of
-#'   `per_code`.
+#'   `per_code` and showing `per_code_stats` with one row per code.
 #' @references Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
 #'   action coding system: Investigator's guide. Research Nexus.
+#'
+#'   Gwet, K. L. (2026). irrCAC: Computing chance-corrected agreement
+#'   coefficients (CAC) (R package version 1.4).
+#'   \url{https://CRAN.R-project.org/package=irrCAC}
 #' @examples
 #' s <- scheme(list(occurrence = c(1, 2, 4, 5, 6, 12), intensity = numeric(),
 #'   asymmetry = numeric()))
@@ -71,6 +94,7 @@
 #' ao <- agree_occurrence(coder1, coder2, coder3, scheme = s)
 #' ao
 #' summary(ao)
+#' ao$per_code_stats
 #'
 #' # Count a difference in intensity letter as a disagreement
 #' s12 <- scheme(list(occurrence = c(1, 12), intensity = 12, asymmetry = 12))
@@ -109,6 +133,7 @@ agree_occurrence <- function(
     event_names = event_names,
     coder_names = coder_names
   )
+  per_code_stats <- agree_code_stats(occ_rel, scheme$occurrence)
   if (match_intensity) {
     occ_rel <- add_levels(occ_rel, inputs, scheme)
   }
@@ -116,6 +141,7 @@ agree_occurrence <- function(
     overall = agree_overall(occ_rel),
     per_event = agree_per_event(occ_rel),
     per_code = agree_per_code(occ_rel),
+    per_code_stats = per_code_stats,
     per_pair = agree_per_pair(occ_rel),
     drop_one = agree_drop_one(occ_rel),
     scheme = scheme
@@ -256,6 +282,43 @@ agree_terms <- function(occ_rel) {
   )
 }
 
+# Percent agreement, Bennett's S, Scott's pi, Krippendorff's alpha, and Gwet's
+# AC1 for each code that a coder marked present, with events as units rated 0
+# or 1, from an event-by-code-by-coder array and the codes' numbers
+agree_code_stats <- function(occ_rel, codes) {
+  stats <- c("percent", "bennett_s", "scott_pi", "krippendorff_alpha",
+    "gwet_ac")
+  n_coders <- dim(occ_rel)[[3]]
+  marked <- apply(occ_rel, 2, function(m) any(m == 1, na.rm = TRUE))
+  out <- lapply(which(marked), function(j) {
+    m <- matrix(occ_rel[, j, ], ncol = n_coders)
+    # r_ik counts the coders who rated event i absent (k = 1) or present
+    # (k = 2), for the events that at least one coder coded
+    r_all <- cbind(rowSums(m == 0, na.rm = TRUE), rowSums(m == 1, na.rm = TRUE))
+    r_all <- r_all[rowSums(r_all) >= 1, , drop = FALSE]
+    r <- r_all[rowSums(r_all) >= 2, , drop = FALSE]
+    est <- if (nrow(r) == 0) {
+      rep(NA_real_, length(stats))
+    } else {
+      c(gwet_pa(r, diag(2)), chance_adjusted(r_all, diag(2)))
+    }
+    data.frame(
+      code = rep(as.integer(codes[[j]]), length(stats)),
+      statistic = stats,
+      estimate = est,
+      events = rep(nrow(r), length(stats))
+    )
+  })
+  out <- do.call(rbind, c(
+    list(data.frame(code = integer(), statistic = character(),
+      estimate = numeric(), events = integer())),
+    out
+  ))
+  out$events <- as.integer(out$events)
+  rownames(out) <- NULL
+  out
+}
+
 agree_per_pair <- function(occ_rel) {
   pairs <- utils::combn(dimnames(occ_rel)[[3]], m = 2)
   n_pairs <- ncol(pairs)
@@ -289,11 +352,14 @@ new_agree <- function(
   per_code = numeric(),
   per_pair = numeric(),
   drop_one = numeric(),
-  scheme = list()
+  scheme = list(),
+  per_code_stats = data.frame(code = integer(), statistic = character(),
+    estimate = numeric(), events = integer())
 ) {
   stopifnot(is.numeric(overall))
   stopifnot(is.numeric(per_event))
   stopifnot(is.numeric(per_code))
+  stopifnot(is.data.frame(per_code_stats))
   stopifnot(is.numeric(per_pair))
   stopifnot(is.numeric(drop_one))
   stopifnot(is.list(scheme), class(scheme) == "facs_scheme")
@@ -302,6 +368,7 @@ new_agree <- function(
       overall = overall,
       per_event = per_event,
       per_code = per_code,
+      per_code_stats = per_code_stats,
       per_pair = per_pair,
       drop_one = drop_one,
       scheme = scheme
@@ -332,10 +399,26 @@ summary.facs_agree <- function(object, digits = 3, ...) {
   print(object$per_event, digits = digits)
   cat("\n# Per Code\n")
   print(object$per_code[!is.na(object$per_code)], digits = digits)
+  cat("\n# Per Code Statistics\n")
+  print(wide_code_stats(object$per_code_stats), digits = digits,
+    row.names = FALSE)
   cat("\n# Per Pair\n")
   print(object$per_pair, digits = digits)
   cat("\n# Drop One\n")
   print(object$drop_one, digits = digits)
+}
+
+# per_code_stats with one row per code: its number, events, and statistics
+wide_code_stats <- function(stats) {
+  codes <- unique(stats$code)
+  out <- data.frame(
+    code = codes,
+    events = stats$events[match(codes, stats$code)]
+  )
+  for (st in unique(stats$statistic)) {
+    out[[st]] <- stats$estimate[stats$statistic == st]
+  }
+  out
 }
 
 #' Calculate specific agreement

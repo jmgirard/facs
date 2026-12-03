@@ -46,6 +46,11 @@ testthat::test_that("empty input matches the reference", {
 })
 
 testthat::test_that("agree_occurrence() matches the reference", {
+  # The reference predates per_code_stats, which other tests check
+  without_stats <- function(a) {
+    a$per_code_stats <- NULL
+    a
+  }
   set.seed(2)
   pick <- function() codings[sample(length(codings), 400)]
   c1 <- pick()
@@ -53,12 +58,12 @@ testthat::test_that("agree_occurrence() matches the reference", {
   c3 <- pick()
   for (s in list(scheme_aus_o, small)) {
     testthat::expect_identical(
-      agree_occurrence(c1, c2, scheme = s),
-      ref_agree_occurrence(c1, c2, scheme = s)
+      without_stats(agree_occurrence(c1, c2, scheme = s)),
+      without_stats(ref_agree_occurrence(c1, c2, scheme = s))
     )
     testthat::expect_identical(
-      agree_occurrence(c1, c2, c3, scheme = s),
-      ref_agree_occurrence(c1, c2, c3, scheme = s)
+      without_stats(agree_occurrence(c1, c2, c3, scheme = s)),
+      without_stats(ref_agree_occurrence(c1, c2, c3, scheme = s))
     )
   }
   b1 <- events_to_bins(
@@ -70,8 +75,8 @@ testthat::test_that("agree_occurrence() matches the reference", {
     width = 0.5
   )
   testthat::expect_identical(
-    agree_occurrence(b1, b2, scheme = small),
-    ref_agree_occurrence(b1, b2, scheme = small)
+    without_stats(agree_occurrence(b1, b2, scheme = small)),
+    without_stats(ref_agree_occurrence(b1, b2, scheme = small))
   )
 })
 
