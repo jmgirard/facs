@@ -3,10 +3,9 @@
 * `agree_occurrence()` now also gives, for each code that a coder marked
   present, percent agreement and four statistics that correct it for chance:
   Bennett's S, Scott's pi (Fleiss' kappa), Krippendorff's alpha, and Gwet's
-  AC1. They are in the new
-  `per_code_stats` element of the result, a data frame with one row per code
-  and statistic, and `summary()` prints them under "# Per Code Statistics"
-  with one row per code. Unlike specific agreement, they give credit for
+  AC1. They are in the new `per_code_stats` element of the result, a data
+  frame with one row per code and statistic, and `summary()` prints them
+  under "# Per Code Statistics" with one row per code. Unlike specific agreement, they give credit for
   agreeing that a code was absent. Each coder rates each event 0 (absent) or
   1 (present) for the code, and a coder who is `NA` for the code in an event
   is left out of that event. The formulas are the ones `agree_intensity()`
