@@ -8,8 +8,9 @@ Investigator’s Guide used in its reliability study (Ekman, Friesen, &
 Hager, 2002). This article explains what specific agreement is, how
 [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
 applies it to several events, to three or more coders, to missing
-codings, and to bins, and how to read each part of its result. Later
-sections cover agreement on intensity, with
+codings, and to bins, what chance-adjusted statistics it gives for each
+code, and how to read each part of its result. Later sections cover
+agreement on intensity, with
 [`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md),
 and on when an action starts and stops, with
 [`agree_timing()`](https://jmgirard.github.io/facs/reference/agree_timing.md).
@@ -81,7 +82,11 @@ ratio over agreement on presence or absence for this reason: agreement
 on presence or absence gives as much credit for agreeing that an AU was
 not scored as for agreeing that it was, and it would have given much
 higher scores (p. 18). Specific agreement also makes no correction for
-the agreement coders would reach by chance, as Cohen’s kappa does.
+the agreement coders would reach by chance, as Cohen’s kappa does. For
+each code,
+[`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
+also gives statistics that count agreement on absence and correct for
+chance, as a later section shows.
 
 Because only marked codes count, a disagreement lowers agreement more in
 an event with few codes than in one with many (p. 18). In each of these
@@ -187,6 +192,83 @@ events that no other coder coded, as the section on missing codings
 shows. A code with low agreement may be one the coders read in different
 ways, even when the overall agreement is high.
 
+## Chance-adjusted agreement on each code
+
+Specific agreement gives no credit for agreeing that a code was absent,
+and it makes no correction for chance, as the first section explains.
+The result also holds, as `per_code_stats`, five statistics for each
+code that count agreement on absence, and four of them correct for
+chance. It has one row per code and statistic, for each code in the
+scheme that at least one coder marked. Here are the rows for codes 5 and
+25:
+
+``` r
+
+ao$per_code_stats[ao$per_code_stats$code %in% c(5, 25), ]
+#>    code          statistic   estimate events
+#> 16    5            percent  0.8000000      5
+#> 17    5          bennett_s  0.6000000      5
+#> 18    5           scott_pi -0.1111111      5
+#> 19    5 krippendorff_alpha  0.0000000      5
+#> 20    5            gwet_ac  0.7560976      5
+#> 41   25            percent  0.8000000      5
+#> 42   25          bennett_s  0.6000000      5
+#> 43   25           scott_pi  0.5238095      5
+#> 44   25 krippendorff_alpha  0.5714286      5
+#> 45   25            gwet_ac  0.6551724      5
+```
+
+Each event is a unit that each coder rates 0 (absent) or 1 (present). A
+coder who is `NA` for the code in an event, from an `NA` coding, a code
+hidden by a visibility code, or a missing bin, is left out of that
+event, and `events` is the number of events with two or more coders left
+in. Here both coders coded all five events, so every code has 5 events.
+That includes E4, which both coders coded 0: specific agreement leaves
+it out, but here it counts as an event where the coders agree that each
+code was absent. Codes that no coder marked, such as 15, have no rows,
+and `estimate` is `NA` for a code with no events.
+
+`percent` is the share of events in which the coders agree, on present
+or absent. With three or more coders, each event gives the share of its
+pairs of coders who agree, and `percent` is the mean of these. Code 5
+was marked only by the first coder, in E1, so the coders agree in 4 of 5
+events, and `percent` is 0.8, while its specific agreement was 0. The
+other four are the chance-adjusted statistics from the section on
+agreement on intensity, with two levels, present and absent, in place of
+five letters: Bennett’s S, Scott’s pi (which is Fleiss’ kappa),
+Krippendorff’s alpha, and Gwet’s AC1 (the column `gwet_ac`). Each is
+(observed − chance) / (1 − chance). Bennett’s S counts present and
+absent as equally likely, so chance agreement is 1 / 2, and for code 5 S
+is (0.8 − 0.5) / (1 − 0.5) = 0.6. Scott’s pi takes the share of ratings
+that were present, here 1 of 10, or 0.1. (With missing codings, it takes
+each event’s share and averages them over the events.) Its chance
+agreement is 0.1² + 0.9² = 0.82, so pi is (0.8 − 0.82) / (1 − 0.82) =
+−0.111. It is below zero because, for a code this rare, 82% agreement is
+what chance alone would give. Krippendorff’s alpha uses the same chance
+agreement here but adds a correction for small samples to observed
+agreement, which raises it to 0.82 as well, so alpha is 0. (With missing
+codings, alpha uses only the events that two or more coders coded, while
+Scott’s pi and Gwet’s AC also count the events that one coder coded.)
+Gwet’s AC1 takes chance agreement as 2 × 0.1 × 0.9 = 0.18, so AC1 is
+(0.8 − 0.18) / (1 − 0.18) = 0.756.
+
+So the statistics can disagree for a rare code. Codes 5, 7, and 17 each
+have percent agreement of 0.8 and AC1 of 0.756, but pi of −0.111.
+Scott’s pi and Krippendorff’s alpha fall when a code is rare, even when
+percent agreement is high, and AC1 does not. Code 25 was marked in 3 of
+the 10 ratings (by the first coder in E3 and by the second in E2 and
+E3), so with the same percent agreement as code 5, its pi is 0.524.
+[`?agree_intensity`](https://jmgirard.github.io/facs/reference/agree_intensity.md)
+gives the formulas, which match the values irrCAC gives (Gwet, 2026). A
+chance-adjusted statistic is `NaN` when its chance agreement is 1, as
+for Scott’s pi when every coder marked a code in every event. These
+statistics always compare present and absent, whatever `match_intensity`
+is, and
+[`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md)
+covers the letters. As in
+[`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md),
+there is no row that pools the codes.
+
 ## Reading the summary
 
 Printing the result shows only the overall agreement.
@@ -211,6 +293,18 @@ summary(ao)
 #>   O01   O02   O04   O05   O06   O07   O12   O17   O25 
 #> 1.000 1.000 1.000 0.000 1.000 0.000 1.000 0.000 0.667 
 #> 
+#> # Per Code Statistics
+#>  code events percent bennett_s scott_pi krippendorff_alpha gwet_ac
+#>     1      5     1.0       1.0    1.000              1.000   1.000
+#>     2      5     1.0       1.0    1.000              1.000   1.000
+#>     4      5     1.0       1.0    1.000              1.000   1.000
+#>     5      5     0.8       0.6   -0.111              0.000   0.756
+#>     6      5     1.0       1.0    1.000              1.000   1.000
+#>     7      5     0.8       0.6   -0.111              0.000   0.756
+#>    12      5     1.0       1.0    1.000              1.000   1.000
+#>    17      5     0.8       0.6   -0.111              0.000   0.756
+#>    25      5     0.8       0.6    0.524              0.571   0.655
+#> 
 #> # Per Pair
 #> C1_C2 
 #> 0.775 
@@ -225,7 +319,9 @@ codes is the length of the scheme’s occurrence vector, 13 here, not the
 number of codes the coders marked. “# Overall”, “# Per Event”, and “#
 Per Code” are the values from the sections above, except that “# Per
 Code” leaves out the codes that are `NA`, here the codes no coder
-marked, so it lists 9 of the 13 codes.
+marked, so it lists 9 of the 13 codes. “# Per Code Statistics” is
+`per_code_stats` for the same 9 codes, with one row per code and one
+column per statistic.
 
 “# Per Pair” and “# Drop One” are for studies with three or more coders,
 as the next section shows. With two coders, the one pair’s agreement is
@@ -270,6 +366,18 @@ summary(ao3)
 #> # Per Code
 #>  O01  O02  O04  O05  O06  O07  O12  O17  O25 
 #> 1.00 1.00 1.00 0.50 0.50 0.50 1.00 0.50 0.75 
+#> 
+#> # Per Code Statistics
+#>  code events percent bennett_s scott_pi krippendorff_alpha gwet_ac
+#>     1      5   1.000     1.000    1.000              1.000   1.000
+#>     2      5   1.000     1.000    1.000              1.000   1.000
+#>     4      5   1.000     1.000    1.000              1.000   1.000
+#>     5      5   0.867     0.733    0.423              0.462   0.827
+#>     6      5   0.867     0.733    0.423              0.462   0.827
+#>     7      5   0.867     0.733    0.423              0.462   0.827
+#>    12      5   1.000     1.000    1.000              1.000   1.000
+#>    17      5   0.867     0.733    0.423              0.462   0.827
+#>    25      5   0.867     0.733    0.659              0.682   0.781
 #> 
 #> # Per Pair
 #> Ana_Ben Ana_Cal Ben_Cal 
@@ -366,6 +474,14 @@ summary(agree_occurrence(d1, d2, scheme = my_scheme))
 #> O01 O02 O06 O12 O25 
 #>   1   1   1   1   0 
 #> 
+#> # Per Code Statistics
+#>  code events percent bennett_s scott_pi krippendorff_alpha gwet_ac
+#>     1      2       1         1      1.0                  1   1.000
+#>     2      2       1         1      1.0                  1   1.000
+#>     6      2       1         1      1.0                  1   1.000
+#>    12      1       1         1      NaN                NaN   1.000
+#>    25      1       0        -1     -2.6                  0  -0.385
+#> 
 #> # Per Pair
 #> C1_C2 
 #>   0.9 
@@ -457,6 +573,12 @@ summary(agree_occurrence(bins1, bins2, scheme = my_scheme))
 #> # Per Code
 #>   O06   O12   O25 
 #> 0.667 1.000 0.000 
+#> 
+#> # Per Code Statistics
+#>  code events percent bennett_s scott_pi krippendorff_alpha gwet_ac
+#>     6      5     0.6       0.2    0.183              0.250   0.216
+#>    12      5     1.0       1.0    1.000              1.000   1.000
+#>    25      5     0.6       0.2   -0.633             -0.125   0.470
 #> 
 #> # Per Pair
 #> C1_C2 

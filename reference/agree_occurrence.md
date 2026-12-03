@@ -91,10 +91,21 @@ An object of class `facs_agree`: a list holding
 
   The scheme used.
 
+- per_code_stats:
+
+  A data frame with one row per code and statistic, for each code that
+  at least one coder marked present, in the order of `scheme$occurrence`
+  and then of `percent`, `bennett_s`, `scott_pi`, `krippendorff_alpha`,
+  and `gwet_ac`. Its columns are `code` (integer), `statistic`,
+  `estimate`, and `events` (integer), the number of events where two or
+  more coders are not `NA` for the code. `estimate` is `NA` when
+  `events` is 0, and `NaN` for a chance-adjusted statistic whose chance
+  agreement is 1.
+
 Printing it shows `overall`.
 [`summary()`](https://rdrr.io/r/base/summary.html) prints the counts of
 events, codes, and coders, and each agreement part, leaving out `NA`
-values of `per_code`.
+values of `per_code` and showing `per_code_stats` with one row per code.
 
 ## Details
 
@@ -121,10 +132,27 @@ coders who marked it present at the same letter. See
 [`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md)
 for agreement on the letters themselves.
 
+The result also gives, for each code, percent agreement and four
+statistics that adjust it for the agreement expected by chance:
+Bennett's S, Scott's pi (Fleiss' kappa), Krippendorff's alpha, and
+Gwet's AC1. Each event is a unit that each coder rates 0 (absent) or 1
+(present), and a coder who is `NA` for the code in an event is missing
+for that event. These are the statistics
+[`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md)
+gives, with the same formulas for any number of coders with missing
+ratings (see there), but with two levels in place of five and identity
+weights, as irrCAC computes them (Gwet, 2026). Unlike specific
+agreement, they count agreement on absence too. They always compare
+occurrence, whatever `match_intensity` is.
+
 ## References
 
 Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial action coding
 system: Investigator's guide. Research Nexus.
+
+Gwet, K. L. (2026). irrCAC: Computing chance-corrected agreement
+coefficients (CAC) (R package version 1.4).
+<https://CRAN.R-project.org/package=irrCAC>
 
 ## Examples
 
@@ -154,6 +182,15 @@ summary(ao)
 #> O01 O02 O04 O05 O06 O12 
 #> 1.0 0.5 1.0 0.0 0.0 1.0 
 #> 
+#> # Per Code Statistics
+#>  code events percent bennett_s scott_pi krippendorff_alpha gwet_ac
+#>     1      3   1.000     1.000    1.000              1.000   1.000
+#>     2      3   0.778     0.556    0.357              0.429   0.660
+#>     4      3   1.000     1.000    1.000              1.000   1.000
+#>     5      3   0.778     0.556   -0.125              0.000   0.723
+#>     6      3   0.778     0.556   -0.125              0.000   0.723
+#>    12      3   1.000     1.000    1.000              1.000   1.000
+#> 
 #> # Per Pair
 #> C1_C2 C1_C3 C2_C3 
 #> 0.889 0.778 0.667 
@@ -161,6 +198,38 @@ summary(ao)
 #> # Drop One
 #> drop_C1 drop_C2 drop_C3 
 #>   0.667   0.778   0.889 
+ao$per_code_stats
+#>    code          statistic   estimate events
+#> 1     1            percent  1.0000000      3
+#> 2     1          bennett_s  1.0000000      3
+#> 3     1           scott_pi  1.0000000      3
+#> 4     1 krippendorff_alpha  1.0000000      3
+#> 5     1            gwet_ac  1.0000000      3
+#> 6     2            percent  0.7777778      3
+#> 7     2          bennett_s  0.5555556      3
+#> 8     2           scott_pi  0.3571429      3
+#> 9     2 krippendorff_alpha  0.4285714      3
+#> 10    2            gwet_ac  0.6603774      3
+#> 11    4            percent  1.0000000      3
+#> 12    4          bennett_s  1.0000000      3
+#> 13    4           scott_pi  1.0000000      3
+#> 14    4 krippendorff_alpha  1.0000000      3
+#> 15    4            gwet_ac  1.0000000      3
+#> 16    5            percent  0.7777778      3
+#> 17    5          bennett_s  0.5555556      3
+#> 18    5           scott_pi -0.1250000      3
+#> 19    5 krippendorff_alpha  0.0000000      3
+#> 20    5            gwet_ac  0.7230769      3
+#> 21    6            percent  0.7777778      3
+#> 22    6          bennett_s  0.5555556      3
+#> 23    6           scott_pi -0.1250000      3
+#> 24    6 krippendorff_alpha  0.0000000      3
+#> 25    6            gwet_ac  0.7230769      3
+#> 26   12            percent  1.0000000      3
+#> 27   12          bennett_s  1.0000000      3
+#> 28   12           scott_pi  1.0000000      3
+#> 29   12 krippendorff_alpha  1.0000000      3
+#> 30   12            gwet_ac  1.0000000      3
 
 # Count a difference in intensity letter as a disagreement
 s12 <- scheme(list(occurrence = c(1, 12), intensity = 12, asymmetry = 12))
@@ -195,6 +264,12 @@ summary(agree_occurrence(bins1, bins2, scheme = s))
 #> # Per Code
 #> O01 O02 O12 
 #>   1   0   1 
+#> 
+#> # Per Code Statistics
+#>  code events percent bennett_s scott_pi krippendorff_alpha gwet_ac
+#>     1      3   1.000     1.000    1.000              1e+00   1.000
+#>     2      3   0.667     0.333    0.206             -4e-16   0.425
+#>    12      3   1.000     1.000    1.000              1e+00   1.000
 #> 
 #> # Per Pair
 #> C1_C2 

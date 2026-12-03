@@ -140,10 +140,21 @@ there are fewer than three coders.</p></dd>
 <dt>scheme</dt>
 <dd><p>The scheme used.</p></dd>
 
+<dt>per_code_stats</dt>
+<dd><p>A data frame with one row per code and
+statistic, for each code that at least one coder marked present, in
+the order of <code>scheme$occurrence</code> and then of <code>percent</code>, <code>bennett_s</code>,
+<code>scott_pi</code>, <code>krippendorff_alpha</code>, and <code>gwet_ac</code>. Its columns are
+<code>code</code> (integer), <code>statistic</code>, <code>estimate</code>, and <code>events</code> (integer),
+the number of events where two or more coders are not <code>NA</code> for the
+code. <code>estimate</code> is
+<code>NA</code> when <code>events</code> is 0, and <code>NaN</code> for a chance-adjusted statistic
+whose chance agreement is 1.</p></dd>
+
 
 </dl><p>Printing it shows <code>overall</code>. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> prints the counts of events,
 codes, and coders, and each agreement part, leaving out <code>NA</code> values of
-<code>per_code</code>.</p>
+<code>per_code</code> and showing <code>per_code_stats</code> with one row per code.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -164,11 +175,24 @@ Hager, 2002, p. 21). Codes outside <code>scheme$intensity</code> are compared on
 occurrence alone. With three or more coders, a code in an event counts
 the pairs of coders who marked it present at the same letter. See
 <code><a href="agree_intensity.html">agree_intensity()</a></code> for agreement on the letters themselves.</p>
+<p>The result also gives, for each code, percent agreement and four
+statistics that adjust it for the agreement expected by chance: Bennett's
+S, Scott's pi (Fleiss' kappa), Krippendorff's alpha, and Gwet's AC1. Each
+event is a unit that each coder rates 0 (absent) or 1 (present), and a
+coder who is <code>NA</code> for the code in an event is missing for that event.
+These are the statistics <code><a href="agree_intensity.html">agree_intensity()</a></code> gives, with the same formulas
+for any number of coders with missing ratings (see there), but with two
+levels in place of five and identity weights, as irrCAC computes them
+(Gwet, 2026). Unlike specific agreement, they count agreement on absence
+too. They always compare occurrence, whatever <code>match_intensity</code> is.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Ekman, P., Friesen, W. V., &amp; Hager, J. C. (2002). Facial
 action coding system: Investigator's guide. Research Nexus.</p>
+<p>Gwet, K. L. (2026). irrCAC: Computing chance-corrected agreement
+coefficients (CAC) (R package version 1.4).
+<a href="https://CRAN.R-project.org/package=irrCAC" class="external-link">https://CRAN.R-project.org/package=irrCAC</a></p>
     </div>
 
     <div class="section level2">
@@ -198,6 +222,15 @@ action coding system: Investigator's guide. Research Nexus.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> O01 O02 O04 O05 O06 O12 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1.0 0.5 1.0 0.0 0.0 1.0 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Per Code Statistics</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  code events percent bennett_s scott_pi krippendorff_alpha gwet_ac</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1      3   1.000     1.000    1.000              1.000   1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     2      3   0.778     0.556    0.357              0.429   0.660</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     4      3   1.000     1.000    1.000              1.000   1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     5      3   0.778     0.556   -0.125              0.000   0.723</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     6      3   0.778     0.556   -0.125              0.000   0.723</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    12      3   1.000     1.000    1.000              1.000   1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Per Pair</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> C1_C2 C1_C3 C2_C3 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 0.889 0.778 0.667 </span>
@@ -205,6 +238,38 @@ action coding system: Investigator's guide. Research Nexus.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Drop One</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> drop_C1 drop_C2 drop_C3 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   0.667   0.778   0.889 </span>
+<span class="r-in"><span><span class="va">ao</span><span class="op">$</span><span class="va">per_code_stats</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    code          statistic   estimate events</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1            percent  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     1          bennett_s  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     1           scott_pi  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     1 krippendorff_alpha  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     1            gwet_ac  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     2            percent  0.7777778      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     2          bennett_s  0.5555556      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     2           scott_pi  0.3571429      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9     2 krippendorff_alpha  0.4285714      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10    2            gwet_ac  0.6603774      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11    4            percent  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12    4          bennett_s  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13    4           scott_pi  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14    4 krippendorff_alpha  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15    4            gwet_ac  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16    5            percent  0.7777778      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17    5          bennett_s  0.5555556      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18    5           scott_pi -0.1250000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19    5 krippendorff_alpha  0.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20    5            gwet_ac  0.7230769      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21    6            percent  0.7777778      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22    6          bennett_s  0.5555556      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23    6           scott_pi -0.1250000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24    6 krippendorff_alpha  0.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25    6            gwet_ac  0.7230769      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26   12            percent  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27   12          bennett_s  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28   12           scott_pi  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29   12 krippendorff_alpha  1.0000000      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30   12            gwet_ac  1.0000000      3</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Count a difference in intensity letter as a disagreement</span></span></span>
 <span class="r-in"><span><span class="va">s12</span> <span class="op">&lt;-</span> <span class="fu"><a href="scheme.html">scheme</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>occurrence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span>, intensity <span class="op">=</span> <span class="fl">12</span>, asymmetry <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -239,6 +304,12 @@ action coding system: Investigator's guide. Research Nexus.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Per Code</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> O01 O02 O12 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   1   0   1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Per Code Statistics</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  code events percent bennett_s scott_pi krippendorff_alpha gwet_ac</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1      3   1.000     1.000    1.000              1e+00   1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     2      3   0.667     0.333    0.206             -4e-16   0.425</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    12      3   1.000     1.000    1.000              1e+00   1.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Per Pair</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> C1_C2 </span>

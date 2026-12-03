@@ -2,6 +2,25 @@
 
 ## facs (development version)
 
+- [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md)
+  now also gives, for each code that a coder marked present, percent
+  agreement and four statistics that correct it for chance: Bennett’s S,
+  Scott’s pi (Fleiss’ kappa), Krippendorff’s alpha, and Gwet’s AC1. They
+  are in the new `per_code_stats` element of the result, a data frame
+  with one row per code and statistic, and
+  [`summary()`](https://rdrr.io/r/base/summary.html) prints them under
+  “# Per Code Statistics” with one row per code. Unlike specific
+  agreement, they give credit for agreeing that a code was absent. Each
+  coder rates each event 0 (absent) or 1 (present) for the code, and a
+  coder who is `NA` for the code in an event is left out of that event.
+  The formulas are the ones
+  [`agree_intensity()`](https://jmgirard.github.io/facs/reference/agree_intensity.md)
+  uses, with two levels in place of five, and they match the irrCAC
+  package. They compare present and absent even with
+  `match_intensity = TRUE`. The rest of the result is unchanged. The
+  “Agreement between coders” article has a new section on these
+  statistics.
+
 - `agree_description()` is now
   [`agree_occurrence()`](https://jmgirard.github.io/facs/reference/agree_occurrence.md).
   Code that calls `agree_description()` must use the new name, because
