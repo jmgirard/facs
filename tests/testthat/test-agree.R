@@ -49,6 +49,152 @@ testthat::test_that("match_intensity must be TRUE or FALSE", {
   )
 })
 
+# agree_occurrence() per_code_stats -------------------------------------------
+
+# Three coders and 8 events: coder 3 did not code event 3, coders 1 and 2 did
+# not code event 4, and coder 2 hid every code in event 5 with 73. So event 4
+# has one rating for each code. Expected values are from irrCAC 1.4 (Gwet)
+# with categ.labels = 0:1.
+occurrence_coders <- function() {
+  list(
+    coding(c("1+12", "6+12", "12", NA, "1", "6", "12", "1+6")),
+    coding(c("1+12", "12", "12", NA, "73", "6", "1", "1+6+12")),
+    coding(c("12", "6+12", NA, "6", "1", "1+6", "12", "6"))
+  )
+}
+occurrence_scheme <- scheme(list(occurrence = c(1, 6, 12, 15),
+  intensity = 12, asymmetry = numeric()))
+occurrence_stats <- c("percent", "bennett_s", "scott_pi",
+  "krippendorff_alpha", "gwet_ac")
+
+testthat::test_that("per_code_stats has one row per marked code and statistic", {
+  cc <- occurrence_coders()
+  out <- agree_occurrence(cc[[1]], cc[[2]], cc[[3]],
+    scheme = occurrence_scheme)$per_code_stats
+  testthat::expect_s3_class(out, "data.frame")
+  testthat::expect_named(out, c("code", "statistic", "estimate", "events"))
+  # No coder marked 15, so it has no rows; event 4 has one rating per code
+  testthat::expect_identical(out$code, rep(c(1L, 6L, 12L), each = 5))
+  testthat::expect_identical(out$statistic, rep(occurrence_stats, 3))
+  testthat::expect_identical(out$events, rep(7L, 15))
+})
+
+testthat::test_that("per_code_stats matches irrCAC", {
+  cc <- occurrence_coders()
+  out <- agree_occurrence(cc[[1]], cc[[2]], cc[[3]],
+    scheme = occurrence_scheme)$per_code_stats
+  est <- function(code) out$estimate[out$code == code]
+  testthat::expect_equal(est(1)[[1]], 13 / 21)
+  testthat::expect_equal(est(1)[-1], c(0.23810, 0.18730, 0.18182, 0.28291),
+    tolerance = 1e-4)
+  testthat::expect_equal(est(6)[[1]], 19 / 21)
+  testthat::expect_equal(est(6)[-1], c(0.80952, 0.80819, 0.79545, 0.81084),
+    tolerance = 1e-4)
+  testthat::expect_equal(est(12)[[1]], 17 / 21)
+  testthat::expect_equal(est(12)[-1], c(0.61905, 0.61905, 0.59091, 0.61905),
+    tolerance = 1e-4)
+})
+
+testthat::test_that("per_code_stats with two coders matches hand-computed values", {
+  s <- scheme(list(occurrence = 12, intensity = numeric(),
+    asymmetry = numeric()))
+  a <- agree_occurrence(coding(c("12", "12", "0", "0")),
+    coding(c("12", "0", "0", "0")), scheme = s)
+  # Present has pi = 3/8, so Scott's pi has p_e = 34/64 and Gwet's AC
+  # p_e = 30/64; Krippendorff's alpha has p_a = 3/4 * 7/8 + 1/8 = 25/32
+  testthat::expect_equal(a$per_code_stats$estimate,
+    c(3 / 4, 1 / 2, 7 / 15, 8 / 15, 9 / 17))
+  testthat::expect_identical(a$per_code_stats$events, rep(4L, 5))
+})
+
+testthat::test_that("per_code_stats compares occurrence whatever match_intensity", {
+  s <- scheme(list(occurrence = c(1, 12), intensity = 12, asymmetry = 12))
+  c1 <- coding(c("1+12B", "12", "12C", "1B"))
+  c2 <- coding(c("1+12C", "12C", "12C", "1C"))
+  loose <- agree_occurrence(c1, c2, scheme = s)
+  strict <- agree_occurrence(c1, c2, scheme = s, match_intensity = TRUE)
+  testthat::expect_identical(strict$per_code_stats, loose$per_code_stats)
+  testthat::expect_equal(loose$per_code_stats$estimate[c(1, 6)], c(1, 1))
+})
+
+testthat::test_that("per_code_stats has zero rows when no coder marks a code", {
+  s <- scheme(list(occurrence = 12, intensity = numeric(),
+    asymmetry = numeric()))
+  out <- agree_occurrence(coding(c("0", "0")), coding(c("0", NA)),
+    scheme = s)$per_code_stats
+  testthat::expect_identical(nrow(out), 0L)
+  testthat::expect_named(out, c("code", "statistic", "estimate", "events"))
+  testthat::expect_type(out$code, "integer")
+  testthat::expect_type(out$events, "integer")
+})
+
+testthat::test_that("per_code_stats is NA for a code no two coders coded", {
+  s <- scheme(list(occurrence = 12, intensity = numeric(),
+    asymmetry = numeric()))
+  out <- agree_occurrence(coding(c("12", NA)), coding(c(NA, "0")),
+    scheme = s)$per_code_stats
+  testthat::expect_true(all(is.na(out$estimate)))
+  testthat::expect_identical(out$events, rep(0L, 5))
+})
+
+testthat::test_that("per_code_stats takes bins", {
+  s <- scheme(list(occurrence = c(6, 12), intensity = numeric(),
+    asymmetry = numeric()))
+  b1 <- events_to_bins(
+    data.frame(code = c("12", "6+12"), start = c(0, 1), stop = c(1, 3)),
+    width = 1
+  )
+  b2 <- events_to_bins(
+    data.frame(code = c("6+12", "6"), start = c(1, 3), stop = c(3, 4)),
+    width = 1
+  )
+  by_hand <- agree_occurrence(
+    coding(c("12", "6+12", "6+12", NA)),
+    coding(c(NA, "6+12", "6+12", "6")),
+    scheme = s
+  )
+  testthat::expect_identical(
+    agree_occurrence(b1, b2, scheme = s)$per_code_stats,
+    by_hand$per_code_stats
+  )
+})
+
+testthat::test_that("per_code_stats is NaN when chance agreement is 1", {
+  # Every rating is present, so Scott's pi and Krippendorff's alpha have
+  # chance agreement 1, which rounding puts just below 1 for alpha
+  s <- scheme(list(occurrence = 12, intensity = numeric(),
+    asymmetry = numeric()))
+  a <- agree_occurrence(coding(c("12", "12", "12")),
+    coding(c("12", "12", "12")), coding(c("12", "12", NA)),
+    coding(c(NA, "12", NA)), scheme = s)
+  testthat::expect_true(all(is.nan(a$per_code_stats$estimate[3:4])))
+  testthat::expect_equal(a$per_code_stats$estimate[c(1, 2, 5)], c(1, 1, 1))
+})
+
+testthat::test_that("agree_occurrence() keeps the earlier parts' positions", {
+  s <- scheme(list(occurrence = 12, intensity = numeric(),
+    asymmetry = numeric()))
+  a <- agree_occurrence(coding(c("12", "0")), coding(c("12", "12")),
+    scheme = s)
+  testthat::expect_named(a, c("overall", "per_event", "per_code", "per_pair",
+    "drop_one", "scheme", "per_code_stats"))
+})
+
+testthat::test_that("summary() takes a scheme that repeats a code", {
+  s <- scheme(list(occurrence = c(12, 12), intensity = numeric(),
+    asymmetry = numeric()))
+  a <- agree_occurrence(coding("12"), coding("0"), scheme = s)
+  testthat::expect_no_error(utils::capture.output(summary(a)))
+})
+
+testthat::test_that("summary() prints per_code_stats", {
+  cc <- occurrence_coders()
+  a <- agree_occurrence(cc[[1]], cc[[2]], cc[[3]], scheme = occurrence_scheme)
+  printed <- utils::capture.output(summary(a))
+  testthat::expect_true("# Per Code Statistics" %in% printed)
+  testthat::expect_true(any(grepl("krippendorff_alpha", printed)))
+})
+
 # agree_intensity() ------------------------------------------------------------
 
 # Code 12's letters for 8 events and 3 coders, where a coder who did not score

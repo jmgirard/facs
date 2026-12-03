@@ -48,10 +48,19 @@ coder marked the code.}
 \item{drop_one}{Overall agreement with each coder left out; \code{NA} when
 there are fewer than three coders.}
 \item{scheme}{The scheme used.}
+\item{per_code_stats}{A data frame with one row per code and
+statistic, for each code that at least one coder marked present, in
+the order of \code{scheme$occurrence} and then of \code{percent}, \code{bennett_s},
+\code{scott_pi}, \code{krippendorff_alpha}, and \code{gwet_ac}. Its columns are
+\code{code} (integer), \code{statistic}, \code{estimate}, and \code{events} (integer),
+the number of events where two or more coders are not \code{NA} for the
+code. \code{estimate} is
+\code{NA} when \code{events} is 0, and \code{NaN} for a chance-adjusted statistic
+whose chance agreement is 1.}
 }
 Printing it shows \code{overall}. \code{\link[=summary]{summary()}} prints the counts of events,
 codes, and coders, and each agreement part, leaving out \code{NA} values of
-\code{per_code}.
+\code{per_code} and showing \code{per_code_stats} with one row per code.
 }
 \description{
 Compares the codings of two or more coders on the same events, using
@@ -81,6 +90,17 @@ Hager, 2002, p. 21). Codes outside \code{scheme$intensity} are compared on
 occurrence alone. With three or more coders, a code in an event counts
 the pairs of coders who marked it present at the same letter. See
 \code{\link[=agree_intensity]{agree_intensity()}} for agreement on the letters themselves.
+
+The result also gives, for each code, percent agreement and four
+statistics that adjust it for the agreement expected by chance: Bennett's
+S, Scott's pi (Fleiss' kappa), Krippendorff's alpha, and Gwet's AC1. Each
+event is a unit that each coder rates 0 (absent) or 1 (present), and a
+coder who is \code{NA} for the code in an event is missing for that event.
+These are the statistics \code{\link[=agree_intensity]{agree_intensity()}} gives, with the same formulas
+for any number of coders with missing ratings (see there), but with two
+levels in place of five and identity weights, as irrCAC computes them
+(Gwet, 2026). Unlike specific agreement, they count agreement on absence
+too. They always compare occurrence, whatever \code{match_intensity} is.
 }
 \examples{
 s <- scheme(list(occurrence = c(1, 2, 4, 5, 6, 12), intensity = numeric(),
@@ -91,6 +111,7 @@ coder3 <- coding(c("1", "4", "6+12"))
 ao <- agree_occurrence(coder1, coder2, coder3, scheme = s)
 ao
 summary(ao)
+ao$per_code_stats
 
 # Count a difference in intensity letter as a disagreement
 s12 <- scheme(list(occurrence = c(1, 12), intensity = 12, asymmetry = 12))
@@ -112,4 +133,8 @@ summary(agree_occurrence(bins1, bins2, scheme = s))
 \references{
 Ekman, P., Friesen, W. V., & Hager, J. C. (2002). Facial
 action coding system: Investigator's guide. Research Nexus.
+
+Gwet, K. L. (2026). irrCAC: Computing chance-corrected agreement
+coefficients (CAC) (R package version 1.4).
+\url{https://CRAN.R-project.org/package=irrCAC}
 }
