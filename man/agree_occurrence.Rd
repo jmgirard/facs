@@ -44,18 +44,19 @@ cannot be computed, as when no coder marked any code present or
 fewer than two coders coded the event.}
 \item{per_code}{Agreement on each code, across events; \code{NA} where no
 coder marked the code.}
+\item{per_pair}{Overall agreement for each pair of coders.}
+\item{drop_one}{Overall agreement with each coder left out; \code{NA} when
+there are fewer than three coders.}
+\item{scheme}{The scheme used.}
 \item{per_code_stats}{A data frame with one row per code and
 statistic, for each code that at least one coder marked present, in
 the order of \code{scheme$occurrence} and then of \code{percent}, \code{bennett_s},
 \code{scott_pi}, \code{krippendorff_alpha}, and \code{gwet_ac}. Its columns are
 \code{code} (integer), \code{statistic}, \code{estimate}, and \code{events} (integer),
-the number of events that two or more coders coded. \code{estimate} is
+the number of events where two or more coders are not \code{NA} for the
+code. \code{estimate} is
 \code{NA} when \code{events} is 0, and \code{NaN} for a chance-adjusted statistic
 whose chance agreement is 1.}
-\item{per_pair}{Overall agreement for each pair of coders.}
-\item{drop_one}{Overall agreement with each coder left out; \code{NA} when
-there are fewer than three coders.}
-\item{scheme}{The scheme used.}
 }
 Printing it shows \code{overall}. \code{\link[=summary]{summary()}} prints the counts of events,
 codes, and coders, and each agreement part, leaving out \code{NA} values of

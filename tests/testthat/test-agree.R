@@ -159,6 +159,34 @@ testthat::test_that("per_code_stats takes bins", {
   )
 })
 
+testthat::test_that("per_code_stats is NaN when chance agreement is 1", {
+  # Every rating is present, so Scott's pi and Krippendorff's alpha have
+  # chance agreement 1, which rounding puts just below 1 for alpha
+  s <- scheme(list(occurrence = 12, intensity = numeric(),
+    asymmetry = numeric()))
+  a <- agree_occurrence(coding(c("12", "12", "12")),
+    coding(c("12", "12", "12")), coding(c("12", "12", NA)),
+    coding(c(NA, "12", NA)), scheme = s)
+  testthat::expect_true(all(is.nan(a$per_code_stats$estimate[3:4])))
+  testthat::expect_equal(a$per_code_stats$estimate[c(1, 2, 5)], c(1, 1, 1))
+})
+
+testthat::test_that("agree_occurrence() keeps the earlier parts' positions", {
+  s <- scheme(list(occurrence = 12, intensity = numeric(),
+    asymmetry = numeric()))
+  a <- agree_occurrence(coding(c("12", "0")), coding(c("12", "12")),
+    scheme = s)
+  testthat::expect_named(a, c("overall", "per_event", "per_code", "per_pair",
+    "drop_one", "scheme", "per_code_stats"))
+})
+
+testthat::test_that("summary() takes a scheme that repeats a code", {
+  s <- scheme(list(occurrence = c(12, 12), intensity = numeric(),
+    asymmetry = numeric()))
+  a <- agree_occurrence(coding("12"), coding("0"), scheme = s)
+  testthat::expect_no_error(utils::capture.output(summary(a)))
+})
+
 testthat::test_that("summary() prints per_code_stats", {
   cc <- occurrence_coders()
   a <- agree_occurrence(cc[[1]], cc[[2]], cc[[3]], scheme = occurrence_scheme)

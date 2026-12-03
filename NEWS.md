@@ -1,8 +1,9 @@
 # facs (development version)
 
-* `agree_occurrence()` now also gives, for each code, percent agreement and
-  four statistics that correct it for chance: Bennett's S, Scott's pi
-  (Fleiss' kappa), Krippendorff's alpha, and Gwet's AC1. They are in the new
+* `agree_occurrence()` now also gives, for each code that a coder marked
+  present, percent agreement and four statistics that correct it for chance:
+  Bennett's S, Scott's pi (Fleiss' kappa), Krippendorff's alpha, and Gwet's
+  AC1. They are in the new
   `per_code_stats` element of the result, a data frame with one row per code
   and statistic, and `summary()` prints them under "# Per Code Statistics"
   with one row per code. Unlike specific agreement, they give credit for

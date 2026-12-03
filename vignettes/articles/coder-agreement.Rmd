@@ -195,7 +195,8 @@ coder marked, such as 15, have no rows, and `estimate` is `NA` for a code
 with no events.
 
 `percent` is the share of events in which the coders agree, on present or
-absent. Code 5 was marked only by the first coder, in E1, so the coders agree
+absent. With three or more coders, each event gives the share of its pairs
+of coders who agree, and `percent` is the mean of these. Code 5 was marked only by the first coder, in E1, so the coders agree
 in 4 of 5 events, and `percent` is 0.8, while its specific agreement was 0.
 The other four are the chance-adjusted statistics from the section on
 agreement on intensity, with two levels, present and absent, in place of
@@ -204,7 +205,8 @@ Krippendorff's alpha, and Gwet's AC1 (the column `gwet_ac`). Each is
 (observed − chance) / (1 − chance). Bennett's S counts present and absent as
 equally likely, so chance agreement is 1 / 2, and for code 5 S is
 (0.8 − 0.5) / (1 − 0.5) = 0.6. Scott's pi takes the share of ratings that
-were present, here 1 of 10, or 0.1. Its chance agreement is
+were present, here 1 of 10, or 0.1. (With missing codings, it takes each
+event's share and averages them over the events.) Its chance agreement is
 0.1² + 0.9² = 0.82, so pi is (0.8 − 0.82) / (1 − 0.82) = −0.111. It is
 below zero because, for a code this rare, 82% agreement is what chance
 alone would give. Krippendorff's alpha uses the same chance agreement here

@@ -210,7 +210,10 @@ chance_adjusted <- function(r_all, w) {
   pa_alpha <- pa_prime * (1 - eps) + eps
   pi_alpha <- colMeans(r / r_bar)
   pe_alpha <- sum(w * outer(pi_alpha, pi_alpha))
-  adjust <- function(pa, pe) (pa - pe) / (1 - pe)
+  # NaN when chance agreement is 1, which rounding can leave just below 1
+  adjust <- function(pa, pe) {
+    if (abs(1 - pe) < sqrt(.Machine$double.eps)) NaN else (pa - pe) / (1 - pe)
+  }
   c(
     adjust(pa, pe_s),
     adjust(pa, pe_pi),

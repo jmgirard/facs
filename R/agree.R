@@ -63,18 +63,19 @@
 #'       fewer than two coders coded the event.}
 #'     \item{per_code}{Agreement on each code, across events; `NA` where no
 #'       coder marked the code.}
+#'     \item{per_pair}{Overall agreement for each pair of coders.}
+#'     \item{drop_one}{Overall agreement with each coder left out; `NA` when
+#'       there are fewer than three coders.}
+#'     \item{scheme}{The scheme used.}
 #'     \item{per_code_stats}{A data frame with one row per code and
 #'       statistic, for each code that at least one coder marked present, in
 #'       the order of `scheme$occurrence` and then of `percent`, `bennett_s`,
 #'       `scott_pi`, `krippendorff_alpha`, and `gwet_ac`. Its columns are
 #'       `code` (integer), `statistic`, `estimate`, and `events` (integer),
-#'       the number of events that two or more coders coded. `estimate` is
+#'       the number of events where two or more coders are not `NA` for the
+#'       code. `estimate` is
 #'       `NA` when `events` is 0, and `NaN` for a chance-adjusted statistic
 #'       whose chance agreement is 1.}
-#'     \item{per_pair}{Overall agreement for each pair of coders.}
-#'     \item{drop_one}{Overall agreement with each coder left out; `NA` when
-#'       there are fewer than three coders.}
-#'     \item{scheme}{The scheme used.}
 #'   }
 #'   Printing it shows `overall`. [summary()] prints the counts of events,
 #'   codes, and coders, and each agreement part, leaving out `NA` values of
@@ -368,10 +369,10 @@ new_agree <- function(
       overall = overall,
       per_event = per_event,
       per_code = per_code,
-      per_code_stats = per_code_stats,
       per_pair = per_pair,
       drop_one = drop_one,
-      scheme = scheme
+      scheme = scheme,
+      per_code_stats = per_code_stats
     ),
     class = "facs_agree"
   )
@@ -408,15 +409,14 @@ summary.facs_agree <- function(object, digits = 3, ...) {
   print(object$drop_one, digits = digits)
 }
 
-# per_code_stats with one row per code: its number, events, and statistics
+# per_code_stats with one row per code: its number, events, and statistics.
+# Each code has one block of rows, one per statistic, in the same order
 wide_code_stats <- function(stats) {
-  codes <- unique(stats$code)
-  out <- data.frame(
-    code = codes,
-    events = stats$events[match(codes, stats$code)]
-  )
-  for (st in unique(stats$statistic)) {
-    out[[st]] <- stats$estimate[stats$statistic == st]
+  st <- unique(stats$statistic)
+  first <- seq(1, by = length(st), length.out = nrow(stats) / length(st))
+  out <- data.frame(code = stats$code[first], events = stats$events[first])
+  for (k in seq_along(st)) {
+    out[[st[[k]]]] <- stats$estimate[first + k - 1]
   }
   out
 }
